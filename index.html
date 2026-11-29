@@ -5112,13 +5112,12 @@ const LAT_CARDS=[
  ['Bałwan','w noweli: wielka fala'],['Motywy','tułaczka, tęsknota, samotność, patriotyzm, emigracja, los']
 ];
 const LAT_PLAN=[
- ['2026-11-25','lutw','🎬 „Latarnik w 2 minuty”, potem 1 runda (krótko – dziś historia)'],
+ ['2026-11-25','lutw','Utwór, autor, miejsce akcji (1 runda)'],
  ['2026-11-26','read0','📖 Przeczytaj część I (ok. 15 min)'],
  ['2026-11-27','lcz1','Część I – posada i dawne życie (1 runda)'],
- ['2026-11-28','read1','📖 Przeczytaj część II (ok. 10 min)'],
- ['2026-11-29','lcz2','Część II – życie na wieży (1 runda)'],
+ ['2026-11-29','lcz2','Początek części II (1 runda)'],
  ['2026-11-30','cards','Tylko fiszki (dziś fizyka i Inwokacja)'],
- ['2026-12-01','read2','📖 Przeczytaj część III (ok. 10 min)'],
+ ['2026-12-01','read2','📖 Doczytaj nowelę do końca (część II i III)'],
  ['2026-12-02','lcz3','Część III – książka, sen, utrata posady (1 runda)'],
  ['2026-12-03','lboh','Bohater i problematyka (krótko – dziś opowiadanie)'],
  ['2026-12-04','lsym','Symbole, środki i „Pan Tadeusz” (1 runda)'],
@@ -5126,6 +5125,20 @@ const LAT_PLAN=[
  ['2026-12-06','exam','Test próbny i słabe punkty'],
  ['2026-12-07','cards','Rano tylko fiszki – powodzenia!']];
 prep(LAT_TOPICS,LAT_KMAP);
+/* „Latarnik” – połowa noweli (29.11.2026, v67). Hania przeczytała pierwszą połowę (część I + część II do „…spieniony szlak piany.”, strona 4 części II w czytniku).
+   Zadania z drugiej połowy mają q.h2. Dopóki latFull() = false, latApply() pokazuje tylko zadania, lekcje i fiszki z pierwszej połowy (kopie tematów – id i postępy bez zmian),
+   bez Arkusza; punkty planu z ukrytych tematów zamieniają się na „doczytaj”. Odblokowanie: przycisk w panelu (latarnik-czytanie-v1.full) albo przeczytanie części III w czytniku. */
+const LAT_H2={lutw:[3,10,11,12,16],lcz2:[1,2,3,4,5,6,7,8,9,10,14,15,16],lcz3:'all',lboh:[3,8,12,13,14,15],lsym:[1,2,3,7,9,10,11,12,13,14,16,17],lark:[1,2,3,4,5,7,8,11,12,13,14,15,16]};
+LAT_TOPICS.forEach(t=>{const hh=LAT_H2[t.id];if(hh)t.qs.forEach((q,i)=>{if(hh==='all'||hh.includes(i))q.h2=1;});});
+const LAT_CARD_H2=['Johns','Mewy','Kreole','Paczka','Inwokacja','40 lat','Sen','San Geromo','Zakończenie','Książka – symbol','Liść – metafora'];
+function latFull(){const d=latRLoad();return !!(d.full||d.done[2]);}
+function latApply(){const S=SUBJECTS.lat;if(!S)return;const full=latFull();S.half=!full;
+  if(!S.tipFull)S.tipFull=S.tip;
+  if(full){Object.assign(S,{topics:LAT_TOPICS,lessons:LAT_LESSONS,cards:LAT_CARDS,sheet:'lark',plan:LAT_PLAN,tip:S.tipFull});return;}
+  const tp=LAT_TOPICS.map(t=>Object.assign({},t,{qs:t.qs.filter(q=>!q.h2)})).filter(t=>t.qs.length),ids=new Set(tp.map(t=>t.id)),ks=new Set(tp.flatMap(t=>t.qs.map(q=>q.k)));
+  Object.assign(S,{topics:tp,lessons:Object.fromEntries(Object.entries(LAT_LESSONS).filter(([k,L])=>ks.has(k)&&ids.has(L.tid))),cards:LAT_CARDS.filter(c=>!LAT_CARD_H2.includes(c[0])),sheet:null,tip:'na razie ćwiczysz tylko pierwszą połowę noweli: kim jest Skawiński (Polak, żołnierz, wieczny tułacz), rozmowa z konsulem Falconbridge’em, krzyże, jego tułaczka i pech oraz pierwsze dni na wieży. Codziennie jedna krótka runda według planu. Doczytaj nowelę do końca (najlepiej do 1.12) i dotknij „Przeczytałam całą nowelę” – wtedy odblokują się pytania z drugiej połowy, Arkusz i pełny test próbny.',
+    plan:LAT_PLAN.map(x=>/^(read\d|cards|exam|weak)$/.test(x[1])||ids.has(x[1])?x:[x[0],'read2','📖 Najpierw doczytaj nowelę do końca, potem: '+x[2].replace(/\s*\(.*\)$/,'')])});}
+function latSetFull(){const d=latRLoad();d.full=true;latRSave(d);latApply();useSubject('lat');home();}
 /* ---------- CHEMIA: Sole – wzory i nazwy (kartkówka śr. 2.12.2026). Podręcznik „Chemia Nowej Ery 8”, temat 8 „Wzory i nazwy soli”, s. 62–65 (zdjęcia w chemia/podrecznik/). Pole k = klucz lekcji, SOL_KMAP liczy się z tych pól. Nowe zadania tylko na końcu tematu. ---------- */
 function gcd(a,b){return b?gcd(b,a%b):a;}
 const KS={Cl:'chlorek',S:'siarczek',SO4:'siarczan(VI)',SO3:'siarczan(IV)',NO3:'azotan(V)',CO3:'węglan',PO4:'fosforan(V)'};
@@ -5353,14 +5366,14 @@ document.addEventListener('visibilitychange',()=>{if(!LAT_LOG)return;if(document
 function latLogStart(p){const now=Date.now();if(LAT_LOG&&LAT_LOG.part===p&&now-LAT_LOG.en<T_GAP){latLogTick();return;}latLogEnd();
   LAT_LOG={id:now,d:dayKey(now),st:now,en:now,act:0,subj:'lat',kind:'read',name:'Czytanie: '+LAT_PARTS[p],n:0,ans:0,ok:0,qn:0,fin:true,part:p,lastT:now};}
 function latLogEnd(){if(!LAT_LOG)return;latLogTick();LAT_LOG=null;}
-function latReadDone(p,since){const d=latRLoad();if(!d.done[p])return false;return !since||(d.at&&d.at[p]&&d.at[p]>=since);}
+function latReadDone(p,since){const d=latRLoad();if(p===2&&d.full)return true;if(p===0)return true;/* część I Hania przeczytała w książce (Łukasz, 29.11) */if(!d.done[p])return false;return !since||(d.at&&d.at[p]&&d.at[p]>=since);}
 function latRead(p,pg){
   const d=latRLoad();const P=LAT_TXT[p],n=P.length;if(pg==null)pg=d.done[p]&&d.pg[p]>=n-1?0:Math.min(d.pg[p]||0,n-1);
   d.pg[p]=pg;latRSave(d);latLogStart(p);
   const close=()=>{latLogEnd();home();};
   const x=btn('x','×',close);x.setAttribute('aria-label','Wróć');
   const last=pg===n-1;
-  const body=h('div',{class:'latread'},...P[pg].map(t=>t[0]==='§'?h('blockquote',{class:'latv'},t.slice(1)):h('p',{},t)));
+  const body=h('div',{class:'latread'},...P[pg].map(t=>t[0]==='§'?h('blockquote',{class:'latv'},t.slice(1)):h('p',{},t)),p===1&&pg===3?h('div',{style:'margin:14px 0;padding:10px 12px;border-radius:10px;border:2px dashed var(--t);background:var(--t-soft);font-weight:600'},'📍 Tu jest dokładnie połowa noweli. Pytania do tego miejsca masz już w aplikacji.'):null);
   const nav=h('div',{class:'latnav'},
     pg>0?btn('ghost','← Wstecz',()=>latRead(p,pg-1)):h('span'),
     last?btn('next','Koniec części ✓',()=>{const d=latRLoad();d.done[p]=true;d.at=d.at||[0,0,0];d.at[p]=dayKey(Date.now());d.pg[p]=n-1;latRSave(d);latLogEnd();latEnd(p);}):btn('next','Dalej →',()=>latRead(p,pg+1)));
@@ -5369,15 +5382,20 @@ function latRead(p,pg){
     h('div',{class:'bar'},h('i',{style:'width:'+Math.round((pg+1)/n*100)+'%;background:var(--g)'})),
     body,nav));
 }
-function latEnd(p){sTada();
+function latEnd(p){latApply();useSubject('lat');sTada();
   screen(h('div',{class:'result'},h('div',{class:'big-stars'},'📖✓'),h('h2',{},'Przeczytane: '+LAT_PARTS[p]),
     h('p',{},'Brawo! Teraz sprawdź, co zapamiętałaś – jedna krótka runda.'),
     h('div',{class:'btns'},btn('next','Runda z tej części',()=>startRound(LAT_PTOP[p])),
       p<2?btn('ghost','Czytaj dalej: '+LAT_PARTS[p+1],()=>latRead(p+1,0)):null,btn('ghost','Menu',home))));}
-function latPanel(){const d=latRLoad();
+function latPanel(){const d=latRLoad(),full=latFull();
+  const conf=h('div',{style:'margin-top:8px'});
+  const ask=()=>conf.replaceChildren(h('div',{class:'confirm'},'Na pewno przeczytałaś całą nowelę, do samego końca?',btn('next','Tak – odblokuj resztę',latSetFull),btn('','Jeszcze nie',()=>conf.replaceChildren(unl))));
+  const unl=btn('ghost','✅ Przeczytałam całą nowelę – odblokuj resztę pytań',ask);conf.append(unl);
   return h('section',{class:'overall'},
-    h('div',{class:'overall-top'},h('span',{class:'label'},'📖 Przeczytaj nowelę'),h('b',{},d.done.filter(Boolean).length+' / 3 części')),
-    h('div',{class:'latparts'},LAT_PARTS.map((t,i)=>h('button',{class:'mchip'+(d.done[i]?' on':''),type:'button',onclick:()=>latRead(i)},(d.done[i]?'✓ ':'')+t+(d.done[i]?'':' · '+LAT_TXT[i].length+' str.')))),
+    h('div',{class:'overall-top'},h('span',{class:'label'},'📖 Przeczytaj nowelę'),h('b',{},full?d.done.filter(Boolean).length+' / 3 części':'½ noweli')),
+    full?null:h('p',{style:'margin:6px 0;font-size:.95rem'},'Na razie masz tylko pytania z ',h('span',{style:'font-weight:700'},'pierwszej połowy'),': cała część I i początek części II (do parowca z Nowego Jorku). Gdy doczytasz do końca, odblokuj resztę.'),
+    h('div',{class:'latparts'},LAT_PARTS.map((t,i)=>h('button',{class:'mchip'+(d.done[i]?' on':''),type:'button',onclick:()=>latRead(i)},(d.done[i]?'✓ ':'')+t+(d.done[i]?'':!full&&i===1?' · połowa noweli = str. 4':' · '+LAT_TXT[i].length+' str.')))),
+    full?null:conf,
     h('small',{},'Krótkie strony, jedna po drugiej. Każda część to ok. 10–15 minut. Tekst: Wolne Lektury.'));}
 
 /* ---------- FIZYKA – Elementy obwodu elektrycznego (17.11.2026, v55).
@@ -5757,7 +5775,7 @@ const SUBJECTS={
    tip:'przed kartkówką z lektury: runda „Fakty i bohaterowie”, potem 2 rundy „Zadania egzaminacyjne”, na koniec Arkusz egzaminacyjny. 90% lub więcej znaczy, że jesteś gotowa.'}
 };
 let SUBJ,TOPICS,TOPIC,ALL,BYID,LESSONS,CARDS;
-function useSubject(id){SUBJ=SUBJECTS[id];TOPICS=SUBJ.topics;TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));ALL=TOPICS.flatMap(t=>t.qs);BYID=Object.fromEntries(ALL.map(q=>[q.id,q]));LESSONS=SUBJ.lessons;CARDS=SUBJ.cards;store=loadStore(SUBJ.key);}
+function useSubject(id){if(id==='lat')latApply();SUBJ=SUBJECTS[id];TOPICS=SUBJ.topics;TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));ALL=TOPICS.flatMap(t=>t.qs);BYID=Object.fromEntries(ALL.map(q=>[q.id,q]));LESSONS=SUBJ.lessons;CARDS=SUBJ.cards;store=loadStore(SUBJ.key);}
 const PRAISE=['Świetnie!','Tak jest!','Brawo!','Dokładnie tak!','Super!','Idealnie!','Masz to!'];
 
 /* ---------- storage (best effort) ---------- */
@@ -7990,6 +8008,7 @@ function rwModel(){
   ));
 }
 
+latApply();
 /* start: nh.js po zalogowaniu */
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
