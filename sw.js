@@ -1,5 +1,5 @@
 /* Nauka Hani – praca offline i powiadomienia */
-const VER='cff536c1c0';
+const VER='80bb1c5027';
 const CACHE='nauka-'+VER;
 const SHELL=['./','index.html','clap.mp3','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
