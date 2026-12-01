@@ -5769,7 +5769,204 @@ function rDraw(q,done){
   return wrap;
 }
 prep(BIO_TOPICS,BIO_KMAP);prep(PT_TOPICS,PT_KMAP);prep(GEO_TOPICS,GEO_KMAP);prep(PL_TOPICS,PL_KMAP);prep(HIS_TOPICS,HIS_KMAP);prep(EDB_TOPICS,EDB_KMAP);prep(FIZ_TOPICS,FIZ_KMAP);prep(WOS_TOPICS,WOS_KMAP);prep(ANG_TOPICS,ANG_KMAP);prep(ESP_TOPICS,ESP_KMAP);prep(CHEM_TOPICS,CHEM_KMAP);
+/* ---------- MATEMATYKA – Twierdzenie Pitagorasa (1.12.2026, odpowiedź przy tablicy śr. 2.12). Bez podręcznika – podstawy z programu kl. 7–8.
+   Przedmiot pit, klucz matematyka-pitagoras-v1. Tematy pgk, pgc, pga, pgu, pgz, pgt; lekcje pq*. Rysunki trójkątów: pitImg() (obrazek data:svg w q.img).
+   Generatory pqC, pqCt, pqCs, pqA, pqAt, pqAs, pqR, pqRt, pqEst, pqSimp, pqOdw, pqDiag – nowe liczby za każdym razem. ---------- */
+const PIT_TRI=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[15,20,25],[20,21,29],[9,40,41],[10,24,26],[12,9,15]];
+const PIT_UN=['cm','cm','m','dm'];
+let PIT_RECENT=[];
+function pitFresh(make){let r;for(let i=0;i<15;i++){r=make();if(!PIT_RECENT.includes(r.key))break;}PIT_RECENT=[r.key,...PIT_RECENT].slice(0,14);delete r.key;return r;}
+function pitSurd(n){let k=1,m=n;for(let d=2;d*d<=m;d++)while(m%(d*d)===0){m/=d*d;k*=d;}return [k,m];}
+function pitS(n){const [k,m]=pitSurd(n);return m===1?String(k):(k===1?'':k)+'√'+m;}
+const pitSq=n=>Number.isInteger(Math.sqrt(n)),pitR=n=>pitSq(n)?null:'√'+n;
+function pitOpts(ans,c){const o=[ans];for(const x of c)if(x&&!o.includes(x)&&o.length<4)o.push(x);return o;}
+/* Rysunek trójkąta prostokątnego. A – przyprostokątna pionowa (lewa), B – pozioma (dolna), C – przeciwprostokątna. opt.x: która etykieta na czerwono ('A','B','C'). opt.tilt: kąt prosty u góry (A lewa, B prawa, C dolna). */
+function pitImg(A,B,C,opt){opt=opt||{};const col=s=>opt.x===s?'#D9433F':'#1A1F33',T=(x,y,a,s,t)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="${col(s)}">${t}</text>`;
+  const body=opt.tilt
+    ?`<polygon points="150,36 40,146 260,146" fill="#E3EEFB" stroke="#2C78D2" stroke-width="3" stroke-linejoin="round"/><path d="M136 50 L150 64 L164 50" fill="none" stroke="#2C78D2" stroke-width="2"/>${T(84,88,'end','A',A)}${T(216,88,'start','B',B)}${T(150,178,'middle','C',C)}`
+    :`<polygon points="70,28 70,150 232,150" fill="#E3EEFB" stroke="#2C78D2" stroke-width="3" stroke-linejoin="round"/><path d="M70 132 H88 V150" fill="none" stroke="#2C78D2" stroke-width="2"/>${T(60,96,'end','A',A)}${T(151,180,'middle','B',B)}${T(160,80,'start','C',C)}`;
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="192" viewBox="0 0 300 192"><rect width="300" height="192" rx="14" fill="#fff"/>${body}</svg>`);}
+/* Kwadraty z kratkami na bokach trójkąta 3–4–5 (do lekcji). */
+function pitSquares(){const u=20,R=[100,175],A=[100,175-3*u],B=[100+4*u,175],nv=[3*u,-4*u];let s='';
+  const grid=(p,v1,v2,n,cls)=>{const P=(i,j)=>[p[0]+v1[0]*i/n+v2[0]*j/n,p[1]+v1[1]*i/n+v2[1]*j/n].map(z=>z.toFixed(1)).join(',');
+    let g=`<polygon points="${P(0,0)} ${P(n,0)} ${P(n,n)} ${P(0,n)}" style="fill:var(--${cls}-soft);stroke:var(--${cls});stroke-width:2"/>`;
+    for(let i=1;i<n;i++)g+=`<polyline points="${P(i,0)} ${P(i,n)}" style="fill:none;stroke:var(--${cls});stroke-width:.8;opacity:.5"/><polyline points="${P(0,i)} ${P(n,i)}" style="fill:none;stroke:var(--${cls});stroke-width:.8;opacity:.5"/>`;return g;};
+  s+=grid(A,[0,3*u],[-3*u,0],3,'a')+grid(R,[4*u,0],[0,4*u],4,'c')+grid(A,[B[0]-A[0],B[1]-A[1]],nv,5,'t');
+  s+=`<polygon points="${R} ${A} ${B}" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.5"/><path d="M100 161 H114 V175" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`;
+  const tx=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-weight:700;font-size:15px;fill:var(--${c})">${t}</text>`;
+  s+=tx(70,150,'3² = 9','ink')+tx(140,220,'4² = 16','ink')+tx(170,110,'5² = 25','ink');
+  s+=`<text x="252" y="150" style="font-weight:700;font-size:17px">9 + 16 = 25</text><text x="252" y="176" style="font-weight:700;font-size:15px;fill:var(--g)">a² + b² = c²</text>`;
+  return `<svg viewBox="30 25 325 240" role="img" aria-label="Kwadraty na bokach trójkąta 3, 4, 5: 9 plus 16 kratek to 25 kratek">${s}</svg>`;}
+Object.assign(SVG,{
+ pqnames:'<svg viewBox="0 0 320 190" role="img" aria-label="Trójkąt prostokątny: przyprostokątne a i b, przeciwprostokątna c"><polygon points="70,25 70,150 270,150" style="fill:var(--c-soft);stroke:var(--c);stroke-width:3;stroke-linejoin:round"/><path d="M70 132 H88 V150" style="fill:none;stroke:var(--c);stroke-width:2"/><text x="56" y="94" text-anchor="end" style="font-weight:700;font-size:22px">a</text><text x="170" y="176" text-anchor="middle" style="font-weight:700;font-size:22px">b</text><text x="182" y="78" style="font-weight:700;font-size:22px;fill:var(--g)">c</text><text x="96" y="140" style="font-size:12px;fill:var(--muted)">kąt prosty</text><text x="200" y="40" style="font-size:13px;fill:var(--g)">przeciw-</text><text x="200" y="56" style="font-size:13px;fill:var(--g)">prostokątna</text><text x="10" y="186" style="font-size:13px;fill:var(--muted)">a i b – przyprostokątne (przy kącie prostym)</text></svg>',
+ pqroot:'<svg viewBox="0 0 320 150" role="img" aria-label="Kwadrat o polu 25 ma bok pierwiastek z 25, czyli 5"><rect x="20" y="15" width="120" height="120" style="fill:var(--t-soft);stroke:var(--t);stroke-width:3"/><path d="M44 15V135M68 15V135M92 15V135M116 15V135M20 39H140M20 63H140M20 87H140M20 111H140" style="stroke:var(--t);stroke-width:.8;opacity:.6"/><text x="80" y="82" text-anchor="middle" style="font-weight:700;font-size:20px">pole 25</text><text x="80" y="148" text-anchor="middle" style="font-weight:700;font-size:14px;fill:var(--g)">bok = ?</text><text x="160" y="50" style="font-weight:700;font-size:17px">c² = 25</text><text x="160" y="80" style="font-weight:700;font-size:17px;fill:var(--g)">c = √25 = 5</text><text x="160" y="108" style="font-size:15px;fill:var(--muted)">bo 5 · 5 = 25</text></svg>',
+ pq345:pitSquares()
+});
+Object.assign(GEN,{
+ pqC(){return pitFresh(()=>{const [a,b,c]=any(PIT_TRI),u=any(PIT_UN),[p,q]=Math.random()<.5?[a,b]:[b,a];
+   return {key:'C'+p+q,t:'mc',q:'Oblicz długość przeciwprostokątnej x.',img:pitImg(p+' '+u,q+' '+u,'x',{x:'C'}),
+     o:pitOpts(c+' '+u,[c*c+' '+u,(a+b)+' '+u,pitS(Math.abs(b*b-a*a))+' '+u,(c+2)+' '+u]),
+     e:`x² = ${p}² + ${q}² = ${p*p} + ${q*q} = ${c*c}, więc x = √${c*c} = ${c} ${u}.`};});},
+ pqCt(){return pitFresh(()=>{const [a,b,c]=any(PIT_TRI.slice(0,9)),u=any(PIT_UN);
+   return {key:'Ct'+a+b,t:'type',q:`Przyprostokątne mają ${a} ${u} i ${b} ${u}. Ile ma przeciwprostokątna? Wpisz samą liczbę.`,img:pitImg(a+' '+u,b+' '+u,'x',{x:'C'}),ans:[String(c),c+' '+u,c+u],ph:'wpisz liczbę',im:'numeric',
+     e:`c² = ${a*a} + ${b*b} = ${c*c}, c = √${c*c} = ${c} ${u}.`};});},
+ pqCs(){return pitFresh(()=>{let a,b,n;do{a=rnd(1,6);b=rnd(a,7);n=a*a+b*b;}while(pitSq(n));const s=pitS(n),d=b*b-a*a;
+   return {key:'Cs'+a+b,t:'mc',q:'Oblicz przeciwprostokątną x. Wynik zostaw z pierwiastkiem.',img:pitImg(String(a),String(b),'x',{x:'C'}),
+     o:pitOpts('√'+n,[String(n),pitR(a+b),d>0&&d!==n?pitR(d):null,String(a+b),pitR(n+2),pitR(n+1)]),
+     e:`x² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${n}, więc x = √${n}.${s!=='√'+n?' Można uprościć: √'+n+' = '+s+'.':' Tego się nie da uprościć – to gotowy wynik.'}`};});},
+ pqA(){return pitFresh(()=>{const [a,b,c]=any(PIT_TRI),u=any(PIT_UN),[x,k]=Math.random()<.5?[a,b]:[b,a],vert=Math.random()<.5;
+   return {key:'A'+x+k,t:'mc',q:'Oblicz długość przyprostokątnej x.',img:vert?pitImg('x',k+' '+u,c+' '+u,{x:'A'}):pitImg(k+' '+u,'x',c+' '+u,{x:'B'}),
+     o:pitOpts(x+' '+u,[pitS(c*c+k*k)+' '+u,(c-k)+' '+u,x*x+' '+u,(x+1)+' '+u]),
+     e:`Szukam przyprostokątnej, więc odejmuję: x² = ${c}² − ${k}² = ${c*c} − ${k*k} = ${x*x}, x = √${x*x} = ${x} ${u}.`};});},
+ pqAt(){return pitFresh(()=>{const [a,b,c]=any(PIT_TRI.slice(0,9)),u=any(PIT_UN);
+   return {key:'At'+a+b,t:'type',q:`Przeciwprostokątna ma ${c} ${u}, jedna przyprostokątna ${b} ${u}. Ile ma druga przyprostokątna? Wpisz samą liczbę.`,img:pitImg('x',b+' '+u,c+' '+u,{x:'A'}),ans:[String(a),a+' '+u,a+u],ph:'wpisz liczbę',im:'numeric',
+     e:`x² = ${c*c} − ${b*b} = ${a*a}, x = √${a*a} = ${a} ${u}. Odejmujemy, bo szukamy krótszego boku.`};});},
+ pqAs(){return pitFresh(()=>{let c,k,n;do{c=rnd(3,9);k=rnd(1,c-1);n=c*c-k*k;}while(pitSq(n));const s=pitS(n);
+   return {key:'As'+c+k,t:'mc',q:'Oblicz przyprostokątną x. Wynik zostaw z pierwiastkiem.',img:pitImg(String(k),'x',String(c),{x:'B'}),
+     o:pitOpts('√'+n,[pitR(c*c+k*k),String(c-k),String(n),pitR(c-k),pitR(n+1),pitR(n+2)]),
+     e:`x² = ${c}² − ${k}² = ${c*c} − ${k*k} = ${n}, x = √${n}.${s!=='√'+n?' Po uproszczeniu: '+s+'.':''}`};});},
+ pqR(){return pitFresh(()=>{const k=rnd(2,15),n=k*k;
+   if(Math.random()<.5)return {key:'R'+k,t:'mc',q:`Ile to jest √${n}?`,o:pitOpts(String(k),[n%2===0?String(n/2):null,String(k+1),String(k-1),String(n)]),e:`√${n} = ${k}, bo ${k} · ${k} = ${n}.${n%2===0&&n/2!==k?' Uwaga: pierwiastek to NIE dzielenie przez 2!':''}`};
+   return {key:'Q'+k,t:'mc',q:`Ile to jest ${k}²?`,o:pitOpts(String(n),[String(2*k),String(k+2),String(n+k),String(n-1)]),e:`${k}² = ${k} · ${k} = ${n}. (${2*k} to ${k} · 2 – częsty błąd.)`};});},
+ pqRt(){return pitFresh(()=>{const k=rnd(4,15),n=k*k;
+   return {key:'Rt'+k,t:'type',q:`√${n} = …`,ans:[String(k)],ph:'wpisz liczbę',im:'numeric',e:`${k} · ${k} = ${n}, więc √${n} = ${k}.`};});},
+ pqEst(){return pitFresh(()=>{let n;do{n=rnd(5,110);}while(pitSq(n));const k=Math.floor(Math.sqrt(n)),h2=Math.floor(n/2);
+   return {key:'E'+n,t:'mc',q:`Między którymi liczbami całkowitymi leży √${n}?`,o:pitOpts(`${k} i ${k+1}`,[`${k+1} i ${k+2}`,`${k-1} i ${k}`,`${h2} i ${h2+1}`,`${k+2} i ${k+3}`]),
+     e:`${k}² = ${k*k} i ${k+1}² = ${(k+1)*(k+1)}. ${n} leży między nimi, więc √${n} jest między ${k} a ${k+1}.`};});},
+ pqSimp(){return pitFresh(()=>{let k,m,n;do{k=rnd(2,6);m=any([2,3,5,6,7]);n=k*k*m;}while(n>200);
+   return {key:'S'+n,t:'mc',q:`Zapisz √${n} w najprostszej postaci.`,o:pitOpts(`${k}√${m}`,[`${k*k}√${m}`,k!==m?`${m}√${k}`:null,n%2===0?`2√${n/2}`:null,`${k+1}√${m}`,k>2?`${k-1}√${m}`:`${k}√${m+1}`]),
+     e:`${n} = ${k*k} · ${m}. √${k*k} = ${k} wychodzi przed pierwiastek: √${n} = ${k}√${m}.`};});},
+ pqOdw(){return pitFresh(()=>{const [a,b,c]=any(PIT_TRI.slice(0,9)),yes=Math.random()<.5,ch=rnd(0,1);
+   const A=a,B=yes?b:(ch?b+1:b),C=yes?c:(ch?c:c+1),[x,y]=[Math.min(A,B),Math.max(A,B)],s=x*x+y*y,eq=s===C*C,ord=Math.random()<.5?`${C}, ${x} i ${y}`:`${x}, ${y} i ${C}`;
+   return {key:'O'+x+y+C,t:'tf',q:`Trójkąt o bokach ${ord} jest prostokątny.`,a:eq,
+     e:`Najdłuższy bok: ${C}. ${x}² + ${y}² = ${x*x} + ${y*y} = ${s}, a ${C}² = ${C*C} – ${eq?'równe, więc TAK, jest prostokątny':'różne, więc NIE jest prostokątny'}.`};});},
+ pqDiag(){return pitFresh(()=>{if(Math.random()<.35){const s=rnd(2,9);
+     return {key:'Dk'+s,t:'mc',q:`Kwadrat ma bok ${s} cm. Jaka jest długość jego przekątnej?`,o:pitOpts(`${s}√2 cm`,[`${2*s} cm`,`√${2*s} cm`,`${s*s} cm`,`${s}√3 cm`]),
+       e:`d² = ${s}² + ${s}² = ${2*s*s}, d = √${2*s*s} = ${s}√2 cm.`};}
+   const [a,b,c]=any(PIT_TRI.slice(0,9));
+   return {key:'D'+a+b,t:'mc',q:`Prostokąt ma boki ${a} cm i ${b} cm. Jaka jest długość jego przekątnej?`,o:pitOpts(`${c} cm`,[`${a+b} cm`,`${c*c} cm`,`${pitS(Math.abs(b*b-a*a))} cm`,`${c+1} cm`]),
+     e:`Przekątna dzieli prostokąt na dwa trójkąty prostokątne: d² = ${a*a} + ${b*b} = ${c*c}, d = ${c} cm.`};});}
+});
+const PIT_TOPICS=[
+{id:'pgk',base:'A',mark:'√',name:'Kwadraty i pierwiastki',pages:'podstawy',qs:[
+ {k:'pqkw',t:'mc',q:'Pierwiastek z liczby 49 to liczba, która…',o:['pomnożona przez samą siebie daje 49','pomnożona przez 2 daje 49','dodana do samej siebie daje 49','podzielona przez 7 daje 49'],e:'√49 = 7, bo 7 · 7 = 49. Pierwiastek „cofa” podnoszenie do kwadratu.'},
+ {k:'pqkw',t:'mc',q:'Ile to jest √16?',o:['4','8','16','256'],e:'4 · 4 = 16. Uwaga: 8 to 16 : 2 – to częsty błąd!'},
+ {k:'pqkw',gen:'pqR'},{k:'pqkw',gen:'pqR'},{k:'pqkw',gen:'pqRt'},
+ {k:'pqkw',t:'tf',q:'√100 = 50',a:false,e:'√100 = 10, bo 10 · 10 = 100. Pierwiastek to NIE dzielenie przez 2.'},
+ {k:'pqkw',t:'mc',q:'Ile to jest √(36 + 64)?',o:['10','14','100','50'],e:'Najpierw dodawanie pod pierwiastkiem: 36 + 64 = 100, √100 = 10. Wynik 14 = 6 + 8 to błąd!'},
+ {k:'pqkw',t:'tf',lab:'Znajdź fałsz',q:'√(9 + 16) = √9 + √16',a:false,e:'√(9 + 16) = √25 = 5, a √9 + √16 = 3 + 4 = 7. Najpierw dodaj pod pierwiastkiem, potem pierwiastkuj!'},
+ {k:'pqkw',t:'multi',q:'Zaznacz WSZYSTKIE prawdziwe równości.',o:['√64 = 8','√1 = 1','√36 = 18','√0 = 0','√121 = 11','√4 = 16'],c:[0,1,3,4],e:'√36 = 6 (nie 18), √4 = 2 (16 to 4²).'},
+ {k:'pqkw',t:'mc',q:'Pole kwadratu wynosi 81 cm². Jaki jest jego bok?',o:['9 cm','40,5 cm','20,25 cm','81 cm'],e:'Pole = bok · bok. 9 · 9 = 81, więc bok = √81 = 9 cm. Tak samo działa pierwiastek w Pitagorasie!'},
+ {k:'pqkw',t:'mc',q:'Pole kwadratu to 2 cm². Jaki jest jego bok?',o:['√2 cm','1 cm','2 cm','4 cm'],e:'Bok · bok = 2. Nie ma takiej liczby całkowitej, więc bok to √2 cm (ok. 1,41 cm).'},
+ {k:'pqkw',t:'mc',q:'Ile to jest (√7)²?',o:['7','49','14','√14'],e:'Kwadrat i pierwiastek się znoszą: (√7)² = √7 · √7 = 7.'},
+ {k:'pqkw',t:'type',q:'Uzupełnij: 13² = …',ans:['169'],ph:'wpisz liczbę',im:'numeric',e:'13 · 13 = 130 + 39 = 169.'},
+ {k:'pqsz',t:'mc',q:'Między którymi liczbami leży √20?',o:['4 i 5','10 i 11','2 i 3','19 i 20'],e:'4² = 16 i 5² = 25. 20 jest między 16 a 25, więc √20 jest między 4 a 5 (ok. 4,47).'},
+ {k:'pqsz',gen:'pqEst'},{k:'pqsz',gen:'pqEst'},
+ {k:'pqsz',t:'mc',q:'Która liczba jest najbliższa √50?',o:['7,1','25','5','49'],e:'7² = 49, więc √50 to niewiele więcej niż 7 (ok. 7,07).'}
+]},
+{id:'pgc',base:'C',mark:'c',name:'Przeciwprostokątna',pages:'podstawy',qs:[
+ {k:'pqnz',t:'mc',q:'Który bok trójkąta prostokątnego to przeciwprostokątna?',o:['najdłuższy, leży naprzeciw kąta prostego','najkrótszy bok','bok, który tworzy kąt prosty','każdy, zależy jak obrócimy trójkąt'],e:'Przeciwprostokątna leży naprzeciw kąta prostego i jest zawsze najdłuższa.'},
+ {k:'pqnz',t:'mc',img:pitImg('k','m','n',{tilt:true}),q:'Kąt prosty jest tu u góry. Który bok jest przeciwprostokątną?',o:['n','k','m','k i m'],e:'Naprzeciw kąta prostego leży bok n – to przeciwprostokątna, nawet gdy jest na dole.'},
+ {k:'pqnz',t:'tf',q:'Trójkąt prostokątny ma dwie przyprostokątne i jedną przeciwprostokątną.',a:true,e:'Przyprostokątne tworzą kąt prosty, przeciwprostokątna leży naprzeciw niego.'},
+ {k:'pqtw',t:'mc',q:'Jak brzmi wzór z twierdzenia Pitagorasa? (a, b – przyprostokątne, c – przeciwprostokątna)',o:['a² + b² = c²','a + b = c','a² + c² = b²','a · b = c²'],e:'Suma kwadratów przyprostokątnych = kwadrat przeciwprostokątnej.'},
+ {k:'pqtw',t:'mc',img:pitImg('x','y','z'),q:'Który wzór jest poprawny dla tego trójkąta?',o:['x² + y² = z²','x² + z² = y²','y² + z² = x²','x + y = z'],e:'z leży naprzeciw kąta prostego, więc to z stoi samo po prawej stronie: x² + y² = z².'},
+ {k:'pqtw',t:'mc',img:pitImg('k','m','n',{tilt:true}),q:'Który wzór jest poprawny dla tego trójkąta?',o:['k² + m² = n²','k² + n² = m²','m² + n² = k²','k + m = n'],e:'Kąt prosty jest u góry, naprzeciw niego leży n: k² + m² = n².'},
+ {k:'pqtw',t:'mc',q:'Na bokach trójkąta 3, 4, 5 narysowano kwadraty. Ich pola to 9, 16 i 25. Co zauważasz?',o:['9 + 16 = 25','9 + 25 = 16','3 + 4 = 5','9 · 16 = 25'],e:'Pola kwadratów na przyprostokątnych razem dają pole kwadratu na przeciwprostokątnej. To jest twierdzenie Pitagorasa!'},
+ {k:'pqc',gen:'pqC'},{k:'pqc',gen:'pqC'},{k:'pqc',gen:'pqC'},{k:'pqc',gen:'pqCt'},{k:'pqc',gen:'pqCs'},{k:'pqc',gen:'pqCs'},
+ {k:'pqc',t:'mc',lab:'Znajdź błąd',q:'Kuba liczy: 6² + 8² = 100, więc c = 100. Co jest nie tak?',o:['zapomniał o pierwiastku: c = √100 = 10','źle dodał: 36 + 64 = 90','powinien odjąć: 64 − 36','wszystko jest dobrze'],e:'100 to c², czyli pole kwadratu. Bok c = √100 = 10.'},
+ {k:'pqc',t:'mc',q:'Z twierdzenia Pitagorasa wyszło c² = 13. Ile wynosi c?',o:['√13','13','6,5','169'],e:'c = √13. 13 nie jest kwadratem liczby całkowitej, więc wynik zostaje z pierwiastkiem.'},
+ {k:'pqc',t:'tf',q:'Przeciwprostokątna może być krótsza od jednej z przyprostokątnych.',a:false,e:'Przeciwprostokątna jest zawsze najdłuższym bokiem. Jeśli wyszła krótsza – szukaj błędu.'},
+ {k:'pqc',t:'order',q:'Ułóż kroki liczenia przeciwprostokątnej.',items:['Podnoszę przyprostokątne do kwadratu','Dodaję wyniki – to jest c²','Liczę pierwiastek z sumy','Piszę odpowiedź z jednostką'],e:'Kwadraty → dodaj → pierwiastek → odpowiedź.'}
+]},
+{id:'pga',base:'T',mark:'a',name:'Przyprostokątna',pages:'podstawy',qs:[
+ {k:'pqa',t:'mc',q:'Znasz przeciwprostokątną c i przyprostokątną b. Jak obliczysz a?',o:['a² = c² − b²','a² = c² + b²','a² = b² − c²','a = c − b'],e:'Z a² + b² = c² przenosimy b² na drugą stronę: a² = c² − b². Szukając przyprostokątnej – ODEJMUJEMY.'},
+ {k:'pqa',t:'mc',img:pitImg('x','12','13',{x:'A'}),q:'Oblicz x.',o:['5','√313','1','25'],e:'x² = 13² − 12² = 169 − 144 = 25, x = √25 = 5. (√313 wychodzi, gdy ktoś dodaje zamiast odejmować.)'},
+ {k:'pqa',gen:'pqA'},{k:'pqa',gen:'pqA'},{k:'pqa',gen:'pqA'},{k:'pqa',gen:'pqAt'},{k:'pqa',gen:'pqAs'},{k:'pqa',gen:'pqAs'},
+ {k:'pqa',t:'mc',lab:'Znajdź błąd',q:'Kuba liczy przyprostokątną: x² = 10² + 6² = 136, x = √136. Co jest nie tak?',o:['powinien odjąć: x² = 100 − 36 = 64, x = 8','powinien dodać 10 + 6 = 16','powinien podzielić 136 : 2','wszystko jest dobrze'],e:'10 to przeciwprostokątna (najdłuższy bok), a szukamy przyprostokątnej. Odejmujemy: 100 − 36 = 64, √64 = 8.'},
+ {k:'pqa',t:'multi',q:'Przeciwprostokątna ma 17, jedna przyprostokątna 8. Zaznacz WSZYSTKIE poprawne zapisy.',o:['x² + 8² = 17²','x² = 289 − 64','x² = 225','x = 15','x² = 289 + 64','x = 225'],c:[0,1,2,3],e:'x² = 17² − 8² = 289 − 64 = 225, x = √225 = 15. „x = 225” to zapomniany pierwiastek.'},
+ {k:'pqa',t:'mc',q:'Jak sprawdzić, czy przyprostokątna wyszła sensownie?',o:['musi być krótsza od przeciwprostokątnej','musi być dłuższa od przeciwprostokątnej','musi być liczbą parzystą','musi wyjść bez pierwiastka'],e:'Przeciwprostokątna jest najdłuższa, więc każda przyprostokątna musi być od niej krótsza.'},
+ {k:'pqa',t:'tf',q:'Wynik w zadaniu z Pitagorasa zawsze musi wyjść liczbą całkowitą.',a:false,e:'Często wychodzi pierwiastek, np. √7. To normalny, poprawny wynik.'},
+ {k:'pqa',t:'mc',img:pitImg('3','x','√10',{x:'B'}),q:'Oblicz x.',o:['1','√19','7','√7'],e:'(√10)² = 10. x² = 10 − 3² = 10 − 9 = 1, x = 1.'}
+]},
+{id:'pgu',base:'G',mark:'2√5',name:'Upraszczanie pierwiastków',pages:'podstawy',qs:[
+ {k:'pquw',t:'mc',q:'Jak uprościć √20?',o:['√20 = √(4 · 5) = 2√5','√20 = √(2 · 10) = 2√10','√20 = 10','√20 = 4√5'],e:'Szukamy kwadratu w środku: 20 = 4 · 5. √4 = 2 wychodzi przed pierwiastek: 2√5.'},
+ {k:'pquw',gen:'pqSimp'},{k:'pquw',gen:'pqSimp'},{k:'pquw',gen:'pqSimp'},{k:'pquw',gen:'pqSimp'},
+ {k:'pquw',t:'mc',q:'Jakiej liczby szukasz pod pierwiastkiem, żeby go uprościć?',o:['kwadratu: 4, 9, 16, 25, 36…','liczby parzystej','liczby pierwszej','dowolnego dzielnika'],e:'Przed pierwiastek wychodzi tylko pierwiastek z kwadratu: √4 = 2, √9 = 3, √16 = 4…'},
+ {k:'pquw',t:'match',q:'Połącz w pary.',pairs:[['√8','2√2'],['√12','2√3'],['√18','3√2'],['√50','5√2']],e:'8 = 4 · 2, 12 = 4 · 3, 18 = 9 · 2, 50 = 25 · 2.'},
+ {k:'pquw',t:'tf',q:'√72 = 6√2',a:true,e:'72 = 36 · 2, √36 = 6, więc √72 = 6√2.'},
+ {k:'pquw',t:'tf',q:'√45 = 5√3',a:false,e:'45 = 9 · 5, więc √45 = 3√5.'},
+ {k:'pquw',t:'mc',q:'Czy √7 da się uprościć?',o:['nie, w 7 nie ma kwadratu (poza 1)','tak: √7 = 3,5','tak: √7 = 2√3','tak: √7 = 7'],e:'7 nie dzieli się przez 4, 9, 16…, więc √7 zostaje bez zmian.'},
+ {k:'pquw',t:'mc',q:'Wyszło c = √32. Zapisz w najprostszej postaci.',o:['4√2','2√8','16√2','8√4'],e:'32 = 16 · 2, √16 = 4 → 4√2. 2√8 to też √32, ale w środku jest jeszcze 4 – szukaj NAJWIĘKSZEGO kwadratu.'},
+ {k:'pquw',t:'mc',q:'Ile to jest 2√5 zapisane jako jeden pierwiastek?',o:['√20','√10','√25','√7'],e:'2 = √4, więc 2√5 = √(4 · 5) = √20. To działa też w drugą stronę.'}
+]},
+{id:'pgz',base:'A',mark:'?',name:'Zadania i trójkąt prostokątny?',pages:'podstawy',qs:[
+ {k:'pqod',t:'mc',q:'Jak sprawdzić, czy trójkąt o bokach 6, 8 i 10 jest prostokątny?',o:['sprawdzić, czy 6² + 8² = 10²','sprawdzić, czy 6 + 8 > 10','zmierzyć najkrótszy bok','sprawdzić, czy 6 · 8 = 10²'],e:'36 + 64 = 100 = 10², więc tak. To twierdzenie odwrotne do twierdzenia Pitagorasa.'},
+ {k:'pqod',gen:'pqOdw'},{k:'pqod',gen:'pqOdw'},{k:'pqod',gen:'pqOdw'},
+ {k:'pqod',t:'mc',q:'Który trójkąt jest prostokątny?',o:['5, 12, 13','4, 5, 6','2, 3, 4','6, 7, 8'],e:'25 + 144 = 169 = 13². W pozostałych suma kwadratów dwóch krótszych boków nie równa się kwadratowi najdłuższego.'},
+ {k:'pqod',t:'tf',q:'Sprawdzając, czy trójkąt jest prostokątny, najdłuższy bok podstawiamy jako c.',a:true,e:'c – przeciwprostokątna – to zawsze najdłuższy bok.'},
+ {k:'pqzt',gen:'pqDiag'},{k:'pqzt',gen:'pqDiag'},
+ {k:'pqzt',t:'mc',q:'Drabina ma 5 m długości. Jej dolny koniec stoi 3 m od ściany. Na jakiej wysokości drabina opiera się o ścianę?',o:['4 m','√34 m','2 m','8 m'],e:'Drabina to przeciwprostokątna. h² = 5² − 3² = 25 − 9 = 16, h = 4 m.'},
+ {k:'pqzt',t:'mc',q:'Ekran telefonu ma 6 cm szerokości i 8 cm wysokości. Jaka jest jego przekątna?',o:['10 cm','14 cm','100 cm','√28 cm'],e:'d² = 6² + 8² = 36 + 64 = 100, d = 10 cm.'},
+ {k:'pqzt',t:'mc',q:'Idziesz 12 m na wschód, a potem 5 m na północ. Jak daleko jesteś od startu w linii prostej?',o:['13 m','17 m','7 m','√119 m'],e:'Drogi tworzą kąt prosty: d² = 12² + 5² = 144 + 25 = 169, d = 13 m.'},
+ {k:'pqzt',t:'mc',q:'Od czego zacząć zadanie z treścią na Pitagorasa?',o:['od rysunku i zaznaczenia kąta prostego','od wzoru a + b = c','od zgadnięcia wyniku','od policzenia pola'],e:'Rysunek pokazuje, który bok jest przeciwprostokątną – wtedy wiesz, czy dodawać, czy odejmować.'},
+ {k:'pqzt',t:'mc',q:'Trójkąt równoramienny ma ramiona po 5 cm i podstawę 6 cm. Jaka jest jego wysokość?',o:['4 cm','√34 cm','√11 cm','3 cm'],e:'Wysokość dzieli podstawę na pół: 3 cm. h² = 5² − 3² = 25 − 9 = 16, h = 4 cm.'}
+]},
+{id:'pgt',base:'C',mark:'!',name:'Przy tablicy',pages:'jak odpowiadać',qs:[
+ {k:'pqtab',t:'order',q:'Ułóż odpowiedź przy tablicy po kolei.',items:['Rysuję trójkąt i zaznaczam kąt prosty','Podpisuję boki i zaznaczam, czego szukam','Piszę wzór a² + b² = c²','Podstawiam liczby i liczę','Liczę pierwiastek i piszę odpowiedź z jednostką'],e:'Rysunek → wzór → liczby → pierwiastek → odpowiedź.'},
+ {k:'pqtab',t:'open',q:'Powiedz na głos, jak przy tablicy: co mówi twierdzenie Pitagorasa?',pts:['Mówię, że chodzi o trójkąt prostokątny','Nazywam przyprostokątne i przeciwprostokątną','Mówię: suma kwadratów przyprostokątnych jest równa kwadratowi przeciwprostokątnej','Piszę wzór a² + b² = c²']},
+ {k:'pqtab',t:'open',q:'Wytłumacz na głos, skąd w zadaniu bierze się pierwiastek.',pts:['Ze wzoru wychodzi c², a nie samo c','c² to pole kwadratu zbudowanego na boku c','Żeby z pola dostać bok, liczę pierwiastek: c = √(a² + b²)','Podaję przykład: c² = 25, więc c = 5, bo 5 · 5 = 25']},
+ {k:'pqtab',t:'open',q:'Rozwiąż na kartce: przyprostokątne mają 9 cm i 12 cm. Oblicz przeciwprostokątną.',pts:['Rysunek z kątem prostym i podpisami','9² + 12² = c²','81 + 144 = 225','c = √225 = 15','Odpowiedź z jednostką: 15 cm']},
+ {k:'pqtab',t:'open',q:'Rozwiąż na kartce: przeciwprostokątna ma 10 cm, jedna przyprostokątna 6 cm. Oblicz drugą.',pts:['Mówię: szukam przyprostokątnej, więc odejmuję','x² = 10² − 6²','x² = 100 − 36 = 64','x = √64 = 8','Odpowiedź: 8 cm']},
+ {k:'pqtab',t:'open',q:'Rozwiąż na kartce: przyprostokątne mają 2 i 4. Oblicz przeciwprostokątną i uprość wynik.',pts:['2² + 4² = c²','4 + 16 = 20','c = √20','√20 = √(4 · 5) = 2√5']},
+ {k:'pqtab',t:'mc',q:'Nauczyciel pyta: „Dlaczego odejmujesz?”. Co odpowiesz?',o:['Bo szukam przyprostokątnej, a znam przeciwprostokątną','Bo tak się zawsze robi','Bo wynik ma wyjść mniejszy','Bo przy pierwiastkach się odejmuje'],e:'Z a² + b² = c² wynika a² = c² − b². Odejmujemy, gdy szukamy krótszego boku.'},
+ {k:'pqtab',t:'mc',q:'Nie pamiętasz, ile to 13². Co robisz przy tablicy?',o:['liczę na głos: 13 · 13 = 130 + 39 = 169','piszę 26','mówię, że nie wiem, i siadam','zgaduję 196'],e:'Mnożenie w pamięci: 13 · 13 = 13 · 10 + 13 · 3 = 130 + 39 = 169. Liczenie na głos też się liczy!'},
+ {k:'pqtab',t:'mc',q:'Wyszło c = √29. Co mówisz?',o:['„√29 nie da się uprościć – to jest wynik”','„Coś jest źle, wynik musi być całkowity”','„c = 29”','„c = 14,5”'],e:'W 29 nie ma kwadratu (poza 1), więc √29 to gotowa odpowiedź (ok. 5,39).'},
+ {k:'pqtab',t:'tf',q:'Przy tablicy warto mówić na głos, co robisz, nawet w trakcie liczenia.',a:true,e:'Nauczyciel ocenia też tok rozumowania, a mówienie pomaga się nie pogubić.'},
+ {k:'pqtab',t:'multi',q:'Zaznacz WSZYSTKO, co powinno być na tablicy w rozwiązaniu.',o:['rysunek z kątem prostym','wzór a² + b² = c²','podstawione liczby','wynik z jednostką','sam wynik, bez obliczeń','miary wszystkich kątów w stopniach'],c:[0,1,2,3],e:'Sam wynik nie wystarczy – liczy się rysunek, wzór i obliczenia.'}
+]}];
+const PIT_KMAP=Object.fromEntries(PIT_TOPICS.map(t=>[t.id,t.qs.map(q=>q.k).join(' ')]));
+prep(PIT_TOPICS,PIT_KMAP);
+const PIT_LESSONS={
+ pqkw:{tid:'pgk',name:'Co to jest pierwiastek?',svg:'pqroot',table:{head:['1–5','6–10','11–15','16–20'],rows:[1,2,3,4,5].map(i=>[0,5,10,15].map(d=>(i+d)+'² = '+(i+d)*(i+d)))},pts:['Kwadrat: 5² = 5 · 5 = 25.','Pierwiastek „cofa” kwadrat: √25 = 5, bo 5 · 5 = 25.','√ to NIE dzielenie przez 2: √16 = 4, a nie 8.','Najpierw dodaj pod pierwiastkiem, potem pierwiastkuj: √(9 + 16) = √25 = 5, a nie 3 + 4.','(√7)² = 7 – kwadrat i pierwiastek się znoszą.'],trick:'Pierwiastek pyta: jaka liczba razy ona sama daje tyle?'},
+ pqsz:{tid:'pgk',name:'Szacowanie pierwiastka',pts:['Szukam dwóch kwadratów obok siebie: 16 < 20 < 25.','Więc 4 < √20 < 5 (ok. 4,47).','√50 to trochę więcej niż 7, bo 7² = 49.'],trick:'Znajdź najbliższy kwadrat z dołu i z góry.'},
+ pqnz:{tid:'pgc',name:'Nazwy boków',svg:'pqnames',pts:['Trójkąt prostokątny ma jeden kąt prosty (90°).','Przyprostokątne (a, b) to dwa boki, które tworzą kąt prosty.','Przeciwprostokątna (c) leży naprzeciw kąta prostego i jest zawsze najdłuższa.','Litery mogą być inne (x, y, z) i trójkąt może być obrócony – zawsze szukaj kąta prostego.'],trick:'PRZECIWprostokątna leży PRZECIWko kątowi prostemu.'},
+ pqtw:{tid:'pgc',name:'Twierdzenie Pitagorasa',svg:'pq345',pts:['W trójkącie prostokątnym: a² + b² = c².','Słownie: suma kwadratów przyprostokątnych jest równa kwadratowi przeciwprostokątnej.','Na rysunku: kwadraty na bokach 3 i 4 mają razem tyle kratek, co kwadrat na boku 5 (9 + 16 = 25).','Działa TYLKO w trójkącie prostokątnym.'],trick:'Dwa małe kwadraty = jeden duży.'},
+ pqc:{tid:'pgc',name:'Liczę przeciwprostokątną',svg:'pqroot',pts:['1. Podnieś przyprostokątne do kwadratu: 6² = 36, 8² = 64.','2. Dodaj: 36 + 64 = 100 – to jest c² (pole kwadratu), jeszcze nie bok!','3. Spierwiastkuj: c = √100 = 10.','Gdy suma nie jest kwadratem, zostaw pierwiastek: c² = 5 → c = √5.'],trick:'Kwadraty → dodaj → pierwiastek.'},
+ pqa:{tid:'pga',name:'Liczę przyprostokątną',pts:['Znam c (najdłuższy bok) i jedną przyprostokątną.','a² = c² − b² – tu ODEJMUJEMY.','c = 13, b = 12: a² = 169 − 144 = 25, a = √25 = 5.','Sprawdź: przyprostokątna musi wyjść krótsza od c.','(√10)² = 10 – gdy bok ma pierwiastek, kwadrat go „zjada”.'],trick:'Szukam długiego boku – dodaję. Szukam krótkiego – odejmuję.'},
+ pquw:{tid:'pgu',name:'Wyłączanie liczby przed pierwiastek',table:{head:['Pierwiastek','Rozkład','Wynik'],rows:[['√8','√(4 · 2)','2√2'],['√12','√(4 · 3)','2√3'],['√18','√(9 · 2)','3√2'],['√20','√(4 · 5)','2√5'],['√27','√(9 · 3)','3√3'],['√32','√(16 · 2)','4√2'],['√45','√(9 · 5)','3√5'],['√50','√(25 · 2)','5√2'],['√72','√(36 · 2)','6√2'],['√75','√(25 · 3)','5√3']]},pts:['Rozłóż liczbę na iloczyn: kwadrat · reszta (20 = 4 · 5).','Pierwiastek z kwadratu wychodzi przed znak: √4 = 2, więc √20 = 2√5.','Szukaj NAJWIĘKSZEGO kwadratu: √32 = 4√2, a nie 2√8.','√7, √10, √13 nie mają kwadratu w środku – zostają.'],trick:'Kwadraty do szukania: 4, 9, 16, 25, 36, 49.'},
+ pqod:{tid:'pgz',name:'Czy trójkąt jest prostokątny?',pts:['Najdłuższy bok to c.','Sprawdź, czy a² + b² = c².','6, 8, 10: 36 + 64 = 100 = 10² → TAK.','4, 5, 6: 16 + 25 = 41, a 6² = 36 → NIE.'],trick:'Równa się – prostokątny. Nie równa się – nie.'},
+ pqzt:{tid:'pgz',name:'Zadania z treścią',pts:['Narysuj sytuację i znajdź kąt prosty (ściana i podłoga, boki prostokąta).','Zaznacz przeciwprostokątną: drabina, przekątna, droga „na skos”.','Przekątna prostokąta a × b: d² = a² + b².','Przekątna kwadratu o boku a: d = a√2 (bok 5 → 5√2).','Wysokość trójkąta równoramiennego dzieli podstawę na pół.'],trick:'Bez rysunku nie zaczynaj.'},
+ pqtab:{tid:'pgt',name:'Jak odpowiadać przy tablicy',pts:['1. Narysuj trójkąt i zaznacz kąt prosty.','2. Podpisz boki liczbami, a szukany bok literą x.','3. Powiedz: „Szukam przeciwprostokątnej, więc dodaję” (albo: „przyprostokątnej, więc odejmuję”).','4. Napisz wzór, podstaw liczby, licz na głos.','5. Na końcu pierwiastek i odpowiedź z jednostką: „Odp. Bok ma 10 cm”.','Gdy utkniesz – powiedz, co już wiesz. Za tok myślenia też są punkty.'],trick:'Rysunek → wzór → liczby → pierwiastek → Odp.'},
+ pqstr:{tid:'pgc',name:'Pitagoras w 2 minuty',svg:'pq345',pts:['a² + b² = c², gdzie c to najdłuższy bok.','Wzór daje c² – pole kwadratu. Bok to √ z tego pola.','Przeciwprostokątna: dodaj. Przyprostokątna: odejmij.'],trick:'Kwadraty → dodaj (albo odejmij) → pierwiastek.'}
+};
+PIT_LESSONS.pqstr.storyTag='Skąd ten pierwiastek? Kwadraty z kratkami.';
+PIT_LESSONS.pqstr.story=[
+ {t:'info',svg:'pqnames',say:'Trójkąt prostokątny ma <b>kąt prosty</b>. Dwa boki przy nim to <b>przyprostokątne</b> (a, b). Bok naprzeciw – najdłuższy – to <b>przeciwprostokątna</b> (c).'},
+ {t:'quiz',say:'Który bok jest zawsze najdłuższy?',o:['przeciwprostokątna','przyprostokątna a','przyprostokątna b'],e:'Przeciwprostokątna leży naprzeciw kąta prostego i jest najdłuższa.'},
+ {t:'info',svg:'pq345',say:'Zbuduj kwadraty na bokach trójkąta 3, 4, 5 i policz kratki: <b>9 + 16 = 25</b>. To jest twierdzenie Pitagorasa: <b>a² + b² = c²</b>.'},
+ {t:'info',svg:'pqroot',say:'Tu jest cały sekret! Wzór daje <b>c²</b> – czyli <b>pole kwadratu</b>, a nie bok. Bok kwadratu o polu 25 to <b>√25 = 5</b>, bo 5 · 5 = 25.'},
+ {t:'quiz',say:'Ze wzoru wyszło c² = 49. Ile wynosi c?',o:['7','49','24,5'],e:'c = √49 = 7, bo 7 · 7 = 49.'},
+ {t:'info',say:'Szukasz <b>przeciwprostokątnej</b>? <b>Dodaj</b> kwadraty i spierwiastkuj. 6 i 8: 36 + 64 = 100, c = √100 = <b>10</b>.'},
+ {t:'quiz',say:'Przyprostokątne mają 5 i 12. Ile ma przeciwprostokątna?',o:['13','17','169'],e:'25 + 144 = 169, √169 = 13.'},
+ {t:'info',say:'Szukasz <b>przyprostokątnej</b>? <b>Odejmij</b>. c = 10, a = 6: b² = 100 − 36 = 64, b = √64 = <b>8</b>.'},
+ {t:'quiz',say:'c = 5, a = 3. Ile wynosi b?',o:['4','√34','2'],e:'b² = 25 − 9 = 16, b = 4. Odejmujemy, bo szukamy krótszego boku.'},
+ {t:'info',say:'Nie zawsze wychodzi ładnie: boki 2 i 4 → c² = 4 + 16 = 20, c = <b>√20</b>. To dobry wynik! Można go uprościć: √(4 · 5) = <b>2√5</b>.'},
+ {t:'order',say:'Ułóż kroki odpowiedzi przy tablicy.',items:[['✏️','rysunek i kąt prosty'],['🏷️','podpisz boki, zaznacz x'],['📐','wzór a² + b² = c²'],['🧮','podstaw i policz'],['√','pierwiastek i odpowiedź']]},
+ {t:'end',say:'Brawo! Kwadraty → dodaj (albo odejmij) → pierwiastek. To cały Pitagoras!'}
+];
+const PIT_CARDS=[
+ ['Trójkąt prostokątny','ma jeden kąt prosty (90°)'],['Przyprostokątne','dwa boki przy kącie prostym (a, b)'],['Przeciwprostokątna','bok naprzeciw kąta prostego, najdłuższy (c)'],
+ ['Twierdzenie Pitagorasa','a² + b² = c²'],['Twierdzenie słownie','suma kwadratów przyprostokątnych = kwadrat przeciwprostokątnej'],['Skąd pierwiastek?','ze wzoru wychodzi c² (pole kwadratu), a bok to √ z tego pola'],
+ ['Liczę przeciwprostokątną','c = √(a² + b²) – dodaję'],['Liczę przyprostokątną','a = √(c² − b²) – odejmuję'],['Pierwiastek √','liczba, która pomnożona przez siebie daje liczbę pod pierwiastkiem'],
+ ['√144','12'],['√(9 + 16)','√25 = 5 (nie 3 + 4!)'],['(√7)²','7'],['√20','√(4 · 5) = 2√5'],['√50','√(25 · 2) = 5√2'],
+ ['Przekątna kwadratu o boku a','a√2'],['Trójki pitagorejskie','3-4-5, 6-8-10, 5-12-13, 8-15-17, 7-24-25'],['Twierdzenie odwrotne','jeśli a² + b² = c², to trójkąt jest prostokątny']
+];
+const PIT_PLAN=[
+ ['2026-12-01','pgc','🎬 „Pitagoras w 2 minuty”, potem przeciwprostokątna (1–2 rundy)'],
+ ['2026-12-02','pgt','Rano: Przy tablicy – 1 runda. Powodzenia!']];
 const SUBJECTS={
+ pit:{id:'pit',key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'odpowiedź przy tablicy śr. 2.12 · Pitagoras i pierwiastki',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_TOPICS,lessons:PIT_LESSONS,cards:PIT_CARDS,examName:'Próba przed tablicą',examPer:2,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
+   tip:'najpierw obejrzyj 🎬 „Pitagoras w 2 minuty”. Najważniejsze: a² + b² = c², gdzie c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, a nie bok – dlatego na końcu liczysz pierwiastek: c² = 25, więc c = √25 = 5. Szukasz przeciwprostokątnej – dodajesz, szukasz przyprostokątnej – odejmujesz. Gdy wynik nie jest „ładny”, zostaw pierwiastek albo uprość go: √20 = 2√5. Rano zrób rundę „Przy tablicy” i powiedz odpowiedź na głos.'},
  sol:{id:'sol',key:'chemia-sole-v1',title:'Sole – wzory i nazwy',subject:'Chemia',sub:'kartkówka śr. 2.12 · wzory i nazwy soli, podręcznik s. 62–65',icon:'🧂',color:'var(--t)',decor:['T','C','A','G'],topics:SOL_TOPICS,lessons:SOL_LESSONS,cards:SOL_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SOL_PLAN,
    tip:'codziennie 15 minut według planu powyżej. Zapamiętaj: kwas bez tlenu → „-ek” (chlorek, siarczek), kwas z tlenem → „-an” (siarczan, azotan, węglan, fosforan). Wzór: metal z przodu, na krzyż, skróć, a dużą resztę w nawias, gdy jest jej więcej niż jedna. Przy Fe i Cu dopisz cyfrę rzymską. W zadaniach „zaznacz wszystkie” sprawdź każdą literę po kolei – tak traciłaś punkty na sprawdzianie z kwasów. Gdy utkniesz, dotknij „Pomóż”. Dzień przed kartkówką zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  lat:{id:'lat',key:'polski-latarnik-v1',title:'Latarnik',subject:'Język polski',sub:'test pn. 7.12 · znajomość lektury, Henryk Sienkiewicz',icon:'⚓',sheet:'lark',color:'var(--t)',decor:['T','C','G','A'],topics:LAT_TOPICS,lessons:LAT_LESSONS,cards:LAT_CARDS,examName:'Test próbny',examPer:2,plan:LAT_PLAN,panel:latPanel,
@@ -6000,7 +6197,7 @@ function storyScreen(c,back){
     const next=(lab)=>{foot.replaceChildren(btn('next',lab||'Dalej →',()=>{i++;show();}));foot.scrollIntoView({behavior:'smooth',block:'end'});};
     const card=h('div',{class:'scard'});
     const spk=h('button',{class:'sspk',type:'button','aria-label':'Przeczytaj na głos',onclick:()=>sSay(k.say)},'🔊');
-    card.append(spk,sHtml('div','ssay',k.say));
+    card.append(spk,sHtml('div','ssay',k.say));if(k.svg)card.append(sHtml('div','fig',SVG[k.svg]));
     if(k.t==='info')next();
     if(k.t==='sound'){
       const s=btn('siren '+k.snd,'📢',()=>{if(s.classList.contains('play'))return;s.classList.add('play');bar.firstChild.style.transition=`width ${k.sec||6}s linear`;bar.firstChild.style.width='100%';
@@ -7431,7 +7628,7 @@ function rMulti(q,done){
 }
 
 function rType(q,done){
-  const inp=h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:q.ph||'wpisz jedno słowo','aria-label':'Twoja odpowiedź',id:'ans-'+q.id});
+  const inp=h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:q.ph||'wpisz jedno słowo',inputmode:q.im||null,'aria-label':'Twoja odpowiedź',id:'ans-'+q.id});
   const go=btn('check','Sprawdź',submit);
   function submit(){
     const v=norm(inp.value);if(!v||go.disabled)return;go.disabled=true;inp.readOnly=true;
@@ -7675,7 +7872,7 @@ function archive(){SUBJ=null;screen(btn('back','← Wszystkie przedmioty',hub),
   h('header',{class:'hero'},h('div',{},h('h1',{},'Archiwum'),h('p',{},'Przedmioty po sprawdzianie. Postępy zostały.'))),
   h('div',{class:'subjs'},...archIds().map(subjCard)));}
 /* ---------- v44: ikony przedmiotów i przycisk „Zacznij” ---------- */
-const HUB_IDS=['sol','lat','obw','hpo','roz','agr','inw','edb','esp'];
+const HUB_IDS=['pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp'];
 /* 24.11.2026: kafelki od najbliższego sprawdzianu/kartkówki (liczone od dziś); bez daty – na końcu, po terminie – do Archiwum */
 function hubOrder(){const r=id=>{const S=SUBJECTS[id],n=S?testIn(S):null;return n==null||n<0?1e6:n;};return HUB_IDS.filter(id=>{const S=SUBJECTS[id];if(!S||S.hidden)return false;const n=testIn(S);return n==null||n>=0;}).map((id,i)=>[id,r(id),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
 const ICONS={'Język angielski':'🇬🇧','Język polski':'📖','Geografia':'🌏','Chemia':'🧪','EDB':'🚑','Język hiszpański':'🇪🇸','Biologia':'🧬','Historia':'🏛️','Fizyka':'🌡️','WOS':'👥'};
@@ -7692,7 +7889,7 @@ function nextTask(id){useSubject(id);let t;const P=SUBJ.plan?planStatus(id):null
   SUBJ=null;return t;}
 function startCard(){let best=null;const hr=new Date().getHours();
   for(const id of HUB_IDS){const S=SUBJECTS[id];if(!S||S.hidden)continue;const n=testIn(S);if(n==null||n<0||(n===0&&hr>=8))continue;if(!best||n<best.n)best={id,n};}
-  if(!best)return null;const S=SUBJECTS[best.id],t=nextTask(best.id),kind=(S.sub.match(/^(kartkówka|sprawdzian|test)/i)||['','sprawdzian'])[1];
+  if(!best)return null;const S=SUBJECTS[best.id],t=nextTask(best.id),kind=(S.sub.match(/^(kartkówka|sprawdzian|test|odpowiedź)/i)||['','sprawdzian'])[1];
   return h('button',{class:'startc',type:'button',onclick:()=>goTask(best.id,t.a)},
     h('span',{class:'sc-ico','aria-hidden':'true'},subjIco(S)),
     h('span',{class:'sc-k'},`${kind} ${whenTxt(best.n)}`),
