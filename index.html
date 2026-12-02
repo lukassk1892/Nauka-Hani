@@ -7486,20 +7486,266 @@ const EN_PL={},EN_PH={};
 EN_PL_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)EN_PL[l.slice(0,i)]=l.slice(i+1);});
 EN_PH_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0&&l.slice(0,i).includes(' '))EN_PH[l.slice(0,i)]=l.slice(i+1);});
 (()=>{try{Object.values(A10_W).flat().forEach(w=>{const k=String(w[0]).toLowerCase().replace(/'/g,'’').trim();if(!k||/[()\/]/.test(k))return;(k.includes(' ')?EN_PH:EN_PL)[k]=EN_PL[k]||w[1];});}catch(e){}})();
-const DICT_OFF_RE=/znacz|po angielsku( to)?\s*[:…]|po angielsku to|Popraw błąd|pisze się|tłumaczeni/i;
+/* ---------- SŁOWNICZEK HISZPAŃSKI (v75): dotknięcie hiszpańskiego słowa w treści zadania = tłumaczenie, jak w angielskim ----------
+   Działa w przedmiotach z subject 'Język hiszpański' (nie w sprawdzianie próbnym, nie w zadaniach „Co znaczy…”, sort, match).
+   Przymiotniki wpisuj w formie męskiej ('alto|wysoki / wysoka') – formy -a, -os, -as, -es program znajdzie sam.
+   Formy czasowników wpisuj osobno. Ser i estar tłumacz tak samo („jest”), żeby dymek nie zdradzał, który czasownik wybrać.
+   W konsoli: dictMissing('es') pokazuje brakujące słowa. */
+const ES_PL_RAW=`a|do, na (przyimek)
+al|do (a + el)
+abierto|otwarty / otwarta
+abrazo|uścisk, przytulenie
+abuela|babcia
+abuelo|dziadek
+abuelos|dziadkowie
+aburrido|nudny / znudzony (zależy od czasownika)
+alegre|wesoły / wesoła
+alto|wysoki / wysoka
+alumna|uczennica
+alumno|uczeń
+amiga|koleżanka, przyjaciółka
+amigo|kolega, przyjaciel
+amistad|przyjaźń
+animal|zwierzę
+antes|przed, wcześniej
+antipático|niemiły / niemiła
+aquel|tamten
+aquella|tamta
+aquellas|tamte
+aquellos|tamci
+aspecto|wygląd
+asustado|przestraszony / przestraszona
+ayuda|pomaga
+bajito|niziutki / niziutka
+bajo|niski / niska
+beso|całus, buziak
+calvo|łysy / łysa
+callado|cichy / cicha, małomówny
+cariñoso|czuły / czuła, serdeczny
+carácter|charakter
+cerrado|zamknięty / zamknięta
+chica|dziewczyna
+chico|chłopak
+clase|klasa, lekcja
+compañera|koleżanka (z klasy)
+compañero|kolega (z klasy)
+comparten|dzielą się
+con|z
+conoce|zna
+conocer|poznawać, znać
+consola|konsola
+contento|zadowolony / zadowolona
+corto|krótki / krótka
+creativo|kreatywny / kreatywna
+cuando|kiedy, gdy
+cuida|opiekuje się, dba
+cómo|jak, jaki
+como|jak (porównanie)
+da|daje
+dan|dają
+de|z, od (przyimek)
+decepcionado|rozczarowany / rozczarowana
+deja|pozwala
+del|z (de + el)
+delgado|szczupły / szczupła
+dibuja|rysuje
+dice|mówi
+diez|dziesięć
+divertirse|bawić się
+débil|słaby / słaba
+educado|kulturalny / kulturalna
+el|(przedimek, rodzaj męski)
+ella|ona
+ellas|one
+ellos|oni
+en|w, na
+enfada|złości się
+enfadado|zły / zła, rozgniewany
+eres|jesteś
+es|jest
+escribe|pisze
+esperar|czekać
+estamos|jesteśmy
+estar|być
+estoy|jestem
+estás|jesteś
+está|jest
+estáis|jesteście
+están|są
+examen|egzamin, sprawdzian
+explica|wyjaśnia
+fantasma|duch
+favor|przysługa
+flaco|chudy / chuda
+fuerte|silny / silna
+físico|fizyczny
+gente|ludzie
+gordo|gruby / gruba
+gracias|dziękuję
+gusta|podoba się
+habla|mówi, rozmawia
+hablan|mówią, rozmawiają
+hablar|mówić, rozmawiać
+hacer|robić
+hermana|siostra
+hermano|brat
+hermanos|bracia, rodzeństwo
+hoy|dzisiaj
+impaciente|niecierpliwy / niecierpliwa
+impuntual|niepunktualny / niepunktualna
+inteligente|inteligentny / inteligentna
+irritado|zirytowany / zirytowana
+jardín|ogród
+jugar|grać, bawić się
+la|(przedimek, rodzaj żeński)
+largo|długi / długa
+las|(przedimek, l. mnoga, rodzaj żeński)
+le|jemu, jej
+liso|prosty / prosta, gładki
+llega|przychodzi, przyjeżdża
+llora|płacze
+los|(przedimek, l. mnoga)
+madre|mama, matka
+matemáticas|matematyka
+me|mi, mnie
+mejor|najlepszy / najlepsza
+mi|mój, moja
+miedo|strach
+minuto|minuta
+mis|moi, moje
+mucho|dużo, wiele
+muy|bardzo
+nada|nic
+nadie|nikt
+nervioso|nerwowy / zdenerwowany
+ni|ani
+no|nie
+nos|nam, nas
+nosotros|my
+nuestro|nasz / nasza
+nueva|nowa
+nuevas|nowe
+nunca|nigdy
+o|lub, albo
+ondulado|falowany / falowana
+optimista|optymistyczny / optymistyczna
+orgulloso|dumny / dumna
+paciente|cierpliwy / cierpliwa
+padre|tata, ojciec
+padres|rodzice
+pecas|piegi
+pelo|włosy
+pero|ale
+persona|osoba
+película|film
+pesimista|pesymistyczny / pesymistyczna
+pinta|maluje
+poco|mało
+poema|wiersz
+pone|(se pone – robi się, staje się)
+por|przez, za
+preocupado|zmartwiony / zmartwiona
+prima|kuzynka
+primo|kuzyn
+profe|pani / pan od (nauczyciel)
+profesora|nauczycielka
+puede|może
+puntual|punktualny / punktualna
+público|publiczność
+que|który, że
+qué|co
+rizado|kręcony / kręcona
+rojo|czerwony / czerwona
+salir|wychodzić
+saluda|wita się, mówi „cześć”
+se|się
+sensible|wrażliwy / wrażliwa
+ser|być
+serio|poważny / poważna
+siempre|zawsze
+simpático|sympatyczny / sympatyczna
+sociable|towarzyski / towarzyska
+somos|jesteśmy
+son|są
+sorprendido|zaskoczony / zaskoczona
+soy|jestem
+su|jego, jej, ich
+sus|jego, jej, ich (kilka)
+tacaño|skąpy / skąpa
+tarde|późno
+tener|mieć
+tengo|mam
+tiempo|czas
+tiene|ma
+tienen|mają
+tienes|masz
+tía|ciocia
+tío|wujek
+todo|wszystko
+todos|wszyscy
+tomate|pomidor
+triste|smutny / smutna
+tu|twój, twoja
+tus|twoi, twoje
+tímido|nieśmiały / nieśmiała
+tú|ty
+un|jeden, jakiś (przedimek)
+una|jedna, jakaś (przedimek)
+valiente|odważny / odważna
+ve|ogląda, widzi
+vez|raz
+veces|razy
+viven|mieszkają, żyją
+vuestro|wasz / wasza
+y|i
+yo|ja`;
+const ES_PH_RAW=`se pone rojo|czerwieni się
+como un tomate|jak pomidor
+no le gusta|nie lubi
+le gusta|lubi, podoba mu się
+me gusta|lubię
+llega a tiempo|przychodzi na czas
+no le dan miedo|nie boi się
+le dan miedo|boi się (czegoś)
+no tiene miedo|nie boi się
+tiene miedo|boi się
+cuida de|opiekuje się
+en público|publicznie, przy ludziach
+un poco|trochę
+por favor|proszę
+por qué|dlaczego
+ni un minuto|ani minuty
+nunca se enfada|nigdy się nie złości
+gente nueva|nowi ludzie
+hacer nuevas amistades|zawierać nowe przyjaźnie
+antes del examen|przed sprawdzianem
+diez veces|dziesięć razy
+el pelo|włosy
+se llama|ma na imię`;
+const ES_PL={},ES_PH={};
+ES_PL_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)ES_PL[l.slice(0,i)]=l.slice(i+1);});
+ES_PH_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0&&l.slice(0,i).includes(' '))ES_PH[l.slice(0,i)]=l.slice(i+1);});
+const ES_AMB=new Set(['a','o','y','no','mi','tu','su','la','le','se','ni','nos','da','dan','ser','son','me','de','el','en','es','al','ve','pan','con','por']);
+const ES_WRE=/[A-Za-záéíóúüñÁÉÍÓÚÜÑ]+/g;
+function dES(){return !!(SUBJ&&SUBJ.subject==='Język hiszpański');}
+function esLook(w){const k=w.toLowerCase();if(ES_PL[k])return{pl:ES_PL[k]};if(k.length<3)return null;
+  const tries=[];const add=(re,rep)=>{if(re.test(k))tries.push(k.replace(re,rep));};
+  add(/as$/,'o');add(/a$/,'o');add(/os$/,'o');add(/es$/,'');add(/s$/,'');add(/ces$/,'z');
+  for(const b of tries)if(ES_PL[b])return{pl:ES_PL[b],base:b};return null;}
+const DICT_OFF_RE=/znacz|po angielsku( to)?\s*[:…]|po angielsku to|po hiszpańsku( to)?\s*[:…]|po hiszpańsku to|przetłumaczyć|^„[^”]+” to…|Popraw błąd|pisze się|tłumaczeni/i;
 const DICT_OFF_T=new Set(['sort','match','memo','pf','ab']);
-const DICT_OFF_ID=new Set(['prm-1','prm-3','prm-15']);
+const DICT_OFF_ID=new Set(['prm-1','prm-3','prm-15','est-15']);
 const DICT_PL_AMB=new Set(['a','i','to','do','my','on','no','go','by','most','list','post','car','pies','as','data','lot','tom','ten','pan','dam','las','pal','kit','test','film','sport']);
 const DICT_NO_MORPH=new Set(['news','bus','always','its','this','is','was','has','his','us','yes','less','class','pass','dress','miss']);
 const dKey=w=>w.toLowerCase().replace(/'/g,'’');
-function dLook(w){const k=dKey(w);if(EN_PL[k])return{pl:EN_PL[k]};
+function dLook(w){if(dES())return esLook(w);const k=dKey(w);if(EN_PL[k])return{pl:EN_PL[k]};
   if(DICT_NO_MORPH.has(k)||k.length<3)return null;
   const s=k.replace(/’s$/,'');if(s!==k&&EN_PL[s])return{pl:EN_PL[s],base:s};
   const tries=[];const add=(re,rep)=>{if(re.test(k))tries.push(k.replace(re,rep));};
   add(/ies$/,'y');add(/es$/,'');add(/s$/,'');add(/ied$/,'y');add(/ed$/,'');add(/ed$/,'e');add(/([b-df-hj-np-tv-z])\1ed$/,'$1');
   add(/ing$/,'');add(/ing$/,'e');add(/([b-df-hj-np-tv-z])\1ing$/,'$1');add(/ier$/,'y');add(/iest$/,'y');add(/er$/,'');add(/est$/,'');add(/r$/,'');add(/st$/,'');add(/([b-df-hj-np-tv-z])\1(er|est)$/,'$1');add(/ly$/,'');add(/ily$/,'y');
   for(const b of tries)if(b.length>=2&&EN_PL[b])return{pl:EN_PL[b],base:b};return null;}
-function dictOn(q){return !!(SUBJ&&SUBJ.subject==='Język angielski'&&R&&!R.exam&&!R.sheet&&q&&!DICT_OFF_T.has(q.t)&&!DICT_OFF_ID.has(q.id)&&!DICT_OFF_RE.test(q.q||''));}
+function dictOn(q){return !!(SUBJ&&(SUBJ.subject==='Język angielski'||SUBJ.subject==='Język hiszpański')&&R&&!R.exam&&!R.sheet&&q&&!DICT_OFF_T.has(q.t)&&!DICT_OFF_ID.has(q.id)&&!DICT_OFF_RE.test(q.q||''));}
 const D_WRE=/[ap]\.m\b|[A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ]+(?:[’'][A-Za-z]+)?(?:-[A-Za-z]+)*/g;
 /* dzieli tekst na kawałki: słowa ze słowniczka dostają <span class="dw"> */
 function dictWrap(text,q){
@@ -7508,13 +7754,13 @@ function dictWrap(text,q){
   const segs=text.split(/((?:[„”"():→?!;–…\/=]|\.(?=\s|$))+)/);
   segs.forEach((seg,si)=>{
     if(si%2===1||!seg){frag.append(seg);return;}
-    const pl=/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(seg);
-    const ms=[...seg.matchAll(D_WRE)];let n=0,k=0;
-    let sure=0;ms.forEach(m=>{const w=m[0],hit=dLook(w);if(!hit&&/^[A-Z]/.test(w))return;n++;if(hit){k++;if(!DICT_PL_AMB.has(dKey(w)))sure++;}});
+    const pl=(dES()?/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/:/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/).test(seg),AMB=dES()?ES_AMB:DICT_PL_AMB;
+    const ms=[...seg.matchAll(dES()?ES_WRE:D_WRE)];let n=0,k=0;
+    let sure=0;ms.forEach(m=>{const w=m[0],hit=dLook(w);if(!hit&&/^[A-Z]/.test(w))return;n++;if(hit){k++;if(!AMB.has(dKey(w)))sure++;}});
     const en=!pl&&n>0&&k/n>=0.6&&sure>0;
     let pos=0;
     ms.forEach(m=>{const w=m[0];frag.append(seg.slice(pos,m.index));pos=m.index+w.length;
-      const hit=seg[pos]==='_'?null:dLook(w),ok=hit&&(en||!DICT_PL_AMB.has(dKey(w)));
+      const hit=seg[pos]==='_'?null:dLook(w),ok=hit&&(en||!AMB.has(dKey(w)));
       if(!ok){frag.append(w);words.push(null);return;}
       const sp=h('span',{class:'dw',role:'button',tabindex:'0'},w);sp._w=w;sp._hit=hit;sp._i=words.length;words.push(sp);
       const open=e=>{e.preventDefault();e.stopPropagation();dictPop(sp,words,q);};
@@ -7533,13 +7779,13 @@ function dLeak(pl,q){const A=dAnswers(q);if(!A.length)return false;
   return pl.toLowerCase().split(/[,;()=]|\bod:/).map(s=>s.replace(/[^a-ząćęłńóśźż ]/g,' ').replace(/\s+/g,' ').trim()).filter(s=>s.length>=3).some(s=>A.some(x=>x.includes(' '+s+' ')));}
 function dPhrase(sp,words){
   for(const len of [4,3,2])for(let st=sp._i-len+1;st<=sp._i;st++){if(st<0)continue;const ws=words.slice(st,st+len);if(ws.length<len||ws.some(x=>!x))continue;
-    const key=ws.map(x=>dKey(x._w)).join(' ');if(EN_PH[key])return{key,pl:EN_PH[key],ws};}
+    const key=ws.map(x=>dKey(x._w)).join(' '),PH=dES()?ES_PH:EN_PH;if(PH[key])return{key,pl:PH[key],ws};}
   return null;}
 let D_POP=null;
 function dictClose(){if(D_POP){D_POP.el.remove();D_POP.ws.forEach(x=>x.classList.remove('on'));D_POP=null;}}
 const D_KEY='nauka-hani-slownik-v1';
 function dTaps(){try{return +localStorage.getItem(D_KEY)||0;}catch(e){return 0;}}
-function dSay(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=s.getVoices().find(v=>/^en[-_]GB/i.test(v.lang))||s.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;s.speak(u);}catch(e){}}
+function dSay(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t),es=dES();u.lang=es?'es-ES':'en-GB';u.rate=.9;const v=es?(s.getVoices().find(v=>/^es[-_]ES/i.test(v.lang))||s.getVoices().find(v=>/^es/i.test(v.lang))):(s.getVoices().find(v=>/^en[-_]GB/i.test(v.lang))||s.getVoices().find(v=>/^en/i.test(v.lang)));if(v)u.voice=v;s.speak(u);}catch(e){}}
 function dictPop(sp,words,q){
   const same=D_POP&&D_POP.sp===sp;dictClose();if(same)return;
   try{localStorage.setItem(D_KEY,String(dTaps()+1));}catch(e){}
@@ -7569,8 +7815,8 @@ function dictPop(sp,words,q){
 document.addEventListener('click',()=>dictClose());
 addEventListener('scroll',()=>dictClose(),{passive:true});addEventListener('resize',()=>dictClose());
 function dictHint(q){if(!dictOn(q)||dTaps()>=3)return null;return h('p',{class:'dhint'},'👆 Dotknij podkreślone słowo – zobaczysz, co znaczy.');}
-function dictMissing(){const out=new Set();Object.values(SUBJECTS).filter(s=>s.subject==='Język angielski').forEach(s=>s.topics.forEach(t=>t.qs.forEach(q=>{
-  (q.q||'').split(/(?:[„”"():→?!;–…\/=]|\.(?=\s|$))+/).forEach(seg=>{if(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(seg))return;const ws=(seg.match(D_WRE)||[]).filter(w=>!/^[A-Z]/.test(w)||dLook(w));if(ws.filter(w=>dLook(w)).length<ws.length/2)return;ws.forEach(w=>{if(!dLook(w))out.add(dKey(w));});});})));return [...out].sort();}
+function dictMissing(lang){const es=lang==='es',subj=es?'Język hiszpański':'Język angielski',keep=SUBJ;const out=new Set();Object.values(SUBJECTS).filter(s=>s.subject===subj).forEach(s=>{SUBJ=s;s.topics.forEach(t=>t.qs.forEach(q=>{if(DICT_OFF_T.has(q.t)||DICT_OFF_RE.test(q.q||''))return;
+  (q.q||'').split(/(?:[„”"():→?!;–…\/=]|\.(?=\s|$))+/).forEach(seg=>{if((es?/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/:/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/).test(seg))return;const ws=(seg.match(es?ES_WRE:D_WRE)||[]).filter(w=>!/^[A-Z]/.test(w)||dLook(w));if(ws.filter(w=>dLook(w)).length<ws.length/2)return;ws.forEach(w=>{if(!dLook(w))out.add(dKey(w));});});}));});SUBJ=keep;return [...out].sort();}
 
 /* ---------- round ---------- */
 let R=null;
