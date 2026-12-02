@@ -5968,11 +5968,16 @@ const PIT_CARDS=[
  ['Przekątna kwadratu o boku a','a√2'],['Trójki pitagorejskie','3-4-5, 6-8-10, 5-12-13, 8-15-17, 7-24-25'],['Twierdzenie odwrotne','jeśli a² + b² = c², to trójkąt jest prostokątny']
 ];
 const PIT_PLAN=[
- ['2026-12-01','pgc','🎬 „Pitagoras w 2 minuty”, potem przeciwprostokątna (1–2 rundy)'],
- ['2026-12-02','pgt','Rano: Przy tablicy – 1 runda. Powodzenia!']];
+ ['2026-12-03','pgz','Zadania z treścią i „czy trójkąt jest prostokątny?” (1–2 rundy)'],
+ ['2026-12-04','pgu','Upraszczanie pierwiastków (1 runda)'],
+ ['2026-12-05','pga','Przyprostokątna – powtórka (1 runda)'],
+ ['2026-12-06','weak','Słabe punkty (krótko)'],
+ ['2026-12-07','pgz','Zastosowania – druga runda'],
+ ['2026-12-08','exam','Sprawdzian próbny i poprawa słabych punktów'],
+ ['2026-12-09','cards','Rano tylko fiszki – powodzenia!']];
 const SUBJECTS={
- pit:{id:'pit',hidden:true,key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'odpowiedź przy tablicy śr. 2.12 · Pitagoras i pierwiastki',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_TOPICS,lessons:PIT_LESSONS,cards:PIT_CARDS,examName:'Próba przed tablicą',examPer:2,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
-   tip:'najpierw obejrzyj 🎬 „Pitagoras w 2 minuty”. Najważniejsze: a² + b² = c², gdzie c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, a nie bok – dlatego na końcu liczysz pierwiastek: c² = 25, więc c = √25 = 5. Szukasz przeciwprostokątnej – dodajesz, szukasz przyprostokątnej – odejmujesz. Gdy wynik nie jest „ładny”, zostaw pierwiastek albo uprość go: √20 = 2√5. Rano zrób rundę „Przy tablicy” i powiedz odpowiedź na głos.'},
+ pit:{id:'pit',key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'sprawdzian śr. 9.12 · twierdzenie Pitagorasa, zastosowanie',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_TOPICS,lessons:PIT_LESSONS,cards:PIT_CARDS,examName:'Sprawdzian próbny',examPer:3,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
+   tip:'sprawdzian w środę 9.12: twierdzenie Pitagorasa i jego zastosowanie. Codziennie jedna krótka runda według planu. Zapamiętaj: a² + b² = c², c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, więc na końcu pierwiastek: c² = 25 → c = 5. Przeciwprostokątna – dodajesz, przyprostokątna – odejmujesz. W zadaniu z treścią zawsze zacznij od rysunku i znajdź kąt prosty. Wynik „nieładny” zostaw z pierwiastkiem albo uprość: √20 = 2√5. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  sol:{id:'sol',key:'chemia-sole-v1',title:'Sole – wzory i nazwy',subject:'Chemia',sub:'kartkówka śr. 2.12 · wzory i nazwy soli, podręcznik s. 62–65',icon:'🧂',color:'var(--t)',decor:['T','C','A','G'],topics:SOL_TOPICS,lessons:SOL_LESSONS,cards:SOL_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SOL_PLAN,
    tip:'codziennie 15 minut według planu powyżej. Zapamiętaj: kwas bez tlenu → „-ek” (chlorek, siarczek), kwas z tlenem → „-an” (siarczan, azotan, węglan, fosforan). Wzór: metal z przodu, na krzyż, skróć, a dużą resztę w nawias, gdy jest jej więcej niż jedna. Przy Fe i Cu dopisz cyfrę rzymską. W zadaniach „zaznacz wszystkie” sprawdź każdą literę po kolei – tak traciłaś punkty na sprawdzianie z kwasów. Gdy utkniesz, dotknij „Pomóż”. Dzień przed kartkówką zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  lat:{id:'lat',key:'polski-latarnik-v1',title:'Latarnik',subject:'Język polski',sub:'test pn. 7.12 · znajomość lektury, Henryk Sienkiewicz',icon:'⚓',sheet:'lark',color:'var(--t)',decor:['T','C','G','A'],topics:LAT_TOPICS,lessons:LAT_LESSONS,cards:LAT_CARDS,examName:'Test próbny',examPer:2,plan:LAT_PLAN,panel:latPanel,
@@ -7878,7 +7883,7 @@ function archive(){SUBJ=null;screen(btn('back','← Wszystkie przedmioty',hub),
   h('header',{class:'hero'},h('div',{},h('h1',{},'Archiwum'),h('p',{},'Przedmioty po sprawdzianie. Postępy zostały.'))),
   h('div',{class:'subjs'},...archIds().map(subjCard)));}
 /* ---------- v44: ikony przedmiotów i przycisk „Zacznij” ---------- */
-const HUB_IDS=['sol','lat','obw','hpo','roz','agr','inw','edb','esp'];
+const HUB_IDS=['pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp'];
 /* 24.11.2026: kafelki od najbliższego sprawdzianu/kartkówki (liczone od dziś); bez daty – na końcu, po terminie – do Archiwum */
 function hubOrder(){const r=id=>{const S=SUBJECTS[id],n=S?testIn(S):null;return n==null||n<0?1e6:n;};return HUB_IDS.filter(id=>{const S=SUBJECTS[id];if(!S||S.hidden)return false;const n=testIn(S);return n==null||n>=0;}).map((id,i)=>[id,r(id),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
 const ICONS={'Język angielski':'🇬🇧','Język polski':'📖','Geografia':'🌏','Chemia':'🧪','EDB':'🚑','Język hiszpański':'🇪🇸','Biologia':'🧬','Historia':'🏛️','Fizyka':'🌡️','WOS':'👥'};
