@@ -5924,6 +5924,90 @@ const PIT_TOPICS=[
  {k:'pqtab',t:'tf',q:'Przy tablicy warto mówić na głos, co robisz, nawet w trakcie liczenia.',a:true,e:'Nauczyciel ocenia też tok rozumowania, a mówienie pomaga się nie pogubić.'},
  {k:'pqtab',t:'multi',q:'Zaznacz WSZYSTKO, co powinno być na tablicy w rozwiązaniu.',o:['rysunek z kątem prostym','wzór a² + b² = c²','podstawione liczby','wynik z jednostką','sam wynik, bez obliczeń','miary wszystkich kątów w stopniach'],c:[0,1,2,3],e:'Sam wynik nie wystarczy – liczy się rysunek, wzór i obliczenia.'}
 ]}];
+/* ---------- MATEMATYKA – Pitagoras, zastosowania (2.12.2026, sprawdzian śr. 9.12). Źródło: „Matematyka z plusem 8” (GWO) s. 79–92, matematyka/podrecznik/.
+   Nowe tematy pgq (czworokąty), pgr (trójkąty i okręgi), pgw (zadania z życia) + zadania dopisane na końcach pgk, pgc, pga. Rysunki figur: pitFig(). ---------- */
+function pitFig(kind,L,x){L=L||{};const col=k=>k===x?'#D9433F':'#1A1F33',T=(k,px,py,a)=>L[k]?`<text x="${px}" y="${py}" text-anchor="${a||'middle'}" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="${col(k)}">${L[k]}</text>`:'';
+  const P=(pts)=>`<polygon points="${pts}" fill="#E3EEFB" stroke="#2C78D2" stroke-width="3" stroke-linejoin="round"/>`,Ln=(a,b,c,d,dash)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${dash?'#D9433F':'#2C78D2'}" stroke-width="2.5"${dash?' stroke-dasharray="7 5"':''}/>`,RA=(d)=>`<path d="${d}" fill="none" stroke="#2C78D2" stroke-width="2"/>`;
+  let b='';
+  if(kind==='rect')b=P('50,40 250,40 250,150 50,150')+Ln(50,150,250,40)+T('b',150,178)+T('h',40,102,'end')+T('d',138,80,'start');
+  if(kind==='romb')b=P('40,96 150,30 260,96 150,162')+Ln(40,96,260,96)+Ln(150,30,150,162)+RA('M150 82 H164 V96')+T('e',95,122)+T('f',158,140,'start')+T('s',212,56,'start');
+  if(kind==='trap')b=P('40,150 260,150 195,55 105,55')+Ln(105,55,105,150,1)+RA('M105 136 H119 V150')+T('t',150,45)+T('b',150,180)+T('s',236,100,'start')+T('h',112,108,'start')+T('e',72,170);
+  if(kind==='iso')b=P('40,150 260,150 150,40')+Ln(150,40,150,150,1)+RA('M150 136 H164 V150')+T('b',150,180)+T('s',212,90,'start')+T('h',158,112,'start');
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="192" viewBox="0 0 300 192"><rect width="300" height="192" rx="14" fill="#fff"/>${b}</svg>`);}
+Object.assign(GEN,{
+ pqRomb(){return pitFresh(()=>{const [a,b,c]=any(PIT_TRI.slice(0,9));
+   return {key:'Rb'+a+b,t:'mc',q:`Przekątne rombu mają ${2*a} cm i ${2*b} cm. Jaką długość ma bok rombu?`,img:pitFig('romb',{e:String(a),f:String(b),s:'x'},'s'),
+     o:pitOpts(c+' cm',[2*c+' cm',(a+b)+' cm',pitS(Math.abs(b*b-a*a))+' cm',(c+1)+' cm']),
+     e:`Przekątne rombu dzielą się na połowy pod kątem prostym: ${a} i ${b}. x² = ${a*a} + ${b*b} = ${c*c}, x = ${c} cm.`};});},
+ pqTrap(){return pitFresh(()=>{const [p,q,c]=any(PIT_TRI.slice(0,9)),[e,h]=Math.random()<.5?[p,q]:[q,p],t=rnd(2,8),B=t+2*e,w=c*c-4*e*e;
+   return {key:'Tr'+e+h+t,t:'mc',q:`Trapez równoramienny ma podstawy ${B} i ${t}, a ramiona ${c}. Jaka jest jego wysokość?`,img:pitFig('trap',{t:String(t),b:String(B),s:String(c),h:'h'},'h'),
+     o:pitOpts(String(h),[w>0&&!pitSq(w)?'√'+w:null,pitS(c*c+e*e),String(c-e),String(h+2)]),
+     e:`Odcinek przy dłuższej podstawie: (${B} − ${t}) : 2 = ${e}. h² = ${c}² − ${e}² = ${c*c} − ${e*e} = ${h*h}, h = ${h}.`};});},
+ pqIso(){return pitFresh(()=>{const [p,q,c]=any(PIT_TRI.slice(0,9)),[a,h]=Math.random()<.5?[p,q]:[q,p],w=c*c-4*a*a;
+   return {key:'Is'+a+h,t:'mc',q:`Trójkąt równoramienny ma podstawę ${2*a} cm i ramiona ${c} cm. Jaka jest wysokość opuszczona na podstawę?`,img:pitFig('iso',{b:String(2*a),s:String(c),h:'h'},'h'),
+     o:pitOpts(h+' cm',[w>0&&!pitSq(w)?'√'+w+' cm':null,pitS(c*c+a*a)+' cm',(c-a)+' cm',(h+1)+' cm']),
+     e:`Wysokość dzieli podstawę na pół: ${a} cm. h² = ${c*c} − ${a*a} = ${h*h}, h = ${h} cm.`};});}
+});
+PIT_TOPICS.push(
+{id:'pgq',base:'T',mark:'▱',name:'Czworokąty: przekątne i wysokości',pages:'s. 87–89',qs:[
+ {k:'pqcz',t:'mc',img:pitFig('rect',{b:'15',h:'8',d:'x'},'d'),q:'Oblicz przekątną x prostokąta.',o:['17','23','√161','7'],e:'8² + 15² = 64 + 225 = 289, x = √289 = 17.'},
+ {k:'pqcz',t:'mc',q:'Jaką długość ma przekątna kwadratu o boku 4?',o:['4√2','8','16','2√2'],e:'d² = 4² + 4² = 32, d = √32 = √(16 · 2) = 4√2.'},
+ {k:'pqcz',t:'mc',q:'Jaką długość ma przekątna prostokąta o bokach 5 i 10?',o:['5√5','15','√75','5√3'],e:'d² = 25 + 100 = 125 = 25 · 5, d = 5√5.'},
+ {k:'pqcz',t:'mc',img:pitFig('romb',{e:'5',f:'3',s:'x'},'s'),q:'Romb ma przekątne 10 i 6. Jaką długość ma jego bok?',o:['√34','8','16','√136'],e:'Połowy przekątnych: 5 i 3. x² = 25 + 9 = 34, x = √34. (√136 wychodzi, gdy zapomnisz wziąć połowy.)'},
+ {k:'pqcz',t:'mc',q:'Bok rombu ma 13 cm, a jedna przekątna 24 cm. Ile ma druga przekątna?',o:['10 cm','5 cm','√313 cm','11 cm'],e:'Połowa przekątnej: 12. Druga połowa: √(169 − 144) = 5, więc cała przekątna = 10 cm.'},
+ {k:'pqcz',t:'tf',q:'Przekątne rombu są prostopadłe i dzielą się na połowy.',a:true,e:'Dlatego romb składa się z 4 trójkątów prostokątnych o przyprostokątnych równych połowom przekątnych.'},
+ {k:'pqcz',t:'mc',img:pitFig('trap',{t:'4',b:'16',s:'10',h:'h'},'h'),q:'Trapez równoramienny: podstawy 16 i 4, ramiona 10. Ile wynosi wysokość h?',o:['8','6','√84','√116'],e:'(16 − 4) : 2 = 6. h² + 6² = 10², h² = 64, h = 8. (Przykład z podręcznika, s. 88.)'},
+ {k:'pqcz',t:'mc',q:'Trapez równoramienny ma podstawy 16 i 4. Jaką długość ma odcinek od wierzchołka dłuższej podstawy do spodka wysokości?',o:['6','12','8','10'],e:'(16 − 4) : 2 = 6 – różnicę podstaw dzielimy na dwa równe kawałki.'},
+ {k:'pqcz',t:'mc',q:'Podstawy trapezu równoramiennego mają 11 cm i 27 cm, ramiona 14 cm. Jaka jest jego wysokość?',o:['2√33 cm','√260 cm','12 cm','√180 cm'],e:'(27 − 11) : 2 = 8. h² = 14² − 8² = 196 − 64 = 132 = 4 · 33, h = 2√33 cm.'},
+ {k:'pqcz',t:'mc',q:'Trapez prostokątny ma podstawy 15 i 7, a dłuższe ramię 10. Jakie ma pole?',o:['66','77','110','88'],e:'15 − 7 = 8. h² = 10² − 8² = 36, h = 6. P = (15 + 7) · 6 : 2 = 66.'},
+ {k:'pqcz',t:'mc',q:'Romb ma przekątne 4 i 8√2. Jaki ma obwód?',o:['24','48','20','8√7'],e:'Połowy przekątnych: 2 i 4√2. Bok² = 4 + 32 = 36, bok = 6, obwód = 4 · 6 = 24.'},
+ {k:'pqcz',t:'mc',q:'Lustro ma wymiary 2,2 m × 2,2 m. Czy przejdzie na ukos przez drzwi 1 m × 2 m?',o:['tak, przekątna drzwi to √5 ≈ 2,24 m','nie, bo 2,2 m to więcej niż 2 m','nie, przekątna drzwi to tylko √3 ≈ 1,7 m','tak, bo 1 m + 2 m = 3 m'],e:'d² = 1² + 2² = 5, d = √5 ≈ 2,24 m – to trochę więcej niż 2,2 m, więc lustro przejdzie.'},
+ {k:'pqcz',gen:'pqRomb'},{k:'pqcz',gen:'pqTrap'},{k:'pqcz',gen:'pqTrap'},
+ {k:'pqcz',t:'mc',q:'Przekątna prostokąta ma 5, a jeden bok jest 2 razy dłuższy od drugiego. Jaki jest obwód?',o:['6√5','15','10','3√5'],e:'x² + (2x)² = 25 → 5x² = 25 → x = √5. Obwód = 2 · (√5 + 2√5) = 6√5.'},
+ {k:'pqcz',t:'open',q:'Rozwiąż na kartce (jak w podręczniku): oblicz pole trapezu równoramiennego o podstawach 4 i 16 oraz ramionach 10.',pts:['Rysunek z wysokością h','AE = (16 − 4) : 2 = 6','h² + 6² = 10², h = 8','P = (16 + 4) · 8 : 2 = 80','Odpowiedź: pole trapezu = 80']}
+]},
+{id:'pgr',base:'G',mark:'△',name:'Trójkąty i okręgi',pages:'s. 90–91',qs:[
+ {k:'pqtr',t:'mc',img:pitFig('iso',{b:'10',s:'7',h:'x'},'h'),q:'Oblicz wysokość x tego trójkąta równoramiennego.',o:['2√6','√74','√39','6'],e:'Połowa podstawy: 5. x² = 7² − 5² = 49 − 25 = 24 = 4 · 6, x = 2√6.'},
+ {k:'pqtr',t:'mc',q:'Trójkąt równoramienny ma podstawę 12 cm i ramię 10 cm. Jaka jest wysokość opuszczona na podstawę?',o:['8 cm','√136 cm','2 cm','4 cm'],e:'Połowa podstawy: 6. h² = 100 − 36 = 64, h = 8 cm.'},
+ {k:'pqtr',t:'mc',q:'Dlaczego w trójkącie równoramiennym bierzemy połowę podstawy?',o:['bo wysokość dzieli podstawę na pół','bo tak jest w każdym trójkącie','bo ramię jest 2 razy dłuższe od podstawy','bo pole dzielimy przez 2'],e:'W trójkącie równoramiennym wysokość opuszczona na podstawę trafia w jej środek.'},
+ {k:'pqtr',t:'mc',q:'Pole trójkąta równoramiennego wynosi 48 cm², a podstawa 12 cm. Jaki jest obwód?',o:['32 cm','28 cm','24 cm','44 cm'],e:'48 = 12 · h : 2, więc h = 8. Ramię² = 6² + 8² = 100, ramię = 10. Obwód = 12 + 10 + 10 = 32 cm.'},
+ {k:'pqtr',t:'mc',q:'Przyprostokątne mają 6 i 8. Jaka jest wysokość opuszczona na przeciwprostokątną?',o:['4,8','24','7','5'],e:'c = 10. Pole dwoma sposobami: 6 · 8 : 2 = 24 i 10 · h : 2 = 24, więc h = 4,8.'},
+ {k:'pqtr',t:'mc',q:'Przyprostokątna ma 4, a przeciwprostokątna 7. Jakie pole ma ten trójkąt?',o:['2√33','√65','4√33','2√65'],e:'Druga przyprostokątna: √(49 − 16) = √33. P = 4 · √33 : 2 = 2√33.'},
+ {k:'pqtr',t:'tf',q:'Pole trójkąta prostokątnego to połowa iloczynu długości przyprostokątnych.',a:true,e:'Przyprostokątne są do siebie prostopadłe – jedna jest podstawą, druga wysokością.'},
+ {k:'pqtr',t:'mc',q:'Trójkąt równoramienny ma podstawę 16 cm, a wysokość jest o 4 cm krótsza od ramienia. Jakie ma pole?',o:['48 cm²','96 cm²','80 cm²','64 cm²'],e:'Ramię r, wysokość r − 4: (r − 4)² + 8² = r² → 80 = 8r → r = 10, h = 6. P = 16 · 6 : 2 = 48 cm².'},
+ {k:'pqtr',gen:'pqIso'},{k:'pqtr',gen:'pqIso'},
+ {k:'pqok',t:'mc',q:'W okręgu o promieniu 5 poprowadzono cięciwę długości 8. Jak daleko jest ona od środka okręgu?',o:['3','√41','4','1'],e:'Odcinek ze środka dzieli cięciwę na pół: 4. x² = 5² − 4² = 9, x = 3.'},
+ {k:'pqok',t:'mc',q:'Cięciwa ma 20, a jej odległość od środka okręgu to 8. Jaki jest promień?',o:['2√41','6','28','√336'],e:'Połowa cięciwy: 10. r² = 10² + 8² = 164 = 4 · 41, r = 2√41.'},
+ {k:'pqok',t:'tf',q:'Odcinek poprowadzony ze środka okręgu prostopadle do cięciwy dzieli ją na dwie równe części.',a:true,e:'Dlatego w zadaniach z okręgiem bierzemy połowę cięciwy, a promień jest przeciwprostokątną.'},
+ {k:'pqtr',t:'open',q:'Rozwiąż na kartce: trójkąt równoramienny ma podstawę 10 cm i ramię 13 cm. Oblicz wysokość opuszczoną na podstawę i pole.',pts:['Rysunek z wysokością i połową podstawy 5 cm','h² + 5² = 13²','h² = 169 − 25 = 144, h = 12 cm','P = 10 · 12 : 2 = 60 cm²']}
+]},
+{id:'pgw',base:'A',mark:'Ż',name:'Zadania z życia',pages:'s. 85–91',qs:[
+ {k:'pqzy',t:'mc',q:'Statek wypłynął 10 mil na wschód, potem 7,5 mili na południe. Jak daleko jest od portu?',o:['12,5 mili','17,5 mili','2,5 mili','√43,75 mili'],e:'d² = 10² + 7,5² = 100 + 56,25 = 156,25, d = 12,5 mili.'},
+ {k:'pqzy',t:'mc',q:'Chłopiec trzyma sznurek latawca 1 m nad ziemią. Sznurek ma 34 m, a latawiec jest nad punktem odległym o 20 m. Na jakiej wysokości jest latawiec?',o:['ok. 28,5 m','ok. 27,5 m','ok. 39,4 m','14 m'],e:'h² = 34² − 20² = 1156 − 400 = 756, h ≈ 27,5 m. Trzeba dodać 1 m wysokości rąk: ok. 28,5 m.'},
+ {k:'pqzy',t:'mc',q:'Mur ma 3,8 m wysokości, przed nim fosa szeroka na 3 m. Czy drabina 5 m sięgnie od brzegu fosy do szczytu muru?',o:['tak, potrzeba ok. 4,84 m','nie, potrzeba 6,8 m','nie, potrzeba ok. 5,2 m','tak, potrzeba tylko 0,8 m'],e:'d² = 3,8² + 3² = 14,44 + 9 = 23,44, d ≈ 4,84 m – mniej niż 5 m.'},
+ {k:'pqzy',t:'mc',q:'Drzewo o wysokości 20 m złamało się i czubek dotknął ziemi 6 m od pnia. Na jakiej wysokości się złamało?',o:['9,1 m','10 m','√364 m','14 m'],e:'Złamanie na wysokości x, część złamana 20 − x: x² + 6² = (20 − x)² → 36 = 400 − 40x → x = 9,1 m.'},
+ {k:'pqzy',t:'mc',q:'Do przystanku idzie się chodnikami 12 m i 10 m (kąt prosty). O ile krótsza jest droga na skos przez trawnik?',o:['ok. 6,4 m','ok. 15,6 m','2 m','22 m'],e:'Na skos: √(144 + 100) = √244 ≈ 15,6 m. Chodnikami: 22 m. Różnica ok. 6,4 m.'},
+ {k:'pqzy',t:'mc',q:'Żagiel jest trójkątem prostokątnym o przyprostokątnych 4 m i 2 m. Ile ma trzeci bok (w zaokrągleniu)?',o:['ok. 4,5 m','6 m','ok. 3,5 m','2 m'],e:'x² = 16 + 4 = 20, x = √20 = 2√5 ≈ 4,5 m.'},
+ {k:'pqzy',t:'mc',q:'Ukośna listwa w stoliku łączy rogi prostokąta 1,2 m × 0,8 m. Jaka jest jej długość w zaokrągleniu do 0,1 m?',o:['ok. 1,4 m','2 m','ok. 0,9 m','0,4 m'],e:'d² = 1,44 + 0,64 = 2,08, d ≈ 1,44 m, czyli ok. 1,4 m.'},
+ {k:'pqzy',t:'mc',q:'Pręt o długości 4 m oparto o mur wysokości 1,5 m. Dolny koniec stoi 2 m od muru. Jaka część pręta wystaje ponad mur?',o:['1,5 m','2 m','2,5 m','1 m'],e:'Od ziemi do szczytu muru: √(2² + 1,5²) = √6,25 = 2,5 m. Wystaje 4 − 2,5 = 1,5 m.'},
+ {k:'pqzy',t:'mc',q:'Dwie deski oparte o ściany sali stykają się na środku, 30 cm nad podłogą. Każda sięga 3 m w poziomie. O ile skrócić jedną, żeby obie leżały płasko?',o:['ok. 3 cm','ok. 1,5 cm','30 cm','60 cm'],e:'Każda deska: √(300² + 30²) = √90 900 ≈ 301,5 cm. Razem ok. 603 cm, a sala ma 600 cm – jedną trzeba skrócić o ok. 3 cm.'},
+ {k:'pqzy',t:'mc',q:'W zadaniu „z życia” wyszło √13 m. Jak podać odpowiedź w przybliżeniu?',o:['około 3,6 m','13 m','6,5 m','około 4,4 m'],e:'3,6² = 12,96 ≈ 13. Podręcznik pisze: √13 cm, czyli około 3,6 cm.'},
+ {k:'pqzy',t:'mc',q:'Od czego zacząć zadanie z treścią na Pitagorasa?',o:['od rysunku i znalezienia trójkąta prostokątnego','od razu od wzoru a + b = c','od zaokrąglenia liczb','od policzenia pola'],e:'Rysunek pokazuje, który odcinek jest przeciwprostokątną – wtedy wiesz, czy dodawać, czy odejmować.'},
+ {k:'pqzy',t:'open',q:'Zapisz rozwiązanie zadania z latawcem (sznurek 34 m, 20 m w poziomie, ręce 1 m nad ziemią) tak jak na sprawdzianie.',pts:['Rysunek z trójkątem prostokątnym','h² + 20² = 34²','h² = 1156 − 400 = 756','h = √756 ≈ 27,5 m','Dodaję 1 m: odp. latawiec jest na wysokości ok. 28,5 m']}
+]});
+PIT_TOPICS.find(t=>t.id==='pgk').qs.push(
+ {k:'pqkp',t:'mc',q:'Ile to jest (3√2)²?',o:['18','6','36','12'],e:'(3√2)² = 3² · (√2)² = 9 · 2 = 18.'},
+ {k:'pqkp',t:'mc',q:'Ile to jest (2√5)²?',o:['20','10','4√5','100'],e:'(2√5)² = 4 · 5 = 20.'},
+ {k:'pqkp',t:'mc',q:'Ile to jest (3√7)²?',o:['63','21','441','9√7'],e:'(3√7)² = 9 · 7 = 63.'});
+PIT_TOPICS.find(t=>t.id==='pgc').qs.push(
+ {k:'pqtw',t:'mc',img:pitImg('k','m','l'),q:'Który zapis wynika z twierdzenia Pitagorasa dla tego trójkąta?',o:['k² = l² − m²','m² = k² + l²','k² = m² − l²','l² = m² − k²'],e:'l leży naprzeciw kąta prostego: k² + m² = l², czyli k² = l² − m². (Sprawdź, czy umiesz, s. 87.)'},
+ {k:'pqc',t:'mc',img:pitImg('3√7','2√5','x',{x:'C'}),q:'Oblicz x.',o:['√83','√43','√2','5√2'],e:'(3√7)² = 63, (2√5)² = 20. x² = 63 + 20 = 83, x = √83.'},
+ {k:'pqc',t:'mc',img:pitImg('2 cm','3 cm','x',{x:'C'}),q:'Przyprostokątne mają 2 cm i 3 cm. Ile ma przeciwprostokątna?',o:['√13 cm ≈ 3,6 cm','5 cm','√5 cm','13 cm'],e:'2² + 3² = 13, x = √13 cm, czyli około 3,6 cm. (Przykład z podręcznika, s. 82.)'});
+PIT_TOPICS.find(t=>t.id==='pga').qs.push(
+ {k:'pqa',t:'mc',img:pitImg('x','6','9',{x:'A'}),q:'Przeciwprostokątna ma 9, przyprostokątna 6. Oblicz x.',o:['3√5','√117','3','√15'],e:'x² + 36 = 81, x² = 45 = 9 · 5, x = 3√5 ≈ 6,7. (Przykład z podręcznika, s. 82.)'},
+ {k:'pqa',t:'mc',img:pitImg('a','4','3√2',{x:'A'}),q:'Oblicz a.',o:['√2','√34','2','1'],e:'(3√2)² = 18. a² = 18 − 16 = 2, a = √2.'},
+ {k:'pqa',t:'mc',q:'Przeciwprostokątna ma 34 cm, przyprostokątna 16 cm. Ile ma druga przyprostokątna?',o:['30 cm','18 cm','√1412 cm','50 cm'],e:'x² = 34² − 16² = 1156 − 256 = 900, x = 30 cm.'});
+PIT_TOPICS.find(t=>t.id==='pgk').pages='s. 82, 84';PIT_TOPICS.find(t=>t.id==='pgc').pages='s. 79–84';PIT_TOPICS.find(t=>t.id==='pga').pages='s. 82–85';PIT_TOPICS.find(t=>t.id==='pgu').pages='s. 82–84';PIT_TOPICS.find(t=>t.id==='pgz').pages='s. 85–86';
 const PIT_KMAP=Object.fromEntries(PIT_TOPICS.map(t=>[t.id,t.qs.map(q=>q.k).join(' ')]));
 prep(PIT_TOPICS,PIT_KMAP);
 const PIT_LESSONS={
@@ -5961,12 +6045,25 @@ const PIT_CARDS=[
  ['√144','12'],['√(9 + 16)','√25 = 5 (nie 3 + 4!)'],['(√7)²','7'],['√20','√(4 · 5) = 2√5'],['√50','√(25 · 2) = 5√2'],
  ['Przekątna kwadratu o boku a','a√2'],['Trójki pitagorejskie','3-4-5, 6-8-10, 5-12-13, 8-15-17, 7-24-25'],['Twierdzenie odwrotne','jeśli a² + b² = c², to trójkąt jest prostokątny']
 ];
+Object.assign(PIT_LESSONS,{
+ pqkp:{tid:'pgk',name:'Kwadrat liczby z pierwiastkiem',pts:['(√13)² = 13 – kwadrat „zjada” pierwiastek.','(3√2)² = 3² · 2 = 9 · 2 = 18.','(2√5)² = 4 · 5 = 20, (3√7)² = 9 · 7 = 63.','Przyda się, gdy bok trójkąta jest podany z pierwiastkiem, np. 3√2.'],trick:'Liczbę przed pierwiastkiem podnieś do kwadratu, pierwiastek zgub.'},
+ pqcz:{tid:'pgq',name:'Czworokąty: gdzie jest trójkąt prostokątny?',pts:['Prostokąt: przekątna d² = a² + b² (8 i 15 → d = 17).','Kwadrat o boku a: przekątna a√2 (bok 4 → 4√2).','Romb: przekątne są prostopadłe i dzielą się na POŁOWY. Bok² = (połowa e)² + (połowa f)².','Trapez równoramienny: odcinek przy dłuższej podstawie = (a − b) : 2, potem h² + odcinek² = ramię².','Przykład (s. 88): podstawy 16 i 4, ramiona 10 → odcinek 6, h = 8, P = (16 + 4) · 8 : 2 = 80.'],trick:'Najpierw znajdź trójkąt prostokątny, potem Pitagoras.'},
+ pqtr:{tid:'pgr',name:'Wysokość w trójkącie',pts:['Trójkąt równoramienny: wysokość dzieli podstawę na pół. Podstawa 12, ramię 10 → połowa 6, h = 8.','Pole trójkąta prostokątnego = przyprostokątna · przyprostokątna : 2.','Wysokość na przeciwprostokątną: pole liczę dwa razy. 6, 8, 10: 6 · 8 : 2 = 24 = 10 · h : 2 → h = 4,8.'],trick:'Równoramienny → połowa podstawy.'},
+ pqok:{tid:'pgr',name:'Trójkąty w okręgu',pts:['Odcinek ze środka okręgu prostopadły do cięciwy dzieli ją na pół.','Powstaje trójkąt prostokątny: połowa cięciwy, odległość od środka i promień (przeciwprostokątna).','r = 5, cięciwa 8 → połowa 4, odległość = √(25 − 16) = 3.'],trick:'Promień to przeciwprostokątna.'},
+ pqzy:{tid:'pgw',name:'Zadania z życia',pts:['Narysuj sytuację i znajdź kąt prosty: ściana i ziemia, maszt i pokład, wschód i południe.','Zaznacz, czego szukasz – drabina, sznurek, droga na skos to zwykle przeciwprostokątne.','Wynik z pierwiastkiem podaj też w przybliżeniu: √13 ≈ 3,6, √20 ≈ 4,5.','Sprawdź, czy trzeba coś dodać lub odjąć (np. 1 m wysokości rąk przy latawcu).'],trick:'Rysunek → trójkąt → Pitagoras → przybliżenie → Odp.'}
+});
+PIT_CARDS.push(['Przekątna prostokąta a × b','d² = a² + b²'],['Romb','przekątne prostopadłe, dzielą się na połowy: bok² = (e/2)² + (f/2)²'],['Trapez równoramienny','odcinek przy podstawie = (a − b) : 2, h² + odcinek² = ramię²'],['Trójkąt równoramienny','wysokość dzieli podstawę na pół'],['Cięciwa w okręgu','(połowa cięciwy)² + (odległość od środka)² = r²'],['(3√2)²','9 · 2 = 18'],['√13 w przybliżeniu','około 3,6']);
 const PIT_PLAN=[
- ['2026-12-01','pgc','🎬 „Pitagoras w 2 minuty”, potem przeciwprostokątna (1–2 rundy)'],
- ['2026-12-02','pgt','Rano: Przy tablicy – 1 runda. Powodzenia!']];
+ ['2026-12-03','pgq','Czworokąty: przekątne i wysokości (podręcznik s. 87–89, 1–2 rundy)'],
+ ['2026-12-04','pgr','Trójkąty i okręgi (s. 90–91, 1–2 rundy)'],
+ ['2026-12-05','pgw','Zadania z życia (s. 85–91, 1 runda)'],
+ ['2026-12-06','weak','Słabe punkty (krótko)'],
+ ['2026-12-07','pga','Przyprostokątna i pierwiastki – powtórka (1 runda)'],
+ ['2026-12-08','exam','Sprawdzian próbny i poprawa słabych punktów'],
+ ['2026-12-09','cards','Rano tylko fiszki – powodzenia!']];
 const SUBJECTS={
- pit:{id:'pit',key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'odpowiedź przy tablicy śr. 2.12 · Pitagoras i pierwiastki',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_TOPICS,lessons:PIT_LESSONS,cards:PIT_CARDS,examName:'Próba przed tablicą',examPer:2,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
-   tip:'najpierw obejrzyj 🎬 „Pitagoras w 2 minuty”. Najważniejsze: a² + b² = c², gdzie c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, a nie bok – dlatego na końcu liczysz pierwiastek: c² = 25, więc c = √25 = 5. Szukasz przeciwprostokątnej – dodajesz, szukasz przyprostokątnej – odejmujesz. Gdy wynik nie jest „ładny”, zostaw pierwiastek albo uprość go: √20 = 2√5. Rano zrób rundę „Przy tablicy” i powiedz odpowiedź na głos.'},
+ pit:{id:'pit',key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'sprawdzian śr. 9.12 · twierdzenie Pitagorasa i zastosowania, podręcznik s. 79–92',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_TOPICS,lessons:PIT_LESSONS,cards:PIT_CARDS,examName:'Sprawdzian próbny',examPer:2,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
+   tip:'sprawdzian w środę 9.12: twierdzenie Pitagorasa i jego zastosowanie. Codziennie jedna krótka runda według planu. Zapamiętaj: a² + b² = c², c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, więc na końcu pierwiastek: c² = 25 → c = 5. Przeciwprostokątna – dodajesz, przyprostokątna – odejmujesz. W zadaniu z treścią zawsze zacznij od rysunku i znajdź trójkąt prostokątny: w rombie połowy przekątnych, w trapezie (a − b) : 2, w trójkącie równoramiennym połowa podstawy. Wynik z pierwiastkiem podaj też w przybliżeniu, np. √13 ≈ 3,6. Wynik „nieładny” zostaw z pierwiastkiem albo uprość: √20 = 2√5. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  sol:{id:'sol',key:'chemia-sole-v1',title:'Sole – wzory i nazwy',subject:'Chemia',sub:'kartkówka śr. 2.12 · wzory i nazwy soli, podręcznik s. 62–65',icon:'🧂',color:'var(--t)',decor:['T','C','A','G'],topics:SOL_TOPICS,lessons:SOL_LESSONS,cards:SOL_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SOL_PLAN,
    tip:'codziennie 15 minut według planu powyżej. Zapamiętaj: kwas bez tlenu → „-ek” (chlorek, siarczek), kwas z tlenem → „-an” (siarczan, azotan, węglan, fosforan). Wzór: metal z przodu, na krzyż, skróć, a dużą resztę w nawias, gdy jest jej więcej niż jedna. Przy Fe i Cu dopisz cyfrę rzymską. W zadaniach „zaznacz wszystkie” sprawdź każdą literę po kolei – tak traciłaś punkty na sprawdzianie z kwasów. Gdy utkniesz, dotknij „Pomóż”. Dzień przed kartkówką zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  lat:{id:'lat',key:'polski-latarnik-v1',title:'Latarnik',subject:'Język polski',sub:'test pn. 7.12 · znajomość lektury, Henryk Sienkiewicz',icon:'⚓',sheet:'lark',color:'var(--t)',decor:['T','C','G','A'],topics:LAT_TOPICS,lessons:LAT_LESSONS,cards:LAT_CARDS,examName:'Test próbny',examPer:2,plan:LAT_PLAN,panel:latPanel,
