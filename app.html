@@ -3370,6 +3370,48 @@ T('bw').push(
  {k:'bwk', t:'mc', q:'Jak nazwano fale protestów na Bliskim Wschodzie i w Afryce Północnej w latach 2011–2013?', o:['arabska wiosna','zielona rewolucja','polityka jednego dziecka','kryzys naftowy'], e:'Domagano się m.in. lepszych warunków życia i wolnych wyborów. W Libii i Syrii protesty przerodziły się w wojny domowe.'},
  {k:'bwk', t:'multi', q:'Zaznacz WSZYSTKIE skutki konfliktów na Bliskim Wschodzie dla świata.', o:['wzrost cen ropy naftowej','migracje ludności, np. do Europy (kryzys migracyjny)','terroryzm','spadek cen paliw na całym świecie'], c:[0,1,2], e:'Po wojnie izraelsko-arabskiej w 1973 r. cena ropy wzrosła prawie czterokrotnie.'}
 );})();
+/* 2.12 (v74): poprawa sprawdzianu z Azji pn. 7.12 – zadania na błędy ze sprawdzianu 16.11 (styl nauczyciela: wpisz, podaj trzy, podkreśl wszystkie). Tylko na końcach tematów. */
+(()=>{const T=id=>GEO_TOPICS.find(t=>t.id===id).qs;
+T('srd').push(
+ {k:'rek', t:'type', lab:'Wpisz – jak na sprawdzianie', q:'Najwyżej położona wyżyna na Ziemi, nazywana dachem świata, to Wyżyna…', ans:['Tybetańska','tybetanska'], ph:'wpisz nazwę', e:'Wyżyna Tybetańska (4000–5000 m n.p.m.). Kamczatka to półwysep, a Dekan to wyżyna w Indiach.'},
+ {k:'rek', t:'type', lab:'Wpisz – jak na sprawdzianie', q:'Największe jezioro świata to Morze…', ans:['Kaspijskie'], ph:'wpisz nazwę', e:'Morze Kaspijskie – największe. Najgłębsze jest Bajkał.'},
+ {k:'rek', t:'type', lab:'Wpisz – jak na sprawdzianie', q:'Najgłębsza depresja (najniższy punkt lądu) to wybrzeże Morza…', ans:['Martwego'], ph:'wpisz nazwę', e:'Wybrzeże Morza Martwego. Nie Kaspijskiego – to największe jezioro.'},
+ {k:'pol', t:'type', lab:'Uzupełnij zdanie', q:'Od południa Azję oblewa Ocean…', ans:['Indyjski'], ph:'wpisz nazwę', e:'Ocean Indyjski. Od wschodu jest Ocean Spokojny, a od północy Arktyczny.'},
+ {k:'klim', t:'type', lab:'Dokończ zdanie', q:'Duża rozciągłość południkowa Azji powoduje, że kontynent leży w obrębie … stref klimatycznych.', ans:['wszystkich','wszystkich stref'], ph:'wpisz słowo', e:'Wszystkich – od równikowej po okołobiegunową.'},
+ {k:'mon', t:'multi', lab:'Podkreśl wszystkie', q:'Zaznacz WSZYSTKIE państwa, w których klimat kształtują monsuny.', o:['Indie','Bangladesz','Wietnam','Chiny (wschodnia część)','Rosja','Arabia Saudyjska','Turcja'], c:[0,1,2,3], e:'Monsuny wieją w Azji Południowej i Południowo-Wschodniej (i we wschodnich Chinach). Rosja – nie.'}
+);
+T('jap').push(
+ {k:'jbar', t:'tf', q:'Japonia ma bogate złoża surowców mineralnych, dlatego nie musi ich importować.', a:false, e:'Fałsz – Japonia ma NIEDOBÓR surowców i większość importuje. Bogate surowce mają Chiny.'},
+ {k:'jbar', t:'multi', lab:'Podaj trzy', q:'Zaznacz WSZYSTKIE czynniki, które UTRUDNIAJĄ rozwój gospodarki Japonii.', o:['niedobór surowców mineralnych','przewaga gór i wyżyn','wyspiarskie położenie','trzęsienia ziemi, tsunami i tajfuny','bogate złoża surowców mineralnych','tania siła robocza','duże, żyzne niziny'], c:[0,1,2,3], e:'Bariery Japonii: brak surowców, góry, wyspy i geozagrożenia. Bogate surowce i tania siła robocza to Chiny.'},
+ {k:'jbar', t:'pf', lab:'Sprawdź każdy kraj osobno', q:'Oceń, czy zdania są prawdziwe (P), czy fałszywe (F).', st:[['Chiny i Japonia mają bogate złoża surowców mineralnych.',false],['Stolicą Chin jest Pekin, a stolicą Japonii – Tokio.',true],['Japonia musi importować wiele surowców.',true],['Japonia i Chiny mają mało ludności.',false]], e:'Gdy w zdaniu są dwa kraje, sprawdź każdy osobno: Chiny mają surowce, Japonia nie, więc całe zdanie jest fałszywe.'},
+ {k:'jbar', t:'open', q:'Podaj trzy czynniki, które utrudniają rozwój gospodarczy Japonii.', pts:['Niedobór surowców mineralnych (muszą je importować).','Górzysta rzeźba terenu, mało miejsca na miasta i pola.','Geozagrożenia: trzęsienia ziemi, tsunami, wybuchy wulkanów, tajfuny (albo wyspiarskie położenie).']}
+);
+T('chn').push(
+ {k:'cgos', t:'type', lab:'Uzupełnij zdanie', q:'Stolicą Chin jest…', ans:['Pekin'], ph:'wpisz nazwę', e:'Pekin. Tokio to stolica Japonii.'},
+ {k:'cgos', t:'multi', lab:'Cechy gospodarki, nie warunki', q:'Zaznacz WSZYSTKIE cechy GOSPODARKI Chin.', o:['szybki wzrost gospodarczy (ok. 7% rocznie)','druga gospodarka świata pod względem PKB','największy eksporter dóbr i usług','tania siła robocza przyciąga firmy z zagranicy','rozwój przemysłu nowoczesnych technologii','żyzne gleby na nizinach','monsuny przynoszące deszcze','niedobór surowców mineralnych'], c:[0,1,2,3,4], e:'Żyzne gleby i monsuny to warunki naturalne rolnictwa, nie cechy gospodarki. Niedobór surowców to Japonia.'},
+ {k:'cgos', t:'type', lab:'Wpisz liczbę', q:'Tempo wzrostu gospodarczego Chin w ostatnich latach wynosiło około … % rocznie.', ans:['7'], ph:'wpisz liczbę', e:'Około 7% – trzy razy więcej niż średnia światowa.'},
+ {k:'cgos', t:'open', q:'Wymień trzy cechy gospodarki Chin.', pts:['Szybki wzrost gospodarczy (ok. 7% rocznie), druga gospodarka świata pod względem PKB.','Największy eksporter dóbr i usług; tania siła robocza i firmy z zagranicy (specjalne strefy ekonomiczne).','Rozwój nowoczesnych technologii (elektronika, samochody, AGD), ale wciąż dużo przemysłu tradycyjnego (hutniczy, maszynowy, włókienniczy); bogate złoża surowców.']}
+);
+T('ind').push(
+ {k:'ikon', t:'type', lab:'Uzupełnij zdanie', q:'W systemie kastowym najwyższą kategorią ludzi są…', ans:['bramini','bramin'], ph:'wpisz nazwę', e:'Bramini. Na samym dole, poza kastami, są pariasi.'},
+ {k:'ikon', t:'type', lab:'Uzupełnij zdanie', q:'Osoby pozakastowe, zwane niedotykalnymi, to…', ans:['pariasi','pariasowie','parias'], ph:'wpisz nazwę', e:'Pariasi (niedotykalni) – wykonują pogardzane w Indiach prace.'},
+ {k:'idem', t:'type', lab:'Uzupełnij zdanie', q:'Centralną część Półwyspu Indyjskiego zajmuje wyżyna…', ans:['Dekan','Wyżyna Dekan'], ph:'wpisz nazwę', e:'Wyżyna Dekan. „Wyżyny Indyjskiej” nie ma – jest Półwysep Indyjski.'}
+);
+T('bw').push(
+ {k:'bwp', t:'type', lab:'Uzupełnij zdanie', q:'Na większości Bliskiego Wschodu (np. na Półwyspie Arabskim) panuje klimat zwrotnikowy…', ans:['suchy','suchy i skrajnie suchy','skrajnie suchy'], ph:'wpisz słowo', e:'Zwrotnikowy suchy i skrajnie suchy – nie podzwrotnikowy.'},
+ {k:'bwp', t:'multi', lab:'Podkreśl wszystkie (punkt tylko za komplet)', q:'Zaznacz WSZYSTKIE państwa Bliskiego Wschodu.', o:['Egipt','Turcja','Iran','Irak','Liban','Afganistan','Pakistan','Mongolia'], c:[0,1,2,3,4], e:'Egipt należy do Bliskiego Wschodu, choć leży w Afryce. Afganistan, Pakistan i Mongolia – nie.'},
+ {k:'bwk', t:'mc', q:'Kim są szyici i sunnici?', o:['wyznawcami dwóch odłamów islamu','dwiema kastami w Indiach','dwoma narodami Chin','mieszkańcami Japonii i Korei'], e:'To dwa odłamy islamu – konflikt między nimi to jedna z przyczyn wojen na Bliskim Wschodzie.'},
+ {k:'bwk', t:'open', q:'Podaj trzy przyczyny konfliktów na Bliskim Wschodzie.', pts:['Zróżnicowanie religijne (np. szyici i sunnici).','Zróżnicowanie etniczne i nierozwiązane spory graniczne.','Walka o władzę i wpływy (także o ropę naftową).']},
+ {k:'bwr', t:'type', lab:'Wpisz liczbę', q:'Bliski Wschód ma blisko … % światowych zasobów ropy naftowej.', ans:['50'], ph:'wpisz liczbę', e:'Blisko 50% (nie 30%) – a do tego ok. 40% zasobów gazu ziemnego.'}
+);
+})();
+const GEO_PLAN2=[
+ ['2026-12-03','jap','Japonia: bariery i brak surowców (1 runda)'],
+ ['2026-12-04','chn','Chiny: Pekin i cechy gospodarki (1 krótka runda – dziś hiszpański)'],
+ ['2026-12-05','ind','Indie: kasty i Dekan (1 runda)'],
+ ['2026-12-05','bw','Bliski Wschód: państwa, klimat, konflikty (1 runda)'],
+ ['2026-12-06','exam','Sprawdzian próbny i poprawa słabych punktów'],
+ ['2026-12-07','cards','Rano tylko fiszki – powodzenia na poprawie!']];
 const GEO_KMAP=Object.fromEntries(GEO_TOPICS.map(t=>[t.id,t.qs.map(q=>q.k).join(' ')]));
 
 const GEO_LESSONS={
@@ -3423,7 +3465,15 @@ const GEO_CARDS=[
  ['polityka jednego dziecka','chiński program kontroli urodzeń'],['slamsy','dzielnice biedy w wielkich miastach'],['zielona rewolucja','nowe, wydajne odmiany ryżu i pszenicy w Indiach (lata 60.)'],['pariasi','„niedotykalni” – ludzie poza kastami'],['ramadan','miesiąc postu muzułmanów'],['Koran','święta księga islamu'],['OPEC','organizacja krajów eksportujących ropę'],['arabska wiosna','fale protestów 2011–2013'],['Kuro Siwo','ciepły prąd morski przy Japonii']
 ];
 
+/* v74: fiszki do poprawy 7.12 */
+GEO_CARDS.push(['stolica Chin','Pekin (Tokio to Japonia!)'],['Japonia – surowce','NIEDOBÓR, musi importować'],['bramini','najwyższa kasta w Indiach'],['Wyżyna Dekan','środek Półwyspu Indyjskiego'],['klimat Półwyspu Arabskiego','zwrotnikowy suchy i skrajnie suchy'],['Ocean od południa Azji','Indyjski'],['Bliski Wschód – pułapki','Egipt TAK; Afganistan, Pakistan NIE']);
 const GEO_PLAN=[
+ ['2026-12-03','exam','Sprawdzian próbny – sprawdź, co pamiętasz'],
+ ['2026-12-04','weak','Słabe punkty z próbnego'],
+ ['2026-12-05','weak','Słabe punkty – druga runda i fiszki'],
+ ['2026-12-06','exam','Sprawdzian próbny nr 2'],
+ ['2026-12-07','cards','Rano tylko fiszki – powodzenia na poprawie!']];
+const GEO_PLAN_OLD=[
  ['2026-11-02','srd','Środowisko przyrodnicze Azji (2 rundy)'],
  ['2026-11-03','wul','Wulkanizm i trzęsienia ziemi (1 runda – jutro chemia)'],
  ['2026-11-04','cards','Krótko: fiszki (po sprawdzianie z chemii)'],
@@ -6093,8 +6143,8 @@ const SUBJECTS={
    tip:'2 nowe wersy dziennie według planu: najpierw czytasz na głos, potem znikają słowa, a na końcu mówisz z pamięci. Codziennie powiedz też na głos wszystko, czego już się nauczyłaś. Fiszki „co dalej?” ćwiczą przejścia między wersami.'},
  pt:{id:'pt',hidden:true,key:'polski-pan-tadeusz-v1',title:'Pan Tadeusz',subject:'Język polski',sub:'kartkówka pn. 9.11 · księgi I, II, IV, X, XI, XII',sheet:'tark',color:'var(--a)',decor:['A','G','T','C'],topics:PT_TOPICS,lessons:PT_LESSONS,cards:PT_CARDS,examName:'Kartkówka próbna',examPer:2,plan:PT_PLAN,
    tip:'codziennie według planu powyżej, krótko w dni sprawdzianów z chemii i hiszpańskiego. Na kartkówkę są tylko księgi I, II, IV, X, XI i XII. Najważniejsze: kto jest kim (Robak to Jacek Soplica, ojciec Tadeusza; Zosia to wnuczka Stolnika), opowieść Gerwazego, polowanie na niedźwiedzia, spowiedź Jacka, uczta i koncert Jankiela. Dzień przed kartkówką zrób Arkusz egzaminacyjny i kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
- geo:{id:'geo',hidden:true,key:'geografia-azja-v1',title:'Azja',subject:'Geografia',sub:'sprawdzian pn. 16.11 · „Planeta Nowa 8”, rozdział 1',color:'var(--warn)',decor:['T','G','A','C'],topics:GEO_TOPICS,lessons:GEO_LESSONS,cards:GEO_CARDS,examName:'Sprawdzian próbny',examPer:3,plan:GEO_PLAN,
-   tip:'codziennie według planu powyżej, krótko w dni sprawdzianów z chemii i hiszpańskiego. Najważniejsze do zapamiętania: rekordy Azji (Everest, Morze Martwe, Morze Kaspijskie, Bajkał), monsun letni i zimowy, Ognisty Pierścień Pacyfiku i dlaczego Japonia jest bogata mimo trudnych warunków. Zadania z plonami i amplitudą losują się za każdym razem od nowa. Dwa dni przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
+ geo:{id:'geo',key:'geografia-azja-v1',title:'Azja',subject:'Geografia',sub:'poprawa sprawdzianu pn. 7.12 · „Planeta Nowa 8”, rozdział 1',color:'var(--warn)',decor:['T','G','A','C'],topics:GEO_TOPICS,lessons:GEO_LESSONS,cards:GEO_CARDS,examName:'Sprawdzian próbny',examPer:3,plan:GEO_PLAN2,
+   tip:'codziennie według planu powyżej – to poprawa! Na sprawdzianie trzeba samemu WPISAĆ nazwy i listy, dlatego są nowe zadania „wpisz” i „podaj trzy”. Najczęstsze pułapki: Pekin (nie Tokio), Japonia NIE ma surowców, bramini i pariasi, Wyżyna Dekan, Ocean Indyjski od południa, klimat zwrotnikowy suchy, Egipt należy do Bliskiego Wschodu, a Afganistan nie. Na sprawdzianie nigdy nie zostawiaj pustej linijki.'},
  chem:{id:'chem',key:'chemia-kwasy-wodorotlenki-v1',title:'Kwasy i wodorotlenki',subject:'Chemia',sub:'sprawdzian śr. 18.11 · cały dział Kwasy + wodorotlenki',color:'var(--t)',decor:['T','C','A','G'],topics:CHEM_TOPICS,lessons:CHEM_LESSONS,cards:CHEM_CARDS,examName:'Sprawdzian próbny',examPer:2,plan:CHEM_PLAN,
    tip:'codziennie 15–20 minut według planu powyżej. Na sprawdzianie wszystko piszesz sama, więc tu też budujesz wzory i równania, a nie tylko wybierasz. Gdy utkniesz, dotknij „Pomóż” – dostaniesz tylko następny krok. Zapamiętaj: H i OH mają zawsze I, a ile atomów H w kwasie, tyle H⁺ po dysocjacji. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  bio:{id:'bio',hidden:true,key:'genetyka-powtorka-v2',title:'Powtórka z genetyki',subject:'Biologia',sub:'rozdziały 1–3',color:'var(--t)',decor:['A','T','C','G'],topics:BIO_TOPICS,lessons:BIO_LESSONS,cards:BIO_CARDS,examName:'Sprawdzian próbny',
@@ -7976,7 +8026,7 @@ function archive(){SUBJ=null;screen(btn('back','← Wszystkie przedmioty',hub),
   h('header',{class:'hero'},h('div',{},h('h1',{},'Archiwum'),h('p',{},'Przedmioty po sprawdzianie. Postępy zostały.'))),
   h('div',{class:'subjs'},...archIds().map(subjCard)));}
 /* ---------- v44: ikony przedmiotów i przycisk „Zacznij” ---------- */
-const HUB_IDS=['pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp'];
+const HUB_IDS=['pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp','geo'];
 /* 24.11.2026: kafelki od najbliższego sprawdzianu/kartkówki (liczone od dziś); bez daty – na końcu, po terminie – do Archiwum */
 function hubOrder(){const r=id=>{const S=SUBJECTS[id],n=S?testIn(S):null;return n==null||n<0?1e6:n;};return HUB_IDS.filter(id=>{const S=SUBJECTS[id];if(!S||S.hidden)return false;const n=testIn(S);return n==null||n>=0;}).map((id,i)=>[id,r(id),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
 const ICONS={'Język angielski':'🇬🇧','Język polski':'📖','Geografia':'🌏','Chemia':'🧪','EDB':'🚑','Język hiszpański':'🇪🇸','Biologia':'🧬','Historia':'🏛️','Fizyka':'🌡️','WOS':'👥'};
@@ -7993,7 +8043,7 @@ function nextTask(id){useSubject(id);let t;const P=SUBJ.plan?planStatus(id):null
   SUBJ=null;return t;}
 function startCard(){let best=null;const hr=new Date().getHours();
   for(const id of HUB_IDS){const S=SUBJECTS[id];if(!S||S.hidden)continue;const n=testIn(S);if(n==null||n<0||(n===0&&hr>=8))continue;if(!best||n<best.n)best={id,n};}
-  if(!best)return null;const S=SUBJECTS[best.id],t=nextTask(best.id),kind=(S.sub.match(/^(kartkówka|sprawdzian|test|odpowiedź)/i)||['','sprawdzian'])[1];
+  if(!best)return null;const S=SUBJECTS[best.id],t=nextTask(best.id),kind=(S.sub.match(/^(kartkówka|sprawdzian|test|odpowiedź|poprawa)/i)||['','sprawdzian'])[1];
   return h('button',{class:'startc',type:'button',onclick:()=>goTask(best.id,t.a)},
     h('span',{class:'sc-ico','aria-hidden':'true'},subjIco(S)),
     h('span',{class:'sc-k'},`${kind} ${whenTxt(best.n)}`),
