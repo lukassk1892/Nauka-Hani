@@ -6061,6 +6061,11 @@ Object.assign(PIT_LESSONS,{
 PIT_CARDS.push(['Przekątna prostokąta a × b','d² = a² + b²'],['Romb','przekątne prostopadłe, dzielą się na połowy: bok² = (e/2)² + (f/2)²'],['Trapez równoramienny','odcinek przy podstawie = (a − b) : 2, h² + odcinek² = ramię²'],['Trójkąt równoramienny','wysokość dzieli podstawę na pół'],['Cięciwa w okręgu','(połowa cięciwy)² + (odległość od środka)² = r²'],['(3√2)²','9 · 2 = 18'],['√13 w przybliżeniu','około 3,6']);
 /* 2.12 (v72): temat „Przy tablicy” (pgt) ukryty – odpowiedź ustna już była. Zadania i postępy zostają w PIT_TOPICS. */
 const PIT_VIS=PIT_TOPICS.filter(t=>t.id!=='pgt'),PIT_LESS_VIS=Object.fromEntries(Object.entries(PIT_LESSONS).filter(([k,L])=>L.tid!=='pgt'));
+/* 2.12 (v73): hiszpański wraca – sprawdzian przełożony na pt. 4.12.2026. Ten sam zakres i klucz, postępy zostają. */
+const ESP_PLAN=[
+ ['2026-12-02','est','Przypomnienie: ser czy estar? Emocje (1 krótka runda)'],
+ ['2026-12-03','exam','Sprawdzian próbny i poprawa słabych punktów'],
+ ['2026-12-04','cards','Rano tylko fiszki – powodzenia!']];
 const PIT_PLAN=[
  ['2026-12-03','pgq','Czworokąty: przekątne i wysokości (podręcznik s. 87–89, 1–2 rundy)'],
  ['2026-12-04','pgr','Trójkąty i okręgi (s. 90–91, 1–2 rundy)'],
@@ -6110,7 +6115,7 @@ const SUBJECTS={
    tip:'jeden temat dziennie, po 2 rundy. Dużo tu pojęć (mediacja, arbitraż, uzgadnianie, asertywność) – powtarzaj je w fiszkach. Zadania z budżetem i cenami losują się za każdym razem od nowa. Na koniec sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  ang:{id:'ang',hidden:true,key:'angielski-unit9-v1',title:'Unit 9 – Kultura',subject:'Język angielski',sub:'sprawdzian wt. 27.10 · str. 12–23',strict:true,color:'var(--warn)',decor:['G','C','A','T'],topics:ANG_TOPICS,lessons:ANG_LESSONS,cards:ANG_CARDS,examName:'Sprawdzian próbny',examPer:3,
    tip:'dziś i jutro po 2 rundy z każdego tematu, najwięcej z gramatyki (tematy 4 i 5). Zapamiętaj: po if, when, as soon as, until NIE ma will. Słówka powtarzaj w fiszkach. Pisownia musi być dokładna – jak na sprawdzianie. Wieczorem przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
- esp:{id:'esp',key:'hiszpanski-opis-osoby-v1',title:'Wygląd, charakter, emocje',subject:'Język hiszpański',sub:'sprawdzian czw. 6.11 · opis osoby, tłumaczenie, luki',strict:true,acc:true,color:'var(--g)',decor:['C','A','G','T'],topics:ESP_TOPICS,lessons:ESP_LESSONS,cards:ESP_CARDS,examName:'Sprawdzian próbny',examPer:3,
+ esp:{id:'esp',key:'hiszpanski-opis-osoby-v1',title:'Wygląd, charakter, emocje',subject:'Język hiszpański',sub:'sprawdzian pt. 4.12 · opis osoby, tłumaczenie, luki',strict:true,acc:true,plan:ESP_PLAN,color:'var(--g)',decor:['C','A','G','T'],topics:ESP_TOPICS,lessons:ESP_LESSONS,cards:ESP_CARDS,examName:'Sprawdzian próbny',examPer:3,
    tip:'codziennie 2 rundy, po kolei od tematu 1. Na sprawdzianie będą trzy rzeczy: opis osoby (temat 7), tłumaczenie zdań (temat 6) i uzupełnianie luki cechą charakteru (temat 3). Zapamiętaj: charakter i wygląd – SOY / ES, emocje – ESTOY / ESTÁ, włosy i piegi – TIENE. Akcenty i ñ wpiszesz, przytrzymując literę na klawiaturze. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  pl:{id:'pl',hidden:true,key:'polski-kns-v1',title:'Kamienie na szaniec',subject:'Język polski',sub:'kartkówka 21.10 · arkusz egzaminacyjny',sheet:'ark',color:'var(--g)',decor:['G','A','C','G'],topics:PL_TOPICS,lessons:PL_LESSONS,cards:PL_CARDS,examName:'Kartkówka próbna',tools:true,
    tip:'przed kartkówką z lektury: runda „Fakty i bohaterowie”, potem 2 rundy „Zadania egzaminacyjne”, na koniec Arkusz egzaminacyjny. 90% lub więcej znaczy, że jesteś gotowa.'}
