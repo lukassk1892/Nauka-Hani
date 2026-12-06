@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#7A4ED4">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="nh.css?v=5ca7c491">
+<link rel="stylesheet" href="nh.css?v=61266ffa">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -417,6 +417,21 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .rk-big{font-size:4.5rem;line-height:1}
 .goal .share{padding:14px}
 .goal:not(.done) .share{background:var(--surface);color:var(--ink);border:2px solid var(--t)}
+.pdl{display:grid;gap:8px}
+.pdm{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:64px;color:var(--ink);font:inherit;cursor:pointer;width:100%}
+.pdm.act{border-color:var(--warn);box-shadow:0 3px 0 var(--warn)}
+.pdm.done{border-color:var(--t);background:var(--t-soft);cursor:default}
+.pdm.lock{opacity:.55;cursor:default}
+.pdm-n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--warn-soft);font-weight:800;font-size:1.2rem}
+.pdm.done .pdm-n{background:var(--t);color:#fff}
+.pdm-b{display:grid;gap:2px;min-width:0}
+.pdm-b b{font-size:.74rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.pdm-b span{font-weight:700;font-size:1rem;line-height:1.2}
+.pdm-b small{color:var(--muted);font-size:.8rem}
+.pd-dots{display:flex;gap:4px;flex-wrap:wrap;max-width:62px;justify-content:flex-end}
+.pd-dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.pd-dots i.on{background:var(--t)}
+.goalmini .pd-dots{justify-content:flex-start;max-width:none}
 .goalmini{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:6px;text-align:left;font-size:.9rem}
 .goalmini.win{border:2px solid var(--t);background:var(--t-soft);font-size:1rem}
 .goalmini .bar i{background:var(--warn)}.goalmini.win .bar i{background:var(--t)}
@@ -6776,21 +6791,21 @@ function rkLoad(){try{const v=JSON.parse(localStorage.getItem(RK_KEY));if(v&&Arr
 function rkDay(i){const n=new Date();return dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i,12).getTime());}
 function rkWeek(k){const[y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d,12);dt.setDate(dt.getDate()-(dt.getDay()+6)%7);return dayKey(dt.getTime());}
 function rkFree(){const s=new Set(rkLoad().d);try{if(window.NH_FREE)window.NH_FREE().forEach(k=>s.add(k));}catch(e){}return s;}
-function rkUsedIn(k,by){by=by||gByDay();const w=rkWeek(k);return rkLoad().d.find(x=>rkWeek(x)===w&&(by[x]||0)<GOAL_MS)||null;}
+function rkUsedIn(k,by){by=by||gByDay();const w=rkWeek(k);return rkLoad().d.find(x=>rkWeek(x)===w&&!dayHit(x,by[x]||0))||null;}
 function rkUse(k){const v=rkLoad();if(!v.d.includes(k)){v.d.push(k);v.d.sort();}localStorage.setItem(RK_KEY,JSON.stringify(v));}
 function rkOffer(){const by=gByDay(),fr=rkFree(),y=rkDay(1),y2=rkDay(2);
-  if((by[y]||0)>=GOAL_MS||fr.has(y))return null;if(!((by[y2]||0)>=GOAL_MS||fr.has(y2)))return null;
+  if(dayHit(y,by[y]||0)||fr.has(y))return null;if(!(dayHit(y2,by[y2]||0)||fr.has(y2)))return null;
   return rkUsedIn(y,by)?null:y;}
 function rkWd(k){return ['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'][new Date(k+'T12:00').getDay()];}
 function rkAsk(day){const g=gInfo(),today=day===rkDay(0);const x=btn('x','×',hub);x.setAttribute('aria-label','Wróć');
   screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Różowa kartka'),h('span')),
     h('div',{class:'result rk'},h('div',{class:'rk-big','aria-hidden':'true'},'🩷'),
       h('h2',{},today?'Dzień przerwy?':'Uratować serię?'),
-      h('p',{},today?'Dziś nie musisz robić 60 minut. Seria zostaje.':'Wczoraj zabrakło minut. Kartka zamieni wczoraj w dzień przerwy i seria zostanie.'),
-      h('p',{class:'hint'},'Masz jedną kartkę na tydzień (pon–niedz). Dzień z kartką nie liczy się do pucharu.'+(today?' Jeśli mimo to zrobisz 60 minut, kartka wróci do Ciebie.':'')),
+      h('p',{},today?(pdOn()?'Dziś nie musisz robić planu dnia. Seria zostaje.':'Dziś nie musisz robić 60 minut. Seria zostaje.'):(pdOn(day)?'Wczoraj plan dnia nie został zrobiony.':'Wczoraj zabrakło minut.')+' Kartka zamieni wczoraj w dzień przerwy i seria zostanie.'),
+      h('p',{class:'hint'},'Masz jedną kartkę na tydzień (pon–niedz). Dzień z kartką nie liczy się do pucharu.'+(today?(pdOn()?' Jeśli mimo to zrobisz cały plan, kartka wróci do Ciebie.':' Jeśli mimo to zrobisz 60 minut, kartka wróci do Ciebie.'):'')),
       h('div',{class:'btns'},btn('next',today?'🩷 Biorę dzień przerwy':'🩷 Użyj kartki',()=>{rkUse(day);try{confetti(40);}catch(e){}hub();}),
         btn('ghost',today?'Jednak się uczę':'Wróć',hub)))));}
-function gInfo(){const by=gByDay(),fr=rkFree(),now=new Date(),key=i=>dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i,12).getTime()),ms=i=>by[key(i)]||0,hit=i=>ms(i)>=GOAL_MS,free=i=>!hit(i)&&fr.has(key(i));
+function gInfo(){const by=gByDay(),fr=rkFree(),now=new Date(),key=i=>dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i,12).getTime()),ms=i=>by[key(i)]||0,hit=i=>dayHit(key(i),ms(i)),free=i=>!hit(i)&&fr.has(key(i));
   const todayMs=ms(0),done=hit(0),rest=free(0);let streak=0;for(let i=done||rest?0:1;i<T_DAYS&&(hit(i)||free(i));i++)streak++;
   const card=rest&&rkLoad().d.includes(key(0)),rkUsed=rkUsedIn(key(0),by);
   const wd=(now.getDay()+6)%7,week=[];for(let j=0;j<7;j++){const i=wd-j;week.push({i,hit:i>=0&&hit(i),free:i>=0&&free(i),today:i===0,future:i<0});}
@@ -6801,6 +6816,13 @@ const dniTxt=n=>n===1?'dzień':'dni';
 function gSubs(){const k=dayKey(Date.now()),m={};tLoad().s.filter(x=>x.d===k&&(x.act>=5000||x.ans>0)).forEach(x=>{const n=subjName(x.subj).replace(/^Język /,'').toLowerCase();m[n]=(m[n]||0)+x.act;});
   return Object.entries(m).sort((a,b)=>b[1]-a[1]).filter(([n,ms])=>ms>=30000);}
 function gText(){const g=gInfo(),s=gSubs(),L=[];
+  if(pdOn()){const p=pdEnsure()||{m:[],n:0,all:false},done=p.all||p.man;
+    L.push(done?`Hania: plan dnia zrobiony ✅ (${p.m.length}/${p.m.length} misje)`:g.card?'Hania: dziś różowa kartka 🩷 – dzień przerwy':`Hania: plan dnia ${p.n}/${p.m.length} misje ⏳`);
+    pdLines(p).forEach(x=>L.push(x));
+    if(g.streak)L.push(`🔥 Seria: ${g.streak} ${dniTxt(g.streak)} z rzędu z planem 3/3`);
+    L.push(g.cup?`🏆 Puchar tygodnia zdobyty (${g.wHit}/7 dni)`:`🏆 Ten tydzień: ${g.wHit}/${WEEK_GOAL} dni do pucharu`);
+    L.push(g.rkUsed?`🩷 Różowa kartka w tym tygodniu: wykorzystana (${rkWd(g.rkUsed)})`:'🩷 Różowa kartka w tym tygodniu: jeszcze nie wykorzystana');
+    return L.join('\n');}
   L.push(g.done?`Hania: dziś ${g.min} min nauki ✅ (cel ${GOAL_MIN} min zrobiony)`:g.card?`Hania: dziś różowa kartka 🩷 – dzień przerwy${g.min?' ('+g.min+' min nauki)':''}`:`Hania: dziś ${g.min} z ${GOAL_MIN} min nauki ⏳ (brakuje ${g.left} min)`);
   if(s.length)L.push(s.map(([n,ms])=>n+' '+Math.max(1,Math.round(ms/60000))+' min').join(', '));
   if(g.streak)L.push(`🔥 Seria: ${g.streak} ${dniTxt(g.streak)} z rzędu po ${GOAL_MIN} min`);
@@ -6808,7 +6830,7 @@ function gText(){const g=gInfo(),s=gSubs(),L=[];
   L.push(g.rkUsed?`🩷 Różowa kartka w tym tygodniu: wykorzystana (${rkWd(g.rkUsed)})`:'🩷 Różowa kartka w tym tygodniu: jeszcze nie wykorzystana');
   return L.join('\n');}
 const gWa=()=>'https://wa.me/?text='+encodeURIComponent(gText());
-function goalCard(){const g=gInfo(),p=Math.min(100,Math.round(g.todayMs/GOAL_MS*100)),off=rkOffer(),td=rkDay(0);
+function goalCard(){if(pdOn())return planCard();const g=gInfo(),p=Math.min(100,Math.round(g.todayMs/GOAL_MS*100)),off=rkOffer(),td=rkDay(0);
   const rk=g.done?null:g.card?null:g.rest?null:off?h('div',{class:'rkbox'},h('span',{},`🩷 Wczoraj zabrakło minut. Różowa kartka może uratować serię.`),btn('next','Użyj różowej kartki',()=>rkAsk(off))):
     g.rkUsed?h('span',{class:'rkinfo'},`🩷 Różowa kartka wykorzystana (${rkWd(g.rkUsed)}). Nowa od poniedziałku.`):
     btn('rkbtn','🩷 Różowa kartka: dzień przerwy bez utraty serii',()=>rkAsk(td));
@@ -6825,6 +6847,131 @@ function goalCard(){const g=gInfo(),p=Math.min(100,Math.round(g.todayMs/GOAL_MS*
     h('span',{class:'gcup'},g.cup?`🏆 Puchar tygodnia zdobyty!${g.cups>1?' Masz już '+g.cups+' puchary.':''}`:`🏆 Puchar tygodnia: ${g.wHit} z ${WEEK_GOAL} dni po ${GOAL_MIN} min${g.cups?' · masz już '+g.cups+' '+(g.cups===1?'puchar':g.cups<=4?'puchary':'pucharów'):''}`),
     rk,
     h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},g.done?'📲 Wyślij tacie: zrobione!':g.card?'📲 Wyślij tacie: dziś różowa kartka':`📲 Wyślij tacie, ile już mam`));}
+/* ---------- PLAN DNIA (v77, działa od pn. 7.12.2026; prośba Łukasza 6.12.2026) ----------
+   Zamiast celu „60 minut” Hania dostaje codziennie 3 misje. Minut NIE widzi – czas dalej zapisuje się w czas-nauki-v1 (dla taty).
+   1) przedmiot z najbliższym sprawdzianem (kolejność kafelków) albo misja od taty (events kind 'mission', window.NH_MISSION),
+   2) zagadnienie z największą liczbą błędów (KMAP: zadania z błędem + słaby punkt), gdy brak błędów – powtórka innego przedmiotu,
+   3) misja z wyboru – odblokowuje się po 1 i 2, liczą się rundy po wybraniu przedmiotu.
+   Misja = N rund z wynikiem ≥ 70% (bezbłędnie za 1. razem / liczba zadań; sprawdzian próbny: jego wynik).
+   N dobiera się raz dziennie tak, żeby razem wyszło ok. PD_MIN minut: z ostatnich 14 dni minuty nauki / liczba rund ≥ 70%.
+   Dzień zaliczony = 3/3 misje albo sesja manual (zdalne zaliczenie przez tatę). Dni przed PD_START liczą się po staremu (60 min).
+   Klucz plan-dnia-v1 = {d:{'RRRR-MM-DD':{m:[{t:'test'|'dad'|'weak'|'rev'|'pick',s:id przedmiotu,c?:zagadnienie,need,at?}],dad,at,per,n,c}}}
+   n i c (liczba zaliczonych misji i rund) zapisuje pdSync – czyta je funkcja notify (powiadomienia). */
+const PD_KEY='plan-dnia-v1',PD_START='2026-12-07',PD_PASS=70,PD_MIN=50;
+function pdLoad(){try{const v=JSON.parse(localStorage.getItem(PD_KEY));if(v&&v.d&&typeof v.d==='object')return v;}catch(e){}return {d:{}};}
+function pdSave(v){const cut=dayKey(Date.now()-T_DAYS*864e5);Object.keys(v.d).forEach(k=>{if(k<cut)delete v.d[k];});try{localStorage.setItem(PD_KEY,JSON.stringify(v));}catch(e){}}
+function pdOn(k){return (k||dayKey(Date.now()))>=PD_START;}
+const sesPct=x=>x.kind==='exam'?(x.pct||0):x.n?Math.round((x.ok||0)/x.n*100):0;
+const pdRound=x=>x.fin&&!x.manual&&x.kind!=='read'&&(x.n||0)>0;
+function rundTxt(n){return n===1?'runda':n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?'rundy':'rund';}
+let PD_C=null;
+function pdIdx(){let a='',b='';try{a=localStorage.getItem(T_KEY)||'';b=localStorage.getItem(PD_KEY)||'';}catch(e){}
+  if(PD_C&&PD_C.a===a&&PD_C.b===b)return PD_C;
+  const by={};tLoad().s.filter(x=>x.act>=5000||x.ans>0||x.manual).sort((p,q)=>p.st-q.st).forEach(x=>{(by[x.d]=by[x.d]||[]).push(x);});
+  PD_C={a,b,by,pd:pdLoad()};return PD_C;}
+const pdRec=k=>pdIdx().pd.d[k]||null;
+const pdManual=k=>(pdIdx().by[k]||[]).some(x=>x.manual);
+function dayHit(k,ms){if(!pdOn(k))return (ms||0)>=GOAL_MS;if(pdManual(k))return true;return pdState(k).all;}
+const pdShort=S=>S.subject.replace(/^Język /,'').replace(/^./,c=>c.toUpperCase());
+function pdSubjects(){return hubOrder().filter(id=>{const S=SUBJECTS[id];return S&&S.topics&&S.topics.some(t=>t.qs&&t.qs.length);});}
+function pdTopicOf(s,c){const S=SUBJECTS[s];if(!S)return null;let best=null,bn=0;S.topics.forEach(t=>{const n=t.qs.filter(q=>q.k===c).length;if(n>bn){bn=n;best=t;}});return best;}
+function pdTest(ids){let best=null;ids.forEach(id=>{const n=testIn(SUBJECTS[id]);if(n==null||n<0)return;const r=n===0?999:n;if(!best||r<best.r)best={id,r};});return best?best.id:null;}
+function pdWeak(ids,avoid){const c=[];
+  ids.forEach((id,ord)=>{const S=SUBJECTS[id],st=loadStore(S.key),all=S.topics.flatMap(t=>t.qs);
+    Object.keys(S.lessons||{}).forEach(k=>{const qs=all.filter(q=>q.k===k);if(!qs.length)return;
+      const bad=qs.filter(q=>st.h[q.id]&&!st.h[q.id].ok).length,weak=!!(st.k&&st.k[k]&&st.k[k].weak);const sc=bad+(weak?3:0);
+      if(sc>0)c.push({s:id,c:k,sc,ord});});});
+  if(!c.length)return null;c.sort((a,b)=>b.sc-a.sc||a.ord-b.ord);
+  const other=c.find(x=>x.s!==avoid&&x.sc>=2);const w=other||c[0];return {t:'weak',s:w.s,c:w.c};}
+function pdRev(ids,avoid){const l=ids.map(id=>{const s=subjStats(id);return {id,p:s.total?s.done/s.total:1};});
+  const pick=l.filter(x=>!avoid.includes(x.id)).sort((a,b)=>a.p-b.p)[0]||l.sort((a,b)=>a.p-b.p)[0];return pick?{t:'rev',s:pick.id}:null;}
+function pdPerRound(k){const t0=new Date(k+'T12:00').getTime(),from=dayKey(t0-14*864e5),by=pdIdx().by;let ms=0,ok=0;
+  Object.keys(by).forEach(d=>{if(d<from||d>=k)return;by[d].forEach(x=>{if(x.manual)return;ms+=x.act||0;if(pdRound(x)&&sesPct(x)>=PD_PASS)ok++;});});
+  return ok>=5?Math.min(9,Math.max(3.5,ms/60000/ok)):6.5;}
+function pdDad(k){try{const id=window.NH_MISSION?window.NH_MISSION(k):null;return id&&SUBJECTS[id]&&SUBJECTS[id].topics?id:null;}catch(e){return null;}}
+function pdBuild(k,old,dad){const ids=pdSubjects();if(!ids.length)return {m:[],dad:dad||null,at:Date.now()};
+  const per=old&&old.per||pdPerRound(k),tot=Math.max(6,Math.min(12,Math.round(PD_MIN/per)));
+  let need=[Math.ceil(tot*.4),Math.round(tot*.3)];need.push(Math.max(1,tot-need[0]-need[1]));
+  if(old&&old.m&&old.m.length===3)need=old.m.map(x=>x.need);
+  const t=pdTest(ids),keep=old&&old.m&&old.m.find(x=>x.t==='weak'&&SUBJECTS[x.s]),weak=keep?{t:'weak',s:keep.s,c:keep.c}:pdWeak(ids,dad||t);
+  let ob=[];if(dad)ob.push({t:'dad',s:dad});if(t&&t!==dad)ob.push({t:'test',s:t});if(weak)ob.push(weak);ob=ob.slice(0,2);
+  if(ob.length<2){const r=pdRev(ids,ob.map(x=>x.s));if(r)ob.push(r);}
+  const op=old&&old.m&&old.m.find(x=>x.t==='pick');
+  const m=ob.map((x,i)=>Object.assign({},x,{need:need[i]}));
+  m.push({t:'pick',s:op&&SUBJECTS[op.s]?op.s:null,at:op?op.at||0:0,need:need[2]});
+  return {m,dad:dad||null,at:old&&old.at||Date.now(),per:Math.round(per*10)/10};}
+/* plan na dziś: tworzy go przy pierwszym otwarciu dnia, przebudowuje tylko, gdy tata zmieni misję */
+function pdEnsure(){const k=dayKey(Date.now());if(!pdOn(k))return null;const v=pdLoad(),dad=pdDad(k);let r=v.d[k];
+  if(!r||!r.m||!r.m.length||(r.dad||null)!==dad){r=pdBuild(k,r,dad);v.d[k]=r;pdSave(v);}
+  const s=pdState(k);pdSync(s);return s;}
+function pdSync(s){if(!s||!s.rec)return;const c=s.m.map(x=>x.cnt);if(s.rec.n===s.n&&s.rec.all===(s.all||s.man)&&JSON.stringify(s.rec.c)===JSON.stringify(c))return;
+  const v=pdLoad(),r=v.d[s.k];if(!r)return;r.n=s.n;r.c=c;r.all=s.all||s.man;pdSave(v);}
+function pdMatch(m,x){if(!m.s||x.subj!==m.s)return false;if(m.t==='pick')return x.st>=(m.at||0);
+  if(m.t==='weak'){const S=SUBJECTS[m.s],L=S&&S.lessons[m.c],tp=pdTopicOf(m.s,m.c);return x.kind==='weak'||(x.kind==='k'&&!!L&&x.name===L.name)||(x.kind==='topic'&&!!tp&&x.name===tp.name);}
+  return true;}
+const pdOpen=(m,i)=>m.slice(0,i).every(x=>x.done);
+function pdState(k){k=k||dayKey(Date.now());const rec=pdRec(k),man=pdManual(k);
+  if(!rec||!rec.m||!rec.m.length)return {k,rec,m:[],n:0,all:false,man,asg:{}};
+  const m=rec.m.map(x=>Object.assign({},x,{cnt:0,res:[],fail:null,done:false})),asg={};
+  (pdIdx().by[k]||[]).forEach(x=>{if(!pdRound(x))return;const p=sesPct(x);
+    for(let i=0;i<m.length;i++){const mm=m[i];if(mm.done||(mm.t==='pick'&&!pdOpen(m,i))||!pdMatch(mm,x))continue;
+      if(p>=PD_PASS){mm.cnt++;mm.res.push(p);mm.fail=null;if(mm.cnt>=mm.need)mm.done=true;asg[x.id]={i,ok:true,p};}else{mm.fail=p;asg[x.id]={i,ok:false,p};}
+      break;}});
+  const n=m.filter(x=>x.done).length;return {k,rec,m,n,all:n===m.length,man,asg};}
+function pdLabel(m){const S=SUBJECTS[m.s];
+  if(m.t==='pick')return {k:'Misja z wyboru',t:S?pdShort(S)+' · '+S.title:'Wybierz przedmiot',ico:S?subjIco(S):'🎲'};
+  if(!S)return {k:'Misja',t:'',ico:'📚'};
+  if(m.t==='test'){const n=testIn(S),kind=(S.sub.match(/^(kartkówka|sprawdzian|test|odpowiedź|poprawa)/i)||['','sprawdzian'])[1];
+    return {k:kind.replace(/^./,c=>c.toUpperCase())+' '+whenTxt(n),t:pdShort(S)+' · '+S.title,ico:subjIco(S)};}
+  if(m.t==='dad')return {k:'Misja od taty',t:pdShort(S)+' · '+S.title,ico:subjIco(S)};
+  if(m.t==='weak')return {k:'Najwięcej błędów',t:(S.lessons[m.c]?S.lessons[m.c].name:S.title)+' · '+pdShort(S),ico:subjIco(S)};
+  return {k:'Powtórka',t:pdShort(S)+' · '+S.title,ico:subjIco(S)};}
+function pdDots(m){return h('span',{class:'pd-dots','aria-label':m.cnt+' z '+m.need+' rund'},Array.from({length:m.need},(_,j)=>h('i',{class:j<m.cnt?'on':''})));}
+function pdNext(s){return s.m.findIndex((x,i)=>!x.done&&!(x.t==='pick'&&!pdOpen(s.m,i)));}
+function pdGoIdx(i){const s=pdEnsure();if(!s||!s.m[i])return hub();const m=s.m[i];if(m.t==='pick'&&!m.s)return pdPick(i);pdGo(m);}
+function pdGo(m){const S=SUBJECTS[m.s];if(!S)return hub();
+  if(m.t==='weak'){useSubject(m.s);const st=pdState(),mm=st.m.find(x=>x.t==='weak'),tp=pdTopicOf(m.s,m.c)||TOPICS[0];
+    return startRound(mm&&mm.cnt===0&&LESSONS[m.c]&&(!mm.fail||!weakList().length)?'k:'+m.c:weakList().length?'weak':tp.id);}
+  const t=nextTask(m.s);let a=t.a;useSubject(m.s);
+  if(!(a==='weak'&&weakList().length)&&a!=='exam'&&!TOPIC[a]){const tp=TOPICS.map(x=>({x,p:mastered(x.id)/x.qs.length})).sort((p,q)=>p.p-q.p)[0];a=tp?tp.x.id:'exam';}
+  startRound(a);}
+function pdPick(i){const x=btn('x','×',hub);x.setAttribute('aria-label','Wróć');
+  const choose=id=>{const v=pdLoad(),k=dayKey(Date.now()),r=v.d[k];if(!r||!r.m[i])return hub();r.m[i].s=id;r.m[i].at=Date.now();pdSave(v);pdGo(r.m[i]);};
+  screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Misja z wyboru'),h('span')),
+    h('h2',{class:'q'},'Z czego robisz ostatnią misję?'),
+    h('p',{class:'hint'},'Wybierz przedmiot. Liczą się rundy od teraz.'),
+    h('div',{class:'pdl'},...pdSubjects().map(id=>{const S=SUBJECTS[id];return h('button',{class:'pdm act',type:'button',onclick:()=>choose(id)},
+      h('span',{class:'pdm-n','aria-hidden':'true'},subjIco(S)),h('span',{class:'pdm-b'},h('b',{},pdShort(S)),h('span',{},S.title),h('small',{},S.sub)),h('span'));}))));}
+function planCard(){const s=pdEnsure(),g=gInfo(),off=rkOffer(),td=rkDay(0);
+  if(!s||!s.m.length)return h('section',{class:'goal'},h('span',{class:'label'},'Plan na dziś'),h('p',{class:'goal-msg'},'Brak przedmiotów do planu – wybierz dowolny przedmiot poniżej.'));
+  const nx=pdNext(s);
+  const rows=s.m.map((m,i)=>{const L=pdLabel(m),lock=m.t==='pick'&&!pdOpen(s.m,i),act=!m.done&&!lock&&i===nx;
+    const sm=m.done?'Zaliczona ✓ ('+m.res.join('%, ')+'%)':lock?'Odblokuje się po misjach 1 i 2':m.fail!=null?`Ostatnio ${m.fail}% – potrzeba min. ${PD_PASS}%`:`${m.need} ${rundTxt(m.need)} z wynikiem min. ${PD_PASS}%`;
+    return h('button',{class:'pdm'+(m.done?' done':lock?' lock':act?' act':''),type:'button','aria-disabled':m.done||lock?'true':null,onclick:m.done||lock?null:()=>pdGoIdx(i)},
+      h('span',{class:'pdm-n','aria-hidden':'true'},m.done?'✓':lock?'🔒':L.ico),
+      h('span',{class:'pdm-b'},h('b',{},`${i+1}. ${L.k}`),h('span',{},L.t),h('small',{},sm)),
+      pdDots(m));});
+  const pick=s.m[s.m.length-1],pi=s.m.length-1;
+  const change=pick&&pick.t==='pick'&&pick.s&&!pick.cnt&&pdOpen(s.m,pi)?btn('rkbtn','🎲 Zmień przedmiot misji z wyboru',()=>pdPick(pi)):null;
+  const done=s.all||s.man;
+  const rk=done||g.card||g.rest?null:off?h('div',{class:'rkbox'},h('span',{},`🩷 Wczoraj plan nie został zrobiony. Różowa kartka może uratować serię.`),btn('next','Użyj różowej kartki',()=>rkAsk(off))):
+    g.rkUsed?h('span',{class:'rkinfo'},`🩷 Różowa kartka wykorzystana (${rkWd(g.rkUsed)}). Nowa od poniedziałku.`):
+    btn('rkbtn','🩷 Różowa kartka: dzień przerwy bez utraty serii',()=>rkAsk(td));
+  const msg=done?'Plan dnia zrobiony! Brawo 🎉 Teraz możesz odpocząć.':g.card?`Dziś masz różową kartkę 🩷 Odpoczywasz, a seria ${g.streak} ${dniTxt(g.streak)} jest bezpieczna.`:g.rest?'Dziś dzień wolny – seria jest bezpieczna.':
+    (s.n===0?'Zacznij od misji 1. Krótkie rundy, po każdej od razu wynik.':s.n===1?'Super! Jeszcze 2 misje.':'Ostatnia misja – Ty wybierasz przedmiot!')+(g.streak?` Nie strać serii ${g.streak} ${dniTxt(g.streak)}!`:'');
+  return h('section',{class:'goal pd'+(done?' done':g.card?' pink':'')},
+    h('div',{class:'goal-top'},h('span',{class:'label'},'Plan na dziś'),h('span',{class:'goal-fire'},g.streak?`🔥 ${g.streak} ${dniTxt(g.streak)} z rzędu`:'🔥 seria: 0')),
+    h('div',{class:'goal-num'},String(s.n),h('small',{},` / ${s.m.length} misje`)),
+    h('div',{class:'bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(s.m.length),'aria-valuenow':String(s.n)},h('i',{style:`width:${Math.round(s.n/s.m.length*100)}%;background:${done?'var(--t)':g.card?RK_PINK:'var(--warn)'}`})),
+    h('p',{class:'goal-msg'},msg),
+    h('div',{class:'pdl'},...rows),change,
+    h('div',{class:'gweek','aria-label':'Ten tydzień'},g.week.map((d,j)=>h('div',{class:'gday'+(d.hit?' hit':'')+(d.free?' free':'')+(d.today?' today':'')+(d.future?' future':'')},
+      h('span',{class:'gdot'},d.hit?'✓':d.free?'🩷':''),h('span',{},['Pn','Wt','Śr','Cz','Pt','Sb','Nd'][j])))),
+    h('span',{class:'gcup'},g.cup?`🏆 Puchar tygodnia zdobyty!${g.cups>1?' Masz już '+g.cups+' puchary.':''}`:`🏆 Puchar tygodnia: ${g.wHit} z ${WEEK_GOAL} dni z planem 3/3${g.cups?' · masz już '+g.cups+' '+(g.cups===1?'puchar':g.cups<=4?'puchary':'pucharów'):''}`),
+    rk,
+    h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},done?'📲 Wyślij tacie: plan zrobiony!':g.card?'📲 Wyślij tacie: dziś różowa kartka':`📲 Wyślij tacie, ile już mam`));}
+/* teksty dla taty: misje z wynikami */
+function pdLines(s){return s.m.map((m,i)=>{const L=pdLabel(m);return (m.done?'✅ ':'⬜ ')+(i+1)+'. '+L.k+(m.s?': '+L.t:'')+' – '+m.cnt+'/'+m.need+' '+rundTxt(m.need)+(m.res.length?' ('+m.res.join('%, ')+'%)':'')+(m.fail!=null&&!m.done?' · ostatnio '+m.fail+'%':'');});}
 const WD=['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
 function dayLabel(k){const[y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);const today=dayKey(Date.now()),yest=dayKey(Date.now()-864e5);
   return (k===today?'Dziś':k===yest?'Wczoraj':WD[dt.getDay()][0].toUpperCase()+WD[dt.getDay()].slice(1))+' '+pad2(d)+'.'+pad2(m);}
@@ -6858,7 +7005,11 @@ const pct=(a,b)=>Math.round(a/b*100);
 function pText(){const D=pData(),t=D.today,L=[];
   L.push('Nauka Hani – podsumowanie '+dayLabel(t.k).replace(/^Dziś /,''),'');
   L.push('⏱ Dziś: '+fmtMin(t.ms)+(t.list.length?' ('+t.list.map(x=>{const s=sessLine(x);return x.name+' '+s.dur;}).join(', ')+')':''));
-  {const g=gInfo();L.push('🎯 Cel '+GOAL_MIN+' min: '+(g.done?'zrobiony ✅':g.card?'dziś różowa kartka 🩷 (dzień przerwy)':'brakuje '+g.left+' min')+(g.streak?' · seria '+g.streak+' '+dniTxt(g.streak):'')+' · ten tydzień '+g.wHit+'/7 dni');
+  if(pdOn()){const g=gInfo(),p=pdEnsure()||{m:[],n:0,all:false},done=p.all||p.man;
+   L.push('🎯 Plan dnia: '+(done?'zrobiony ✅':g.card?'dziś różowa kartka 🩷 (dzień przerwy)':p.n+'/'+p.m.length+' misje ⏳')+(p.man&&!p.all?' (zaliczony przez tatę)':'')+(g.streak?' · seria '+g.streak+' '+dniTxt(g.streak):'')+' · ten tydzień '+g.wHit+'/7 dni');
+   pdLines(p).forEach(x=>L.push('   '+x));
+   L.push('   🩷 Różowa kartka: '+(g.rkUsed?'wykorzystana w tym tygodniu ('+rkWd(g.rkUsed)+')':'w tym tygodniu jeszcze nie wykorzystana'));}
+  else {const g=gInfo();L.push('🎯 Cel '+GOAL_MIN+' min: '+(g.done?'zrobiony ✅':g.card?'dziś różowa kartka 🩷 (dzień przerwy)':'brakuje '+g.left+' min')+(g.streak?' · seria '+g.streak+' '+dniTxt(g.streak):'')+' · ten tydzień '+g.wHit+'/7 dni');
    L.push('   🩷 Różowa kartka: '+(g.rkUsed?'wykorzystana w tym tygodniu ('+rkWd(g.rkUsed)+')':'w tym tygodniu jeszcze nie wykorzystana'));}
   L.push('   Ostatnie 7 dni: '+fmtMin(D.week),'');
   const F=fLines(fSum(t.list));if(F.length){L.push('🎯 Skupienie dziś');F.forEach(z=>L.push('• '+z));L.push('');}
@@ -6877,7 +7028,8 @@ function parentView(from){
   const copyBtn=btn('ghost','Kopiuj podsumowanie',()=>{try{navigator.clipboard.writeText(text).then(()=>copyBtn.textContent='Skopiowano ✓',()=>copyBtn.textContent='Nie udało się skopiować');}catch(e){copyBtn.textContent='Nie udało się skopiować';}});
   screen(h('div',{},
     h('div',{class:'top'},x,h('span',{class:'label'},'Podsumowanie dla taty'),h('span')),
-    h('section',{class:'tcard'},h('span',{class:'label'},'Czas nauki dziś'),h('b',{},fmtMin(t.ms)),
+    pdOn()?(()=>{const p=pdEnsure()||{m:[],n:0};return h('section',{class:'tcard'},h('span',{class:'label'},'Plan dnia'),h('b',{},p.n+' / '+p.m.length+' misje'),...pdLines(p).map(z=>h('small',{style:'display:block'},z)));})():
+h('section',{class:'tcard'},h('span',{class:'label'},'Czas nauki dziś'),h('b',{},fmtMin(t.ms)),
       h('small',{},(t.list.length?t.list.map(x=>x.name+' '+fmtDur(x.act)).join(' · '):'dziś jeszcze bez zadań')+' · 7 dni: '+fmtMin(D.week))),
     (()=>{const f=fSum(t.list);if(!f.n)return null;const p=f.open?Math.round(f.work/f.open*100):0;
       return h('section',{class:'tcard'},h('span',{class:'label'},'Skupienie dziś'),
@@ -8380,14 +8532,21 @@ function result(){
     else line=`Słabe punkty do poprawy: ${weakList().length}.`;
   }
   save();
-  let gwin=false,gmini=null,g0p=null;
-  if(R.log&&!R.log.fin){const g0=gInfo().todayMs-(R.log.act||0);g0p=Math.min(100,Math.round(Math.max(0,g0)/GOAL_MS*100));tTick();R.log.fin=true;R.log.n=R.total;R.log.stars=stars;tPut();
+  let gwin=false,gmini=null,g0p=null,pdBtn=null;
+  if(R.log&&!R.log.fin&&pdOn()){const b=pdState();tTick();R.log.fin=true;R.log.n=R.total;R.log.stars=stars;tPut();
+    const s=pdState();pdSync(s);const g=gInfo(),a=s.asg[R.log.id],m=a?s.m[a.i]:null;gwin=!(b.all||b.man)&&(s.all||s.man);
+    gmini=gwin?h('div',{class:'goalmini win'},h('b',{},'🏆 Plan dnia zrobiony: 3/3!'),h('span',{},g.streak>1?`🔥 Seria: ${g.streak} dni z rzędu.`:'Pierwszy dzień serii – jutro nowy plan!'),h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},'📲 Wyślij tacie: zrobione!')):
+      a&&a.ok?h('div',{class:'goalmini'+(m.done?' win':'')},h('b',{},m.done?`✅ Misja ${a.i+1} zaliczona!`:`✅ Runda zaliczona do misji ${a.i+1}`),h('span',{},`${pdLabel(m).k}: ${m.cnt} z ${m.need} ${rundTxt(m.need)}`),pdDots(m)):
+      a?h('div',{class:'goalmini'},h('b',{},`Wynik ${a.p}% – do misji potrzeba ${PD_PASS}%`),h('span',{},'Ta runda się nie liczy. Spróbuj jeszcze raz – dasz radę!')):
+      h('div',{class:'goalmini'},h('b',{},`Plan dnia: ${s.n} z ${s.m.length} misji`),h('span',{},s.all?'Plan zrobiony – ta runda to bonus.':'Ta runda nie należy do dzisiejszych misji.'));
+    const nx=pdNext(s);if(nx>=0&&!s.all)pdBtn=btn('next',a&&nx===a.i?(a.ok?'Następna runda misji '+(nx+1):'Spróbuj jeszcze raz: misja '+(nx+1)):'Dalej: misja '+(nx+1),()=>pdGoIdx(nx));}
+  else if(R.log&&!R.log.fin){const g0=gInfo().todayMs-(R.log.act||0);g0p=Math.min(100,Math.round(Math.max(0,g0)/GOAL_MS*100));tTick();R.log.fin=true;R.log.n=R.total;R.log.stars=stars;tPut();
     const g=gInfo();gwin=g0<GOAL_MS&&g.done;
     gmini=gwin?h('div',{class:'goalmini win'},h('b',{},`🎉 Cel dnia zdobyty: ${g.min} min!`),h('span',{},g.streak>1?`🔥 Seria: ${g.streak} dni z rzędu.`:'Pierwszy dzień serii – jutro znowu 60 minut!'),h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},'📲 Wyślij tacie: zrobione!')):
       h('div',{class:'goalmini'},h('div',{class:'overall-top'},h('span',{},'Cel na dziś'),h('b',{style:'font-size:1rem'},g.done?`${g.min} / ${GOAL_MIN} min ✓`:`${g.min} / ${GOAL_MIN} min`)),
         h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,Math.round(g.todayMs/GOAL_MS*100))}%`})),g.done?null:h('small',{},`Zostało ${g.left} min.`));}
   const rmin=R.log?Math.round((R.log.act||0)/60000):0;
-  const tiles=R.exam?null:h('div',{class:'rtiles'},h('div',{class:'rtile t1'},h('b',{'data-to':R.first,'data-post':'/'+R.total},'0/'+R.total),h('span',{},'bezbłędnie za 1. razem')),h('div',{class:'rtile t2'},h('b',{'data-to':rmin,'data-pre':'+'},'+0'),h('span',{},'min nauki')));
+  const tiles=R.exam?null:h('div',{class:'rtiles'},h('div',{class:'rtile t1'},h('b',{'data-to':R.first,'data-post':'/'+R.total},'0/'+R.total),h('span',{},'bezbłędnie za 1. razem')),pdOn()?h('div',{class:'rtile t2'},h('b',{'data-to':Math.round(R.first/R.total*100),'data-post':'%'},'0%'),h('span',{},'wynik rundy')):h('div',{class:'rtile t2'},h('b',{'data-to':rmin,'data-pre':'+'},'+0'),h('span',{},'min nauki')));
   if(gmini&&g0p!=null){const bi=gmini.querySelector('.bar i');if(bi){const w=bi.style.width;bi.style.width=g0p+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bi.style.width=w));}}
   const kids=[starRow(stars,'big-stars'),h('h2',{},head),tiles,h('p',{class:R.exam?'':'rsmall'},R.exam?line:line),extra,gmini];
   if(R.cleared.length)kids.push(h('span',{class:'label'},'Opanowane słabe punkty'),h('div',{class:'wchips'},R.cleared.map(c=>h('span',{class:'wchip good'},'✓ '+LESSONS[c].name))));
@@ -8399,8 +8558,8 @@ function result(){
       return h('div',{},h('b',{},q.q),a&&q.t!=='open'?h('em',{},a):null,q.t==='open'?q.pts.map(p=>h('span',{style:'display:block'},'• '+p)):(q.e||''));
     }))));
   }
-  kids.push(h('div',{class:'btns'},
-    btn('next',R.sheet?'Nowy arkusz – inne zadania':R.exam?'Jeszcze raz – nowe zadania':'Kolejna runda',()=>startRound(R.tid)),
+  kids.push(h('div',{class:'btns'},pdBtn,
+    btn(pdBtn?'ghost':'next',R.sheet?'Nowy arkusz – inne zadania':R.exam?'Jeszcze raz – nowe zadania':'Kolejna runda',()=>startRound(R.tid)),
     btn('ghost','Menu',home)));
   screen(h('div',{class:'result'},kids));
   countUp();
@@ -8461,13 +8620,13 @@ function hub(){
     h('header',{class:'hero'},
       h('div',{class:'helix','aria-hidden':'true'},['A','G','C','T'].map((b,i)=>h('span',{style:`background:${BASES[b]};height:${[36,52,30,44][i]}px`}))),
       h('div',{},h('h1',{},'Nauka Hani'),h('p',{},'Wybierz przedmiot. Krótkie rundy, a potem przerwa.'))),
-    startCard(),
+    pdOn()?null:startCard(),
     goalCard(),
     h('div',{class:'sndrow',style:'margin:10px 0'},sndBtn(true)),
     h('div',{class:'subjs'},...hubOrder().map(card)),
     /* 19.11.2026: Archiwum schowane z ekranu głównego na prośbę Łukasza – przedmioty i postępy zostają (hidden:true). */
-    (()=>{const t=tDays(1)[0];return h('button',{class:'tool',type:'button',style:'border-color:var(--warn);background:var(--warn-soft)',onclick:stats},h('span',{class:'label'},'Czas nauki'),h('h3',{},'Dziś: '+fmtMin(t.ms)),h('span',{},'Wykres 7 dni i ile trwała każda runda.'));})(),
-    h('button',{class:'tool',type:'button',style:'border-color:var(--t);background:var(--t-soft)',onclick:()=>parentView('hub')},h('span',{class:'label'},'Dla taty'),h('h3',{},'Raport dla taty'),h('span',{},'Co już umiem, z czym mam kłopot i ile dziś się uczyłam. Wyślij go na WhatsAppie.')),
+    pdOn()?null:(()=>{const t=tDays(1)[0];return h('button',{class:'tool',type:'button',style:'border-color:var(--warn);background:var(--warn-soft)',onclick:stats},h('span',{class:'label'},'Czas nauki'),h('h3',{},'Dziś: '+fmtMin(t.ms)),h('span',{},'Wykres 7 dni i ile trwała każda runda.'));})(),
+    h('button',{class:'tool',type:'button',style:'border-color:var(--t);background:var(--t-soft)',onclick:()=>parentView('hub')},h('span',{class:'label'},'Dla taty'),h('h3',{},'Raport dla taty'),h('span',{},pdOn()?'Co już umiem, z czym mam kłopot i jak idzie plan dnia. Wyślij go na WhatsAppie.':'Co już umiem, z czym mam kłopot i ile dziś się uczyłam. Wyślij go na WhatsAppie.')),
     migrateLink(),
     h('p',{class:'foot'},'Postępy zapisują się na tym telefonie.'),
     archIds().length?h('button',{class:'archlink',type:'button',onclick:archive},'🗄️ Archiwum ('+archIds().length+')'):null
@@ -8858,6 +9017,6 @@ latApply();
 /* start: nh.js po zalogowaniu */
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="nh.js?v=5ca7c491"></script>
+<script src="nh.js?v=61266ffa"></script>
 
 </body></html>

@@ -22,6 +22,7 @@ function nowIn(tz: string) {
     .formatToParts(new Date()).map((x) => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
 }
+const PD_START = "2026-12-07";
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + (m || 0); };
 const minTxt = (n: number) => n === 1 ? "minuta" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20)) ? "minuty" : "minut";
 
@@ -56,12 +57,25 @@ async function run() {
       const { data: rk } = await sb.from("kv").select("value").eq("user_id", k.user_id).eq("key", "rozowa-kartka-v1").maybeSingle();
       let card = false;
       try { card = ((JSON.parse(rk?.value || "{}").d || []) as string[]).includes(day); } catch (_) { card = false; }
-      if (!dayoff && !card && done < goal && min < 20 * 60) {
+      // plan dnia (v77, od 7.12.2026): zamiast 60 minut 3 misje; stan zapisuje aplikacja w kv plan-dnia-v1 (n = zaliczone misje, all = dzień zaliczony)
+      const plan = day >= PD_START;
+      let pn = 0, pall = false, pm = 3;
+      if (plan) {
+        const { data: pd } = await sb.from("kv").select("value").eq("user_id", k.user_id).eq("key", "plan-dnia-v1").maybeSingle();
+        try { const r = JSON.parse(pd?.value || "{}").d?.[day]; pn = r?.n || 0; pall = !!r?.all; pm = r?.m?.length || 3; } catch (_) { pn = 0; }
+        pall = pall || pn >= pm; // all=true także przy zdalnym zaliczeniu (sesja manual w czas-nauki-v1)
+      }
+      const ok = plan ? pall : done >= goal;
+      if (!dayoff && !card && !ok && min < 20 * 60) {
         for (let i = 0; i < times.length; i++) {
           const t = toMin(times[i]);
           if (min >= t && min < t + 60) {
             const last = i === times.length - 1;
-            const body = done === 0
+            const body = plan
+              ? (pn === 0
+                ? (i === 0 ? "Plan dnia czeka: 3 misje z krótkich rund. Zacznij od misji 1 💪" : "Dalej 0/3 misji. Zrób chociaż jedną rundę – seria czeka 🔥")
+                : `Plan dnia: ${pn}/${pm} misje. ${pm - pn === 1 ? "Została ostatnia misja" : "Zostały " + (pm - pn) + " misje"}${last ? ". Ostatnie przypomnienie dziś!" : "."}`)
+              : done === 0
               ? (i === 0 ? "Dziś jeszcze bez nauki. Jedna runda to ok. 5 minut – zacznij od jednej 💪" : "Dalej 0 minut. Zrób chociaż jedną krótką rundę – seria czeka 🔥")
               : `Masz już ${done} ${minTxt(done)}. Brakuje ${left} – to ok. ${Math.ceil(left / 5)} ${Math.ceil(left / 5) === 1 ? "runda" : Math.ceil(left / 5) <= 4 ? "rundy" : "rund"}${last ? ". Ostatnie przypomnienie dziś!" : "."}`;
             await send(k.user_id, day, "r" + times[i], { title: "Nauka Hani", body, tag: "przypomnienie" }, log);
@@ -69,12 +83,16 @@ async function run() {
         }
       }
       for (const p of parents) {
-        if (done >= goal) await send(p.user_id, day, "goal", { title: "🎉 Cel zrobiony", body: `${k.name} ma dziś ${done} ${minTxt(done)} nauki${d?.rounds ? ` (${d.rounds} rund)` : ""}.`, tag: "cel" }, log);
+        if (ok) await send(p.user_id, day, "goal", plan
+          ? { title: "🎉 Plan dnia zrobiony", body: `${k.name} zrobiła dziś wszystkie misje (${done} ${minTxt(done)} nauki${d?.rounds ? `, ${d.rounds} rund` : ""}).`, tag: "cel" }
+          : { title: "🎉 Cel zrobiony", body: `${k.name} ma dziś ${done} ${minTxt(done)} nauki${d?.rounds ? ` (${d.rounds} rund)` : ""}.`, tag: "cel" }, log);
         const rt = toMin(f.report_time || "21:00");
         if (min >= rt && min < rt + 90) {
           const subj = Object.entries((d?.subjects || {}) as Record<string, number>).filter(([, m]) => m > 0).map(([n, m]) => `${n} ${m} min`).join(", ");
-          const rkTxt = card && done < goal ? " · 🩷 różowa kartka (dzień przerwy, seria zostaje)" : "";
-          const body = (done
+          const rkTxt = card && !ok ? " · 🩷 różowa kartka (dzień przerwy, seria zostaje)" : "";
+          const body = (plan && (done || pn)
+            ? `${k.name}: plan dnia ${pall ? pm : pn}/${pm} misje ${ok ? "✅" : "⏳"} · ${done} ${minTxt(done)}${subj ? " · " + subj : ""}${d?.coins != null ? ` · 🪙 ${d.coins}` : ""}`
+            : done
             ? `${k.name}: ${done}/${goal} min ${done >= goal ? "✅" : "⏳"}${subj ? " · " + subj : ""}${d?.coins != null ? ` · 🪙 ${d.coins}` : ""}`
             : `${k.name} dziś się nie uczyła${dayoff ? " (dzień wolny)" : ""}${card ? "" : "."}`) + rkTxt;
           const ov = ((d?.overdue || []) as { s: string; t: string }[]);

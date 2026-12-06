@@ -144,7 +144,7 @@ function updateG(){
   const g=gLoad();let ch=false;
   const by={};window.tLoad().s.filter(x=>x.act>=5000||x.ans>0).forEach(x=>{const o=by[x.d]=by[x.d]||{work:0,act:0,ex:{}};o.work+=(x.work!=null?x.work:x.act);o.act+=x.act;
     if(x.kind==='exam'&&x.fin&&x.pct>=80)o.ex[x.subj]=1;});
-  for(const[k,o] of Object.entries(by)){const hit=o.act>=GOAL_MS?1:0;const c=Math.floor(o.work/60000)+(hit?15:0)+Object.keys(o.ex).length*20;
+  for(const[k,o] of Object.entries(by)){const hit=(window.dayHit?window.dayHit(k,o.act):o.act>=GOAL_MS)?1:0;const c=Math.floor(o.work/60000)+(hit?15:0)+Object.keys(o.ex).length*20;
     const old=g.d[k];if(!old||old.c!==c||old.h!==hit){g.d[k]={c,h:hit};ch=true;}}
   /* słabe punkty pokonane: było słabe, już nie jest */
   const wk={};for(const id of Object.keys(SUBJECTS)){const S=SUBJECTS[id],st=window.loadStore(S.key);wk[S.key]=Object.keys(st.k||{}).filter(c=>st.k[c]&&st.k[c].weak);}
@@ -169,11 +169,13 @@ function badges(){
   const exam=window.tLoad().s.some(x=>x.kind==='exam'&&x.fin&&x.pct>=80);
   let best=0,run=0;Object.keys(g.d).sort().forEach((k,i,a)=>{const prev=i?a[i-1]:null;const cont=prev&&(Date.parse(k)-Date.parse(prev)<=864e5*1.5);run=g.d[k].h?(cont&&run?run+1:1):0;best=Math.max(best,run);});
   best=Math.max(best,gi.streak);
-  return [['🌱','Pierwsze 60 minut',hits>=1],['🔥','Seria 3 dni',best>=3],['⚡','Seria 7 dni',best>=7],['🏆','Puchar tygodnia',c.cups>=1],
+  return [['🌱','Pierwszy zaliczony dzień',hits>=1],['🔥','Seria 3 dni',best>=3],['⚡','Seria 7 dni',best>=7],['🏆','Puchar tygodnia',c.cups>=1],
     ['🎯','Sprawdzian próbny ≥ 80%',exam],['💪','5 słabych punktów pokonanych',g.beaten>=5],['🎁','10 skrzynek',Object.values(g.ch).reduce((s,n)=>s+n,0)>=10],['⭐','Poziom 5',c.level>=5]];
 }
 /* dni wolne od taty chronią serię (aplikacja: rkFree / window.NH_FREE), ale nie dają monet ani dnia do pucharu.
    Joker (do v50) zastąpiła różowa kartka z aplikacji (klucz rozowa-kartka-v1); stare jokery przenosimy do kartek. */
+/* misja od taty (plan dnia, v77): events kind 'mission', day, message = id przedmiotu ('' = anuluj); liczy się ostatnia */
+window.NH_MISSION=k=>{const e=FAM().events.filter(x=>x.kind==='mission'&&x.day===k).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))[0];return e&&e.message?e.message:null;};
 window.NH_FREE=()=>FAM().events.filter(e=>e.kind==='dayoff'&&e.day).map(e=>e.day);
 function migrateJokers(){
   const g=gLoad();if(!g.jok||!g.jok.length||!window.rkLoad)return;
@@ -186,7 +188,8 @@ let lastCoins=null;
 function decorateHub(){
   const a=root(),goal=a.querySelector('.goal');if(!goal)return;
   updateG();const c=coins(),g=gLoad(),f=FAM(),today=dayKey(Date.now());
-  const act=rawDayMs()[today]||0,chestAvail=Math.max(0,Math.floor(act/(20*60000))-(g.ch[today]||0));
+  const act=rawDayMs()[today]||0,pdm=window.pdOn&&window.pdOn(today),pdn=pdm?window.pdState(today).n:0;
+  const chestAvail=Math.max(0,(pdm?pdn:Math.floor(act/(20*60000)))-(g.ch[today]||0));
   const delta=g.seen&&c.earned>g.seen?c.earned-g.seen:0;
   const box=E('section',{class:'nh-coins'},
     E('button',{class:'nh-coinbtn',type:'button',onclick:shop},
@@ -195,7 +198,7 @@ function decorateHub(){
       delta?E('span',{class:'nh-delta'},'+'+delta):null,
       E('span',{class:'nh-lvl'},'Poziom '+c.level)),
     chestAvail?E('button',{class:'nh-chest',type:'button',onclick:()=>openChest(today)},'🎁 Otwórz skrzynkę'+(chestAvail>1?' ('+chestAvail+')':'')):
-      E('span',{class:'nh-next'},'🎁 Skrzynka co 20 min nauki · następna za '+Math.max(1,20-Math.floor(act/60000)%20)+' min'));
+      E('span',{class:'nh-next'},pdm?(pdn>=3?'🎁 Wszystkie skrzynki na dziś otwarte':'🎁 Skrzynka za każdą zaliczoną misję'):'🎁 Skrzynka co 20 min nauki · następna za '+Math.max(1,20-Math.floor(act/60000)%20)+' min'));
   goal.after(box);
   if(g.seen!==c.earned){g.seen=c.earned;gSave(g);}
   /* „Brawo” od taty – pokaż nowe */
@@ -216,7 +219,7 @@ const rewardName=id=>{const r=FAM().rewards.find(x=>x.id===id);return r?r.title:
 function openChest(day){
   const g=gLoad(),v=3+Math.floor(Math.random()*8);g.ch[day]=(g.ch[day]||0)+1;g.chestCoins+=v;gSave(g);
   const x=window.btn('x','×',window.hub);x.setAttribute('aria-label','Wróć');
-  show(E('div',{class:'result'},E('div',{class:'nh-big'},'🎁'),E('h2',{},'+'+v+' monet!'),E('p',{},'Następna skrzynka po kolejnych 20 minutach nauki.'),
+  show(E('div',{class:'result'},E('div',{class:'nh-big'},'🎁'),E('h2',{},'+'+v+' monet!'),E('p',{},window.pdOn&&window.pdOn()?'Następna skrzynka za kolejną zaliczoną misję.':'Następna skrzynka po kolejnych 20 minutach nauki.'),
     E('div',{class:'btns'},window.btn('next','Super!',window.hub))));
   window.confetti();schedule(500);
 }
@@ -249,7 +252,7 @@ async function shop(){
       mine.length?E('p',{class:'hint'},'Czekają na tatę: '+mine.map(r=>r.title+' ('+r.price+')').join(', ')):null,
       E('span',{class:'label',style:'display:block;margin-top:16px'},'Odznaki'),
       E('div',{class:'nh-badges'},b.map(([i,n,ok])=>E('div',{class:'nh-badge'+(ok?' on':'')},E('span',{},i),E('small',{},n)))),
-      E('p',{class:'hint',style:'margin-top:12px'},'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za 60 minut dziennie · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka co 20 minut.')));
+      E('p',{class:'hint',style:'margin-top:12px'},window.pdOn&&window.pdOn()?'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za plan dnia 3/3 · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka za każdą zaliczoną misję.':'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za 60 minut dziennie · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka co 20 minut.')));
   };
   render();loadFamily().then(render).catch(()=>{});
 }
@@ -269,7 +272,7 @@ function pushButton(){
   if(!('Notification' in window)||!('serviceWorker' in navigator))return null;
   if(Notification.permission==='granted'&&lsGet('nh-push')){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>{if(!s)rawRemove.call(LS,'nh-push');});return null;}
   const b=E('button',{class:'tool nh-push',type:'button'},E('span',{class:'label'},'Powiadomienia'),E('h3',{},'🔔 Włącz przypomnienia'),
-    E('span',{},ME.role==='child'?'Przypomnę o nauce tylko wtedy, gdy brakuje minut. Nic po 20:00.':'Dostaniesz wiadomość, gdy Hania zrobi 60 minut, i raport wieczorem.'));
+    E('span',{},ME.role==='child'?(window.pdOn&&window.pdOn()?'Przypomnę o nauce tylko wtedy, gdy plan dnia nie jest zrobiony. Nic po 20:00.':'Przypomnę o nauce tylko wtedy, gdy brakuje minut. Nic po 20:00.'):(window.pdOn&&window.pdOn()?'Dostaniesz wiadomość, gdy Hania zrobi plan dnia 3/3, i raport wieczorem.':'Dostaniesz wiadomość, gdy Hania zrobi 60 minut, i raport wieczorem.')));
   b.onclick=async()=>{b.disabled=true;try{await subscribePush();b.replaceWith(E('p',{class:'nudge'},'🔔 Przypomnienia włączone.'));}catch(e){b.disabled=false;b.querySelector('span:last-child').textContent=e.message||String(e);}};
   return b;
 }
@@ -356,6 +359,30 @@ function kidPreview(){
 }
 function exitPreview(){document.documentElement.classList.remove('nh-prev');document.documentElement.classList.add('nh-par');document.querySelectorAll('.nh-prevbar').forEach(b=>b.remove());
   try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}parentHome().catch(()=>{});}
+function dHit(k,m){try{return window.dayHit(k,m*60000);}catch(e){return false;}}
+/* plan dnia u taty: misje, wyniki rund, minuty jako dodatek, misja od taty na dziś/jutro */
+function parentPlan(kid,days,t,gi,subjTxt){
+  const today=dayKey(Date.now()),tom=dayKey(Date.now()+864e5),p=(()=>{try{return window.pdEnsure();}catch(e){return null;}})()||{m:[],n:0,all:false,man:false};
+  const done=p.all||p.man,f=FAM();
+  const mis=k=>window.NH_MISSION(k),nm=id=>SUBJECTS[id]?SUBJECTS[id].subject.replace(/^Język /,'')+' · '+SUBJECTS[id].title:id;
+  const ids=(()=>{try{return window.pdSubjects();}catch(e){return [];}})();
+  const sel=E('select',{class:'nh-sel'},...ids.map(id=>E('option',{value:id},nm(id))));
+  const setM=(day,val)=>async ev=>{ev.target.disabled=true;try{const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'mission',day,message:val});if(error)throw error;
+    alertBox(val?'Misja od taty: '+nm(val)+(day===today?' (dziś)':' (jutro)'):'Misja od taty usunięta.');}catch(e){alertBox(e.message||String(e));}await loadFamily();renderParent(kid,days);};
+  const cur=[[today,'Dziś'],[tom,'Jutro']].filter(([k])=>mis(k)).map(([k,l])=>E('div',{class:'nh-row'},E('span',{},'👨 '+l+': '+nm(mis(k))),window.btn('fixbtn','Usuń',setM(k,''))));
+  return E('section',{class:'goal'+(done?' done':'')},
+    E('div',{class:'goal-top'},E('span',{class:'label'},'Plan dnia'),E('span',{class:'goal-fire'},gi&&gi.streak?'🔥 seria '+gi.streak+' '+dniTxt(gi.streak):'')),
+    E('div',{class:'goal-num'},String(p.n),E('small',{},' / '+(p.m.length||3)+' misje')),
+    E('div',{class:'bar'},E('i',{style:`width:${p.m.length?Math.round(p.n/p.m.length*100):0}%;background:${done?'var(--t)':'var(--warn)'}`})),
+    p.man&&!p.all?E('small',{},'✅ Dzień zaliczony przez Ciebie (zdalnie).'):null,
+    ...p.m.map((m,i)=>{const L=window.pdLabel(m);return E('div',{class:'nh-row'},E('span',{},(m.done?'✅ ':'⬜ ')+(i+1)+'. '+L.k+(m.s?': '+L.t:'')),
+      E('small',{},m.cnt+'/'+m.need+' '+window.rundTxt(m.need)+(m.res.length?' · '+m.res.join('%, ')+'%':'')+(m.fail!=null&&!m.done?' · ostatnio '+m.fail+'%':'')));}),
+    E('p',{class:'goal-msg'},'⏱ '+t.active_min+' min nauki · '+(gi&&gi.card?'🩷 różowa kartka · ':'')+(t.rounds?t.rounds+' rund · ':'')+(subjTxt||'dziś jeszcze bez nauki')+' · 🪙 '+t.coins),
+    gi?E('small',{},gi.rkUsed?'🩷 Różowa kartka w tym tygodniu: wykorzystana ('+window.rkWd(gi.rkUsed)+')':'🩷 Różowa kartka w tym tygodniu: jeszcze nie wykorzystana'):null,
+    E('details',{class:'eps'},E('summary',{},'👨 Misja od taty'+(cur.length?' ('+cur.length+')':'')),
+      E('div',{class:'typed',style:'margin-top:8px'},E('small',{},'Wybrany przedmiot będzie pierwszą misją Hani (zamiast najbliższego sprawdzianu).'),...cur,sel,
+        E('div',{class:'nh-btns'},window.btn('fixbtn','Na dziś',ev=>setM(today,sel.value)(ev)),window.btn('fixbtn','Na jutro',ev=>setM(tom,sel.value)(ev))))));
+}
 function renderParent(kid,days,live){
   const f=FAM(),today=dayKey(Date.now()),t=Object.assign({active_min:0,coins:0,rounds:0,subjects:{}},days[today]||{});
   let td=[];try{td=window.tDays(7);}catch(e){}
@@ -366,6 +393,7 @@ function renderParent(kid,days,live){
   const max=Math.max(goal,...wk.map(d=>d.m));
   let D=null;try{D=window.pData();}catch(e){}
   const gi=(()=>{try{return window.gInfo();}catch(e){return null;}})();
+  const pdm=!!(window.pdOn&&window.pdOn(today));
   const rkSet=new Set((()=>{try{return window.rkLoad().d;}catch(e){return [];}})());
   const hard=D?D.subs.flatMap(x=>x.hard.map(hh=>({...hh,sub:x.S.subject}))).sort((a,b)=>(b.weak-a.weak)||(b.bad-a.bad)).slice(0,6):[];
   const pending=f.claims.filter(c=>c.status==='pending'),approved=f.claims.filter(c=>c.status==='approved');
@@ -378,7 +406,8 @@ function renderParent(kid,days,live){
   show(E('div',{class:'nh-parent'},
     liveBox(),
     E('header',{class:'hero'},E('div',{},E('h1',{},'Hania dziś'),E('p',{},live?'aktualizuje się na żywo · '+new Date().toTimeString().slice(0,5):'widok rodzica · '+(ME.name||'')))),
-    E('section',{class:'goal'+(t.active_min>=goal?' done':'')},
+    pdm?parentPlan(kid,days,t,gi,subjTxt):null,
+    pdm?null:E('section',{class:'goal'+(t.active_min>=goal?' done':'')},
       E('div',{class:'goal-top'},E('span',{class:'label'},'Minuty dziś'),E('span',{class:'goal-fire'},gi&&gi.streak?'🔥 seria '+gi.streak+' '+dniTxt(gi.streak):'')),
       E('div',{class:'goal-num'},String(t.active_min),E('small',{},' / '+goal+' min')),
       E('div',{class:'bar'},E('i',{style:`width:${Math.min(100,Math.round(t.active_min/goal*100))}%;background:${t.active_min>=goal?'var(--t)':'var(--warn)'}`})),
@@ -386,9 +415,9 @@ function renderParent(kid,days,live){
       gi?E('small',{},gi.rkUsed?'🩷 Różowa kartka w tym tygodniu: wykorzystana ('+window.rkWd(gi.rkUsed)+')':'🩷 Różowa kartka w tym tygodniu: jeszcze nie wykorzystana'):null),
     E('section',{class:'tcard'},E('span',{class:'label'},'Ostatnie 7 dni'),
       E('div',{class:'week'},wk.map(d=>E('div',{class:'wk'+(d.k===today?' today':'')},E('span',{},d.m?String(d.m):''),
-        E('div',{class:'col2'},E('i',{style:`height:${Math.round(d.m/max*100)}%;background:${d.m>=goal?'var(--t)':'var(--warn)'}`})),
-        E('span',{},(rkSet.has(d.k)&&d.m<goal?'🩷':'')+['Nd','Pn','Wt','Śr','Cz','Pt','Sb'][new Date(d.k+'T12:00').getDay()])))),
-      E('small',{},'Razem '+wk.reduce((s,d)=>s+d.m,0)+' min · cel '+goal+' min dziennie'+(gi?' · ten tydzień '+gi.wHit+'/7 dni':''))),
+        E('div',{class:'col2'},E('i',{style:`height:${Math.round(d.m/max*100)}%;background:${(window.pdOn&&window.pdOn(d.k)?dHit(d.k,d.m):d.m>=goal)?'var(--t)':'var(--warn)'}`})),
+        E('span',{},(rkSet.has(d.k)&&!dHit(d.k,d.m)?'🩷':'')+(window.pdOn&&window.pdOn(d.k)&&dHit(d.k,d.m)?'✓':'')+['Nd','Pn','Wt','Śr','Cz','Pt','Sb'][new Date(d.k+'T12:00').getDay()])))),
+      E('small',{},'Razem '+wk.reduce((s,d)=>s+d.m,0)+' min'+(pdm?' · ✓ = plan dnia 3/3':' · cel '+goal+' min dziennie')+(gi?' · ten tydzień '+gi.wHit+'/7 dni':''))),
     E('button',{class:'tool nh-prevbtn',type:'button',onclick:kidPreview},E('span',{class:'label'},'Podgląd'),E('h3',{},'👀 Aplikacja Hani'),E('span',{},'Zobacz przedmioty, plany i lekcje tak, jak widzi je Hania. Twoje kliknięcia nie zmieniają jej postępów.')),
     pending.length||approved.length?E('section',{class:'plan'},E('h3',{},'🎁 Nagrody do decyzji'),
       ...pending.map(c=>E('div',{class:'nh-row'},E('span',{},rewardName(c.reward_id)+' · 🪙 '+c.price),
