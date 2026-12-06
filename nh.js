@@ -377,6 +377,7 @@ function parentPlan(kid,days,t,gi,subjTxt){
     p.man&&!p.all?E('small',{},'✅ Dzień zaliczony przez Ciebie (zdalnie).'):null,
     ...p.m.map((m,i)=>{const L=window.pdLabel(m);return E('div',{class:'nh-row'},E('span',{},(m.done?'✅ ':'⬜ ')+(i+1)+'. '+L.k+(m.s?': '+L.t:'')),
       E('small',{},m.cnt+'/'+m.need+' '+window.rundTxt(m.need)+(m.res.length?' · '+m.res.join('%, ')+'%':'')+(m.fail!=null&&!m.done?' · ostatnio '+m.fail+'%':'')));}),
+    (()=>{try{return E('small',{},'⏸ '+window.rsBrokenTxt()+' (Hania dostaje przycisk „Dokończ rundę”)');}catch(e){return null;}})(),
     E('p',{class:'goal-msg'},'⏱ '+t.active_min+' min nauki · '+(gi&&gi.card?'🩷 różowa kartka · ':'')+(t.rounds?t.rounds+' rund · ':'')+(subjTxt||'dziś jeszcze bez nauki')+' · 🪙 '+t.coins),
     gi?E('small',{},gi.rkUsed?'🩷 Różowa kartka w tym tygodniu: wykorzystana ('+window.rkWd(gi.rkUsed)+')':'🩷 Różowa kartka w tym tygodniu: jeszcze nie wykorzystana'):null,
     E('details',{class:'eps'},E('summary',{},'👨 Misja od taty'+(cur.length?' ('+cur.length+')':'')),

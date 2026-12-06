@@ -411,6 +411,15 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .rk-big{font-size:4.5rem;line-height:1}
 .goal .share{padding:14px}
 .goal:not(.done) .share{background:var(--surface);color:var(--ink);border:2px solid var(--t)}
+.bar.hot{box-shadow:0 0 0 3px var(--warn),0 0 16px var(--warn);animation:rsglow 1.1s ease-in-out infinite}
+@keyframes rsglow{50%{box-shadow:0 0 0 4px var(--warn),0 0 26px var(--warn)}}
+@media (prefers-reduced-motion: reduce){.bar.hot{animation:none}}
+.rsbox{display:grid;gap:2px;margin-bottom:12px}.rsbox .startc{margin-bottom:0;background:linear-gradient(135deg,#1F9D6B,#147a52);box-shadow:0 8px 22px rgba(20,122,82,.28)}.rsbox .startc .sc-go{color:#147a52}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:.9rem;padding:10px;min-height:44px;cursor:pointer}
+.quitov{position:fixed;inset:0;background:rgba(10,14,30,.55);display:grid;place-items:center;z-index:90;padding:16px}
+.quitbox{background:var(--surface);color:var(--ink);border-radius:22px;padding:22px 20px 12px;max-width:360px;width:100%;display:grid;gap:12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.quitbox h2{margin:0;font-family:var(--display);font-size:1.5rem;line-height:1.15}.quitbox p{margin:0;color:var(--muted)}.quit-big{font-size:3.2rem;line-height:1}
+.quitbox .bar i{background:var(--warn)}
 .pdl{display:grid;gap:8px}
 .pdm{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:64px;color:var(--ink);font:inherit;cursor:pointer;width:100%}
 .pdm.act{border-color:var(--warn);box-shadow:0 3px 0 var(--warn)}
@@ -6705,6 +6714,7 @@ function home(){
     h('header',{class:'hero'},
       h('div',{class:'helix','aria-hidden':'true'},SUBJ.decor.map((b,i)=>h('span',{style:`background:${BASES[b]};height:${[44,30,52,36][i]}px`}))),
       h('div',{},h('h1',{},SUBJ.title),h('p',{},`${SUBJ.subject} · ${SUBJ.sub} · ${total} zadań`))),
+    rsCard(SUBJ.id),
     SUBJ.panel?SUBJ.panel():null,
     SUBJ.news?h('button',{class:'tool',type:'button',onclick:()=>lessonScreen(SUBJ.news.lesson,home)},h('span',{class:'label'},SUBJ.news.label),h('h3',{},SUBJ.news.title),h('span',{},SUBJ.news.text)):null,
     SUBJ.tools==='roz'?h('button',{class:'tool',type:'button',style:'border-color:var(--c);background:var(--c-soft)',onclick:()=>rWriter()},h('span',{class:'label'},'Narzędzie do sprawdzianu'),h('h3',{},'✍️ Pisarz rozprawek'),h('span',{},'Napisz rozprawkę krok po kroku: bank argumentów z lektury, gotowe zwroty, lista kontrolna i przykładowa rozprawka.')):SUBJ.tools?h('button',{class:'tool',type:'button',onclick:()=>writer()},h('span',{class:'label'},'Narzędzie do kartkówki'),h('h3',{},'Pisarz przemówień'),h('span',{},'Napisz przemówienie krok po kroku, z gotowymi zwrotami, automatyczną listą kontrolną i wzorem.')):null,
@@ -6966,6 +6976,55 @@ function planCard(){const s=pdEnsure(),g=gInfo(),off=rkOffer(),td=rkDay(0);
     h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},done?'📲 Wyślij tacie: plan zrobiony!':g.card?'📲 Wyślij tacie: dziś różowa kartka':`📲 Wyślij tacie, ile już mam`));}
 /* teksty dla taty: misje z wynikami */
 function pdLines(s){return s.m.map((m,i)=>{const L=pdLabel(m);return (m.done?'✅ ':'⬜ ')+(i+1)+'. '+L.k+(m.s?': '+L.t:'')+' – '+m.cnt+'/'+m.need+' '+rundTxt(m.need)+(m.res.length?' ('+m.res.join('%, ')+'%)':'')+(m.fail!=null&&!m.done?' · ostatnio '+m.fail+'%':'');});}
+/* ---------- DOKOŃCZ RUNDĘ (v78, 6.12.2026, prośba Łukasza: Hania często przerywa rundy) ----------
+   Klucz runda-v1: zapis bieżącej rundy (id zadań w kolejce, licznik, błędy, id sesji czasu). Zapis przy każdym zadaniu, przy wyjściu i przy schowaniu aplikacji.
+   Na ekranie głównym i w przedmiocie: „Dokończ rundę – zostały N zadań”. Wznowiona runda kontynuuje tę samą sesję w czas-nauki-v1,
+   więc po dokończeniu liczy się do misji (sesja przeniesiona na dziś, jeśli była z innego dnia). Ważny 3 dni. Pusty zapis = '{}' (nie removeItem – synchronizacja PWA).
+   Przy próbie wyjścia: łagodny ekran „Jeszcze N zadań do gwiazdki!” (Dokończ / Wyjdź – dokończę później). Przy 2 ostatnich zadaniach pasek świeci. */
+const RS_KEY='runda-v1';
+function rsSave(withCur){if(!R||!R.log||R.log.fin||!SUBJ||R.done>=R.total)return;
+  const q=(withCur&&R.cur?[R.cur]:[]).concat(R.queue).map(x=>x.id).filter(id=>BYID[id]);if(!q.length)return;
+  const v={subj:SUBJ.id,tid:R.tid,exam:!!R.exam,sheet:!!R.sheet,q,done:R.done,total:R.total,first:R.first,mistakes:R.mistakes,pts:R.pts||0,max:R.max,
+    missed:R.missed.map(x=>x.id),seen:[...R.seen],newWeak:R.newWeak,cleared:R.cleared,twins:R.twins,logId:R.log.id,at:Date.now()};
+  try{localStorage.setItem(RS_KEY,JSON.stringify(v));}catch(e){}}
+function rsLoad(){try{const v=JSON.parse(localStorage.getItem(RS_KEY));if(v&&v.subj&&SUBJECTS[v.subj]&&Array.isArray(v.q)&&v.q.length&&Date.now()-v.at<3*864e5&&v.total>v.done)return v;}catch(e){}return null;}
+function rsClear(){try{if(localStorage.getItem(RS_KEY)&&localStorage.getItem(RS_KEY)!=='{}')localStorage.setItem(RS_KEY,'{}');}catch(e){}}
+function rsName(v){const S=SUBJECTS[v.subj];if(v.sheet)return 'Arkusz egzaminacyjny';if(v.exam)return S.examName||'Sprawdzian próbny';if(v.tid==='weak')return 'Słabe punkty';
+  if(String(v.tid).startsWith('k:')){const L=S.lessons[v.tid.slice(2)];return L?L.name:'Zagadnienie';}const t=S.topics.find(x=>x.id===v.tid);return t?t.name:S.title;}
+const zadTxt=n=>n===1?'zadanie':n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?'zadania':'zadań';
+function rsResume(){const v=rsLoad();if(!v)return hub();useSubject(v.subj);
+  const qs=v.q.map(id=>BYID[id]).filter(Boolean);if(!qs.length){rsClear();return home();}
+  R={tid:v.tid,exam:v.exam,sheet:v.sheet,pts:v.pts||0,max:v.max,queue:qs.map(inst),total:v.total,done:v.done,first:v.first,mistakes:v.mistakes,streak:0,
+    missed:(v.missed||[]).map(id=>BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};
+  R.total=R.done+R.queue.length;
+  const L=tLoad().s.find(x=>x.id===v.logId),now=Date.now();
+  if(L&&!L.fin){if(L.d!==dayKey(now)){L.d=dayKey(now);L.st=now;}L.resumed=(L.resumed||0)+1;R.log=L;R.lastT=now;R.paused=false;tPut();}
+  else if(!R.exam&&!R.sheet&&(R.tid==='weak'||String(R.tid).startsWith('k:')||TOPIC[R.tid]))tStart();
+  nextQ();}
+function rsCard(only){const v=rsLoad();if(!v||(only&&v.subj!==only))return null;const S=SUBJECTS[v.subj],n=v.total-v.done;
+  return h('div',{class:'rsbox'},
+    h('button',{class:'startc rs',type:'button',onclick:rsResume},
+      h('span',{class:'sc-ico','aria-hidden':'true'},'⏯️'),
+      h('span',{class:'sc-k'},'Runda czeka na Ciebie'),
+      h('span',{class:'sc-t'},pdShort(S)+' · '+rsName(v)),
+      h('span',{class:'sc-d'},`Zostało ${n} ${zadTxt(n)} do gwiazdki – postęp jest zapisany.`),
+      h('span',{class:'sc-go'},'▶ Dokończ rundę')),
+    btn('linkbtn','Zacznę od nowa (porzuć tę rundę)',()=>{rsClear();SUBJ&&only?home():hub();}));}
+function rsQuit(){const n=R?R.total-R.done:0;
+  const leave=()=>{if(R&&R.log&&!R.log.fin){R.log.quit=(R.log.quit||0)+1;rsSave(!R.fbT);}qQuit();tTick();home();};
+  if(!R||!R.log||R.log.fin||n<=0)return leave();
+  const ov=h('div',{class:'quitov',role:'dialog','aria-modal':'true','aria-label':'Wyjść z rundy?'},h('div',{class:'quitbox'},
+    h('div',{class:'quit-big','aria-hidden':'true'},'⭐'),
+    h('h2',{},n===1?'Jeszcze 1 zadanie do gwiazdki!':`Jeszcze ${n} ${zadTxt(n)} do gwiazdki!`),
+    h('div',{class:'bar'},h('i',{style:`width:${Math.round(R.done/R.total*100)}%`})),
+    h('p',{},'To tylko chwila – dasz radę. Jeśli musisz wyjść, runda poczeka na Ciebie.'),
+    btn('next','💪 Dokończ',()=>ov.remove()),
+    btn('linkbtn','Wyjdź – dokończę później',()=>{ov.remove();leave();})));
+  document.body.append(ov);const b=ov.querySelector('.next');if(b)b.focus();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R&&R.log&&!R.log.fin)rsSave(!R.fbT);});
+/* przerwane rundy (dla taty): rozpoczęte, z odpowiedziami, nieukończone */
+function rsBroken(k){return (tLoad().s||[]).filter(x=>x.d===k&&!x.fin&&!x.manual&&x.kind!=='read'&&(x.ans||0)>0).length;}
+function rsBrokenTxt(){let w=0;for(let i=0;i<7;i++)w+=rsBroken(dayKey(Date.now()-i*864e5));const d=rsBroken(dayKey(Date.now()));return 'Przerwane rundy: dziś '+d+' · 7 dni '+w;}
 const WD=['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
 function dayLabel(k){const[y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);const today=dayKey(Date.now()),yest=dayKey(Date.now()-864e5);
   return (k===today?'Dziś':k===yest?'Wczoraj':WD[dt.getDay()][0].toUpperCase()+WD[dt.getDay()].slice(1))+' '+pad2(d)+'.'+pad2(m);}
@@ -7002,6 +7061,7 @@ function pText(){const D=pData(),t=D.today,L=[];
   if(pdOn()){const g=gInfo(),p=pdEnsure()||{m:[],n:0,all:false},done=p.all||p.man;
    L.push('🎯 Plan dnia: '+(done?'zrobiony ✅':g.card?'dziś różowa kartka 🩷 (dzień przerwy)':p.n+'/'+p.m.length+' misje ⏳')+(p.man&&!p.all?' (zaliczony przez tatę)':'')+(g.streak?' · seria '+g.streak+' '+dniTxt(g.streak):'')+' · ten tydzień '+g.wHit+'/7 dni');
    pdLines(p).forEach(x=>L.push('   '+x));
+   L.push('   ⏸ '+rsBrokenTxt());
    L.push('   🩷 Różowa kartka: '+(g.rkUsed?'wykorzystana w tym tygodniu ('+rkWd(g.rkUsed)+')':'w tym tygodniu jeszcze nie wykorzystana'));}
   else {const g=gInfo();L.push('🎯 Cel '+GOAL_MIN+' min: '+(g.done?'zrobiony ✅':g.card?'dziś różowa kartka 🩷 (dzień przerwy)':'brakuje '+g.left+' min')+(g.streak?' · seria '+g.streak+' '+dniTxt(g.streak):'')+' · ten tydzień '+g.wHit+'/7 dni');
    L.push('   🩷 Różowa kartka: '+(g.rkUsed?'wykorzystana w tym tygodniu ('+rkWd(g.rkUsed)+')':'w tym tygodniu jeszcze nie wykorzystana'));}
@@ -8194,13 +8254,13 @@ const qMax=q=>q.t==='open'?q.pts.length:1;
 const TYPES={memo:'Na pamięć',pf:'Prawda czy fałsz – oceń każde zdanie',ab:'Wybierz odpowiedź i uzasadnienie',mc:'Wybierz odpowiedź',pic:'Wybierz zdjęcie',picsym:'Wybierz rysunek',draw:'Narysuj',tf:'Prawda czy fałsz?',multi:'Zaznacz wszystkie poprawne',type:'Wpisz odpowiedź',open:'Pytanie otwarte',sort:'Przyporządkuj',match:'Połącz w pary',order:'Ułóż po kolei',dna:'Zbuduj nić DNA',build:'Zbuduj wzór',wz:'Napisz wzór',eq:'Ułóż równanie'};
 function nextQ(){
   if(!R.queue.length){if(R.log&&R.fbT){fbEnd();}return result();}
-  const q=R.queue.shift();R.cur=q;if(R.log&&!R.log.fin)qShown(q);
+  const q=R.queue.shift();R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
   const retry=R.seen.has(q.id);
   const bw=R.done/R.total*100,bw0=R.barW==null?bw:Math.min(R.barW,bw);R.barW=bw;
-  const bar=h('div',{class:'bar'},h('i',{style:`width:${bw0}%;background:${R.exam?'var(--ink)':SUBJ.color||'var(--warn)'}`}));
-  const x=btn('x','×',()=>{qQuit();tTick();home();});x.setAttribute('aria-label','Wróć do menu');
+  const left=R.total-R.done,bar=h('div',{class:'bar'+(!R.exam&&left<=2&&R.total>3?' hot':'')},h('i',{style:`width:${bw0}%;background:${R.exam?'var(--ink)':SUBJ.color||'var(--warn)'}`}));
+  const x=btn('x','×',rsQuit);x.setAttribute('aria-label','Wróć do menu');
   const top=h('div',{class:'top'},x,
-    h('div',{},bar,R.streak>=3&&!R.exam?h('span',{class:'streak'},`Seria: ${R.streak} z rzędu!`):null),
+    h('div',{},bar,!R.exam&&left===1&&R.total>3?h('span',{class:'streak'},'Ostatnie zadanie do gwiazdki! ⭐'):R.streak>=3&&!R.exam?h('span',{class:'streak'},`Seria: ${R.streak} z rzędu!`):null),
     h('div',{class:'cntw'},sndBtn(),h('span',{class:'count'},`${Math.min(R.done+1,R.total)}/${R.total}`)));
   if(bw0!==bw)requestAnimationFrame(()=>requestAnimationFrame(()=>{const bi=bar.firstChild;if(bi)bi.style.width=bw+'%';}));
   const lab=R.sheet?`Zadanie ${R.done+1}. (0–${qMax(q)} pkt)`:(retry?'Powtórka · ':'')+(q.lab||TYPES[q.sym&&q.t==='pic'?'picsym':q.t]);
@@ -8508,6 +8568,7 @@ function rDNA(q,done){
 /* ---------- result ---------- */
 function grade(p){return p>=100?'celujący (6)':p>=90?'bardzo dobry (5)':p>=75?'dobry (4)':p>=50?'dostateczny (3)':p>=30?'dopuszczający (2)':'niedostateczny (1)';}
 function result(){
+  rsClear();
   let stars,head,line,extra=null;
   if(R.exam){
     const pct=R.sheet?Math.round(R.pts/R.max*100):Math.round(R.first/R.total*100);
@@ -8614,6 +8675,7 @@ function hub(){
     h('header',{class:'hero'},
       h('div',{class:'helix','aria-hidden':'true'},['A','G','C','T'].map((b,i)=>h('span',{style:`background:${BASES[b]};height:${[36,52,30,44][i]}px`}))),
       h('div',{},h('h1',{},'Nauka Hani'),h('p',{},'Wybierz przedmiot. Krótkie rundy, a potem przerwa.'))),
+    rsCard(),
     pdOn()?null:startCard(),
     goalCard(),
     h('div',{class:'sndrow',style:'margin:10px 0'},sndBtn(true)),
