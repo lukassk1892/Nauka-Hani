@@ -4243,6 +4243,90 @@ const A10_LN={dys1:['dys','Sporty 1 (athletics – gymnastics)',['Większość s
 const A10_LESSONS=Object.fromEntries(Object.entries(A10_LN).map(([k,[tid,name,pts,trick]])=>[k,{tid,name,table:{head:['English','Polski'],rows:A10_W[k].map(w=>[w[0],w[1]])},pts,trick}]));
 const A10_CARDS=Object.values(A10_W).flat().map(w=>[w[0],w[1]]);
 prep(A10_TOPICS,A10_KMAP);
+/* ---------- ANGIELSKI: Unit 11 Zdrowie – Wordlist (kartkówka ze słówek wt. 8.12.2026). Źródło: zdjęcie strony „Wordlist” od Łukasza (Vocabulary s. 38–39, Reading s. 40, Listening s. 44, Use of English s. 45, Other words), angielski/unit11/wordlist.jpg. Wszystkie słówka ze zdjęcia są w A11_W.
+   Zadania generują się z A11_W (dla każdej grupy: „połącz w pary”, potem dla każdego słowa „wpisz po angielsku” i „co znaczy”), na końcu tematu zadania pisane ręcznie (A11_X).
+   NIE zmieniaj A11_W (kolejność = postępy). Nowe zadania dopisuj tylko do A11_X na końcu tematu, z polem k. Format słowa: [angielski, polski, inne poprawne pisownie, podpowiedź]. ---------- */
+const A11_W={
+ cia:[['ankle','kostka, staw skokowy'],['cheek','policzek'],['chin','broda, podbródek'],['elbow','łokieć'],['face','twarz'],['forehead','czoło'],['knee','kolano'],['neck','szyja'],['shoulder','ramię'],['stomach','brzuch'],['waist','talia'],['wrist','nadgarstek']],
+ zdr1:[['be positive','być optymistą'],['blood pressure','ciśnienie krwi'],['breathe','oddychać'],['cancer','nowotwór, rak'],['disease','choroba',0,'nie illness'],['drink lots of water','pić dużo wody'],['eat fruit and vegetables','jeść owoce i warzywa'],['get fresh air','przebywać na świeżym powietrzu'],['get lots of sleep','spać dużo, wysypiać się'],['get regular check-ups','badać się regularnie',['get regular checkups']]],
+ zdr2:[['have a balanced diet','mieć zbilansowaną / zdrową dietę',['have a healthy diet']],['have close relationships with family','mieć bliskie relacje z rodziną / przyjaciółmi',['have close relationships with friends','have close relationships with family and friends','have close relationships with family / friends']],['heart rate','tętno'],['immune system','układ immunologiczny (odpornościowy)'],['improve your health','poprawiać zdrowie'],['lower','obniżać'],['prevent illnesses','zapobiegać chorobom'],['exercise','wykonywać ćwiczenia fizyczne']],
+ cho1:[['ache','boleć'],['acne','trądzik'],['allergy','alergia, uczulenie'],['asthma','astma'],['back pain','ból pleców'],['broken bone','złamanie kości'],['bruise','siniak, stłuczenie'],['catch a cold','przeziębić się'],['check-up','badanie kontrolne',['checkup']],['cough','kaszel'],['earache','ból ucha'],['faint','zemdleć',['pass out'],'1 słowo']],
+ cho2:[['feel dizzy','mieć zawroty głowy'],['feel poor','czuć się źle',['feel unwell']],['flu','grypa'],['get better','zdrowieć',['mend']],['hay fever','katar sienny'],['headache','ból głowy'],['high temperature','wysoka gorączka'],['hurt','zranić się'],['infection','infekcja'],['nosebleed','krwawienie z nosa'],['pain','ból']],
+ cho3:[['prescription','recepta'],['recover','powracać do zdrowia'],['runny nose','katar'],['sneeze','kichać'],['sore throat','ból gardła'],['spots','pryszcze, krosty'],['sprained ankle','skręcony staw skokowy'],['sting','użądlenie'],['stomach ache','ból brzucha',['stomachache']],['suffer from','cierpieć (na coś, z jakiegoś powodu)'],['unwell','chory, niezdrowy'],['virus','wirus']],
+ lec1:[['antibiotics','antybiotyki'],['apply','stosować, używać'],['apply a skin cream','używać kremu do pielęgnacji skóry'],['bandage','bandaż'],['bleeding','krwawienie, krwotok'],['cough syrup','syrop na kaszel'],['cream','krem'],['cut yourself','skaleczyć się'],['first aid kit','apteczka',['first-aid kit']],['follow a diet','przestrzegać diety'],['medicine','lekarstwo',['remedy']]],
+ lec2:[['nurse','pielęgniarka'],['pill','tabletka',['tablet']],['plaster','plaster'],['plaster cast','gips'],['put sth under running water','opłukać coś pod bieżącą wodą',['put something under running water']],['stay out of the sun','nie przebywać na słońcu'],['sweat','pocić się'],['tablet','tabletka',['pill']],['take an aspirin','wziąć aspirynę'],['thermometer','termometr'],['treat','leczyć']],
+ rd:[['avoid sugary drinks','unikać napojów słodzonych'],['be physically active','być aktywnym fizycznie'],['go to bed at a regular time','chodzić spać o stałej porze'],['have back pain','mieć ból pleców'],['healthcare professional','członek personelu medycznego',['health care professional']],['limit computer game time','ograniczać czas gry na komputerze'],['skip meals','opuszczać posiłki']],
+ ls:[['break a bone','złamać kość'],['get treatment for','być leczonym (na, z powodu)'],['hurt your knee','zranić się w kolano'],['keep fit','utrzymywać formę'],['leg injury','uraz nogi'],['painful','bolesny'],['pull a muscle','naciągnąć mięsień']],
+ uoe:[['come down with','zachorować na coś'],['fight off','zwalczać'],['get over','dojść do siebie'],['look after','zajmować się kimś, opiekować się kimś'],['pass out','zemdleć',['faint'],'2 słowa'],['throw up','zwymiotować']],
+ oth1:[['at short notice','bez (wcześniejszego) ostrzeżenia, nagle'],['bang your head','uderzyć się w głowę'],['boost','podbudować, wzmocnić'],['coach','trener'],['cope with','radzić sobie (z czymś)'],['exercise bike','rower treningowy'],['fever','gorączka'],['football practice','trening piłkarski'],['lungs','płuca'],['mend','zdrowieć',['get better'],'1 słowo']],
+ oth2:[['opportunity','okazja'],['receipt','paragon'],['relief','ulga'],['remedy','lekarstwo, środek zaradczy'],['scream','krzyczeć'],['spin classes','spinning (ćwiczenia na rowerze stacjonarnym)'],['stitch up the wound','zszywać ranę, zakładać szwy'],['stretch','rozciągać się'],['take a bath','brać kąpiel / prysznic',['take a shower']],['treadmill','stacjonarna bieżnia'],['wasp','osa'],['weight training','ćwiczenia siłowe']]
+};
+const A11_X={
+ cia:[
+  {k:'cia',t:'mc',q:'„Nadgarstek” po angielsku to:',o:['wrist','waist','ankle','elbow'],e:'Wrist – nadgarstek. Waist – talia (podobnie brzmi!).'},
+  {k:'cia',t:'mc',q:'„Czoło” po angielsku to:',o:['forehead','face','cheek','chin'],e:'Forehead – czoło (fore + head). Face – twarz, cheek – policzek, chin – broda.'},
+  {k:'cia',t:'mc',q:'„Kostka, staw skokowy” po angielsku to:',o:['ankle','knee','wrist','elbow'],e:'Ankle – kostka. Knee – kolano, wrist – nadgarstek, elbow – łokieć.'},
+  {k:'cia',t:'mc',q:'„Ramię” po angielsku to:',o:['shoulder','elbow','neck','waist'],e:'Shoulder – ramię, elbow – łokieć, neck – szyja.'}],
+ zdr:[
+  {k:'rd',t:'mc',q:'You should ___ sugary drinks.',o:['avoid','skip','lower','breathe'],e:'Avoid sugary drinks – unikać napojów słodzonych.'},
+  {k:'rd',t:'mc',q:'Don’t ___ breakfast – it’s an important meal!',o:['skip','prevent','lower','breathe'],e:'Skip meals – opuszczać posiłki.'},
+  {k:'zdr2',t:'mc',q:'Exercise can ___ your blood pressure.',o:['lower','prevent','skip','catch'],e:'Lower – obniżać (lower your blood pressure).'},
+  {k:'zdr1',t:'mc',q:'Go outside and get some fresh ___.',o:['air','sleep','water','check-ups'],e:'Get fresh air – przebywać na świeżym powietrzu.'},
+  {k:'rd',t:'mc',q:'„Ograniczać czas gry na komputerze” po angielsku to:',o:['limit computer game time','skip computer game time','lower computer game time','avoid computer game time'],e:'Limit – ograniczać: limit computer game time.'}],
+ cho:[
+  {k:'cho3',t:'mc',q:'I’ve got a ___ nose. I need a tissue.',o:['runny','sore','high','broken'],e:'Runny nose – katar. Sore throat – ból gardła.'},
+  {k:'cho3',t:'mc',q:'My throat hurts. I’ve got a ___ throat.',o:['sore','runny','sprained','high'],e:'Sore throat – ból gardła.'},
+  {k:'cho1',t:'mc',q:'Wear a warm coat or you will ___ a cold.',o:['catch','break','pull','sting'],e:'Catch a cold – przeziębić się.'},
+  {k:'cho3',t:'mc',q:'„Recepta” (od lekarza) po angielsku to:',o:['prescription','receipt','remedy','relief'],e:'Prescription – recepta. Receipt – paragon (ze sklepu)!'},
+  {k:'cho2',t:'mc',q:'„Ból głowy” po angielsku to:',o:['headache','earache','stomach ache','back pain'],e:'Head + ache = headache. Ear + ache = earache.'}],
+ lec:[
+  {k:'lec2',t:'mc',q:'„Gips” (na złamaną nogę) po angielsku to:',o:['plaster cast','plaster','bandage','cream'],e:'Plaster cast – gips. Sam plaster to plaster.'},
+  {k:'lec2',t:'mc',q:'You cut your finger. Put it under running ___.',o:['water','sun','cream','medicine'],e:'Put sth under running water – opłukać coś pod bieżącą wodą.'},
+  {k:'lec1',t:'mc',q:'„Apteczka” po angielsku to:',o:['first aid kit','first aid cream','medicine','bandage'],e:'First aid kit – apteczka (kit = zestaw).'},
+  {k:'lec1',t:'mc',q:'I’ve got a cough. Can I have some cough ___?',o:['syrup','cream','plaster','kit'],e:'Cough syrup – syrop na kaszel.'}],
+ inn:[
+  {k:'uoe',t:'mc',q:'I think I’m coming ___ with flu.',o:['down','up','off','over'],e:'Come down with – zachorować na coś.'},
+  {k:'uoe',t:'mc',q:'It took me two weeks to get ___ the flu.',o:['over','off','up','down'],e:'Get over – dojść do siebie (po chorobie).'},
+  {k:'uoe',t:'mc',q:'Vitamin C helps your body fight ___ infections.',o:['off','over','up','after'],e:'Fight off – zwalczać.'},
+  {k:'uoe',t:'mc',q:'He ate bad fish and threw ___.',o:['up','off','down','after'],e:'Throw up – zwymiotować.'},
+  {k:'uoe',t:'mc',q:'Who will look ___ the dog when we are away?',o:['after','up','over','off'],e:'Look after – opiekować się kimś.'},
+  {k:'oth2',t:'mc',q:'„Paragon” po angielsku to:',o:['receipt','prescription','relief','remedy'],e:'Receipt – paragon (p się nie czyta: /rɪˈsiːt/). Prescription – recepta.'},
+  {k:'ls',t:'mc',q:'„Naciągnąć mięsień” po angielsku to:',o:['pull a muscle','break a muscle','hurt a muscle','sprain a muscle'],e:'Pull a muscle – naciągnąć mięsień. Break a bone – złamać kość.'}]
+};
+const A11_T=[
+ {id:'cia',base:'A',mark:'1',name:'Części ciała',pages:'Vocabulary s. 38–39',ls:['cia']},
+ {id:'zdr',base:'T',mark:'2',name:'Zdrowy tryb życia',pages:'Vocabulary s. 38–39, Reading s. 40',ls:['zdr1','zdr2','rd']},
+ {id:'cho',base:'G',mark:'3',name:'Choroby i wypadki',pages:'Vocabulary s. 38–39',ls:['cho1','cho2','cho3']},
+ {id:'lec',base:'C',mark:'4',name:'Leczenie',pages:'Vocabulary s. 38–39',ls:['lec1','lec2']},
+ {id:'inn',base:'A',mark:'5',name:'Listening, Use of English, Other words',pages:'s. 44, 45 i Other words',ls:['ls','uoe','oth1','oth2']}
+];
+const A11_TOPICS=A11_T.map(t=>{const qs=[];
+  t.ls.forEach(k=>{const ws=A11_W[k],g=Math.ceil(ws.length/4),sz=Math.ceil(ws.length/g);
+    for(let i=0;i<ws.length;i+=sz){const ch=ws.slice(i,i+sz);
+      qs.push({k,t:'match',q:'Połącz słówko z tłumaczeniem.',pairs:ch.map(w=>[w[0],w[1]]),e:ch.map(w=>w[0]+' – '+w[1]).join('; ')+'.'});
+      ch.forEach(w=>{const j=ws.indexOf(w),n=ws.length,dis=[];
+        for(let s=1;s<n&&dis.length<3;s+=2){const x=ws[(j+s)%n];if(x[1]!==w[1]&&!dis.includes(x[1]))dis.push(x[1]);}
+        for(let s=2;s<n&&dis.length<3;s+=2){const x=ws[(j+s)%n];if(x[1]!==w[1]&&!dis.includes(x[1]))dis.push(x[1]);}
+        qs.push({k,t:'type',strict:true,q:'Wpisz po angielsku: '+w[1]+(w[3]?' ('+w[3]+')':''),ans:[w[0]].concat(w[2]||[]),ph:w[0].includes(' ')?'wpisz '+w[0].split(' ').length+' słowa':undefined,e:w[0]+' – '+w[1]+'.'});
+        qs.push({k,t:'mc',q:'Co znaczy „'+w[0]+'”?',o:[w[1]].concat(dis),e:w[0]+' – '+w[1]+'.'});});}});
+  return {id:t.id,base:t.base,mark:t.mark,name:t.name,pages:t.pages,qs:qs.concat(A11_X[t.id]||[])};});
+const A11_KMAP=Object.fromEntries(A11_TOPICS.map(t=>[t.id,t.qs.map(q=>q.k).join(' ')]));
+const A11_LN={cia:['cia','Części ciała',['Wrist – nadgarstek, waist – talia: nie pomyl!','Forehead = fore (przód) + head (głowa) – czoło.','Stomach – brzuch, ch czyta się jak k: /ˈstʌmək/.'],'Od góry: forehead, cheek, chin, neck, shoulder, elbow, wrist, waist, knee, ankle.'],
+ zdr1:['zdr','Zdrowy tryb życia 1 (be positive – get regular check-ups)',['Get fresh air, get lots of sleep, get regular check-ups – trzy razy „get”.','Breathe (czasownik, z -e) – oddychać.','Disease – choroba, cancer – nowotwór, rak.'],'Check-up z myślnikiem – badanie kontrolne.'],
+ zdr2:['zdr','Zdrowy tryb życia 2 (have a balanced diet – exercise)',['Have a balanced / healthy diet – mieć zbilansowaną / zdrową dietę.','Lower – obniżać (np. blood pressure), prevent illnesses – zapobiegać chorobom.','Heart rate – tętno, immune system – układ odpornościowy.'],'Exercise – wykonywać ćwiczenia; exercise bike – rower treningowy.'],
+ cho1:['cho','Choroby i wypadki 1 (ache – faint)',['Ache – boleć; head + ache = headache, ear + ache = earache.','Catch a cold – przeziębić się.','Bruise – siniak, broken bone – złamanie kości.'],'Faint i pass out – oba znaczą „zemdleć”.'],
+ cho2:['cho','Choroby i wypadki 2 (feel dizzy – pain)',['Feel dizzy – mieć zawroty głowy, feel poor / unwell – czuć się źle.','Flu – grypa, hay fever – katar sienny.','High temperature – wysoka gorączka.'],'Get better – zdrowieć (dosłownie: stawać się lepszym).'],
+ cho3:['cho','Choroby i wypadki 3 (prescription – virus)',['Runny nose – katar, sore throat – ból gardła.','Sprained ankle – skręcona kostka, sting – użądlenie.','Suffer from – cierpieć na coś.'],'Prescription – recepta, a receipt – paragon!'],
+ lec1:['lec','Leczenie 1 (antibiotics – medicine)',['Apply – stosować; apply a skin cream – używać kremu do skóry.','Bleeding – krwawienie, bandage – bandaż.','First aid kit – apteczka, cough syrup – syrop na kaszel.'],'Cut yourself – skaleczyć się (yourself = siebie).'],
+ lec2:['lec','Leczenie 2 (nurse – treat)',['Pill i tablet – obie to tabletka.','Plaster – plaster, plaster cast – gips.','Stay out of the sun – nie przebywać na słońcu.'],'Treat – leczyć, treatment – leczenie.'],
+ rd:['zdr','Reading (s. 40)',['Avoid sugary drinks – unikać napojów słodzonych.','Skip meals – opuszczać posiłki.','Limit computer game time – ograniczać czas gry.'],'Have back pain – mieć ból pleców; healthcare professional – ktoś z personelu medycznego.'],
+ ls:['inn','Listening (s. 44)',['Break a bone – złamać kość, pull a muscle – naciągnąć mięsień.','Hurt your knee – zranić się w kolano, leg injury – uraz nogi.','Painful – bolesny (pain + ful).'],'Keep fit – utrzymywać formę.'],
+ uoe:['inn','Use of English (s. 45) – czasowniki złożone',['Come down with – zachorować, get over – dojść do siebie.','Fight off – zwalczać, look after – opiekować się.','Pass out – zemdleć, throw up – zwymiotować.'],'Kolejność choroby: come down with → fight off → get over.'],
+ oth1:['inn','Other words 1 (at short notice – mend)',['At short notice – nagle, bez ostrzeżenia.','Bang your head – uderzyć się w głowę, cope with – radzić sobie z czymś.','Fever – gorączka, lungs – płuca.'],'Mend – zdrowieć (jak get better).'],
+ oth2:['inn','Other words 2 (opportunity – weight training)',['Receipt – paragon (p nieme), relief – ulga, remedy – lekarstwo.','Stitch up the wound – zszyć ranę.','Take a bath / shower – brać kąpiel / prysznic.'],'Treadmill – bieżnia, spin classes – spinning, weight training – ćwiczenia siłowe.']};
+const A11_LESSONS=Object.fromEntries(Object.entries(A11_LN).map(([k,[tid,name,pts,trick]])=>[k,{tid,name,table:{head:['English','Polski'],rows:A11_W[k].map(w=>[w[0],w[1]])},pts,trick}]));
+const A11_CARDS=Object.values(A11_W).flat().map(w=>[w[0],w[1]]);
+prep(A11_TOPICS,A11_KMAP);
 /* ---------- ANGIELSKI: Grammar – passive voice, conditionals 0 i 1, adjectives (sprawdzian wt. 24.11.2026). Klucz postępów angielski-grammar-v1.
    Zakres od Łukasza (12.11.2026): „Passive voice, conditionals 0,1, Adjectives”. Na razie bez zdjęć podręcznika – standardowy materiał 8 klasy (passive: present i past simple).
    Pole k = klucz lekcji, AGR_KMAP liczy się z tych pól. Nowe zadania dopisuj TYLKO na końcu tematu (kolejność = postępy). ---------- */
@@ -6367,6 +6451,8 @@ const SUBJECTS={
    tip:'codziennie jedna krótka runda według planu, po kolei rozdziały 8, 9 i 10. Najważniejsze: dwaj okupanci (GG i ziemie wcielone u Niemców, sowietyzacja, deportacje i Katyń u ZSRR), rząd londyński i gen. Sikorski, układ Sikorski–Majski, Polskie Państwo Podziemne i AK, akcja „Burza” oraz powstanie warszawskie: przyczyny, cele, przebieg, postawa Stalina i aliantów, bilans. Ucz się dat z fiszek. Dzień przed kartkówką zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  agr:{id:'agr',key:'angielski-grammar-v1',title:'Passive, conditionals, adjectives',subject:'Język angielski',sub:'sprawdzian wt. 24.11 · Unit 10: passive, conditionals 0 i 1, przymiotniki',strict:true,color:'var(--c)',decor:['C','G','A','T'],topics:AGR_TOPICS,lessons:AGR_LESSONS,cards:AGR_CARDS,examName:'Sprawdzian próbny',examPer:2,plan:AGR_PLAN,
    tip:'codziennie jedna krótka runda według planu. Zacznij od lekcji z dźwiękiem o stronie biernej. Najważniejsze: passive = to be (is/are, was/were, will be) + 3. forma (V3), po if i unless nigdy nie ma will, krótkie przymiotniki -er/-est, długie more/the most, good – better – the best. Too przed przymiotnikiem, enough po nim. Formy V3 muszą być napisane dokładnie – jak na sprawdzianie. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
+ a11:{id:'a11',key:'angielski-unit11-v1',title:'Unit 11 – Zdrowie (słówka)',subject:'Język angielski',sub:'kartkówka wt. 8.12 · Wordlist, wszystkie słówka',icon:'🩺',strict:true,color:'var(--warn)',decor:['A','T','G','C'],topics:A11_TOPICS,lessons:A11_LESSONS,cards:A11_CARDS,examName:'Kartkówka próbna',examPer:5,
+   tip:'najpierw przejrzyj Ściągę (tabelki ze wszystkimi słówkami), potem po 2 rundy z każdego tematu, na koniec fiszki. W rundach łączysz słówka w pary, wpisujesz je po angielsku i wybierasz polskie znaczenie – pisownia musi być dokładna, jak na kartkówce. Uważaj na pułapki: wrist – waist, prescription – receipt, plaster – plaster cast, faint = pass out. Przed snem zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  a10:{id:'a10',hidden:true,key:'angielski-unit10-v1',title:'Unit 10 – Sport (słówka)',subject:'Język angielski',sub:'kartkówka wt. 10.11 · Wordlist, wszystkie słówka',strict:true,color:'var(--warn)',decor:['T','A','G','C'],topics:A10_TOPICS,lessons:A10_LESSONS,cards:A10_CARDS,examName:'Kartkówka próbna',examPer:5,
    tip:'najpierw przejrzyj Ściągę (tabelki ze wszystkimi słówkami), potem po 2 rundy z każdego tematu, na koniec fiszki. W każdej rundzie najpierw łączysz słówka w pary, potem wpisujesz je po angielsku – pisownia musi być dokładna, jak na kartkówce. Uważaj na pary: diving – diver, support – supporter, athletics – athlete – athletic. Przed snem zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  sjs:{id:'sjs',hidden:true,key:'polski-slownictwo-style-v1',title:'Słownictwo i style języka',subject:'Język polski',sub:'kartkówka pt. 6.11 (może być przełożona)',color:'var(--c)',decor:['C','A','T','G'],topics:SJS_TOPICS,lessons:SJS_LESSONS,cards:SJS_CARDS,examName:'Kartkówka próbna',examPer:3,
@@ -6913,6 +6999,8 @@ function pdBuild(k,old,dad){const ids=pdSubjects();if(!ids.length)return {m:[],d
 /* plan na dziś: tworzy go przy pierwszym otwarciu dnia, przebudowuje tylko, gdy tata zmieni misję */
 function pdEnsure(){const k=dayKey(Date.now());if(!pdOn(k))return null;const v=pdLoad(),dad=pdDad(k);let r=v.d[k];
   if(!r||!r.m||!r.m.length||(r.dad||null)!==dad){r=pdBuild(k,r,dad);v.d[k]=r;pdSave(v);}
+  /* v79: gdy w ciągu dnia dojdzie przedmiot z bliższym sprawdzianem (np. nowe słówka na jutro), misja „sprawdzian” przechodzi na niego – tylko jeśli nie ma jeszcze żadnej rundy */
+  else{const tm=r.m.find(x=>x.t==='test'),nt=pdTest(pdSubjects());if(tm&&nt&&tm.s!==nt&&!r.m.some(x=>x.s===nt)){const st=pdState(k),i=r.m.indexOf(tm);if(st.m[i]&&!st.m[i].cnt&&!st.m[i].fail){tm.s=nt;pdSave(v);}}}
   const s=pdState(k);pdSync(s);return s;}
 function pdSync(s){if(!s||!s.rec)return;const c=s.m.map(x=>x.cnt);if(s.rec.n===s.n&&s.rec.all===(s.all||s.man)&&JSON.stringify(s.rec.c)===JSON.stringify(c))return;
   const v=pdLoad(),r=v.d[s.k];if(!r)return;r.n=s.n;r.c=c;r.all=s.all||s.man;pdSave(v);}
@@ -7147,6 +7235,26 @@ function stats(){
    - zadania o znaczeniu słów („Co znaczy…”, „…po angielsku to”, „Popraw błąd”, sort, match) nie mają słowniczka (DICT_OFF_RE, DICT_OFF_T, DICT_OFF_ID);
    - jeśli tłumaczenie pokrywa się z poprawną odpowiedzią, dymek pokazuje „bez podpowiedzi”. */
 const EN_PL_RAW=`a|jakiś, jeden (przedimek)
+ate|zjadł
+away|poza domem, daleko
+blood|krew
+body|ciało, organizm
+coat|płaszcz, kurtka
+cut|skaleczyć (się), przeciąć
+dog|pies
+fight|walczyć
+finger|palec
+fish|ryba
+fresh|świeży
+nose|nos
+outside|na zewnątrz, na dwór
+pressure|ciśnienie
+throat|gardło
+tissue|chusteczka
+took|zajęło (zabrało)
+two|dwa
+under|pod
+threw|rzucił
 about|o (czymś); około
 academy|akademia
 accident|wypadek
@@ -7902,6 +8010,7 @@ const EN_PL={},EN_PH={};
 EN_PL_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)EN_PL[l.slice(0,i)]=l.slice(i+1);});
 EN_PH_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0&&l.slice(0,i).includes(' '))EN_PH[l.slice(0,i)]=l.slice(i+1);});
 (()=>{try{Object.values(A10_W).flat().forEach(w=>{const k=String(w[0]).toLowerCase().replace(/'/g,'’').trim();if(!k||/[()\/]/.test(k))return;(k.includes(' ')?EN_PH:EN_PL)[k]=EN_PL[k]||w[1];});}catch(e){}})();
+(()=>{try{Object.values(A11_W).flat().forEach(w=>{const k=String(w[0]).toLowerCase().replace(/'/g,'’').trim();if(!k||/[()\/]/.test(k))return;(k.includes(' ')?EN_PH:EN_PL)[k]=EN_PL[k]||w[1];});}catch(e){}})();
 /* ---------- SŁOWNICZEK HISZPAŃSKI (v75): dotknięcie hiszpańskiego słowa w treści zadania = tłumaczenie, jak w angielskim ----------
    Działa w przedmiotach z subject 'Język hiszpański' (nie w sprawdzianie próbnym, nie w zadaniach „Co znaczy…”, sort, match).
    Przymiotniki wpisuj w formie męskiej ('alto|wysoki / wysoka') – formy -a, -os, -as, -es program znajdzie sam.
@@ -8703,7 +8812,7 @@ function archive(){SUBJ=null;screen(btn('back','← Wszystkie przedmioty',hub),
   h('header',{class:'hero'},h('div',{},h('h1',{},'Archiwum'),h('p',{},'Przedmioty po sprawdzianie. Postępy zostały.'))),
   h('div',{class:'subjs'},...archIds().map(subjCard)));}
 /* ---------- v44: ikony przedmiotów i przycisk „Zacznij” ---------- */
-const HUB_IDS=['sad','pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp','geo'];
+const HUB_IDS=['a11','sad','pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp','geo'];
 /* 24.11.2026: kafelki od najbliższego sprawdzianu/kartkówki (liczone od dziś); bez daty – na końcu, po terminie – do Archiwum */
 function hubOrder(){const r=id=>{const S=SUBJECTS[id],n=S?testIn(S):null;return n==null||n<0?1e6:n;};return HUB_IDS.filter(id=>{const S=SUBJECTS[id];if(!S||S.hidden)return false;const n=testIn(S);return n==null||n>=0;}).map((id,i)=>[id,r(id),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
 const ICONS={'Język angielski':'🇬🇧','Język polski':'📖','Geografia':'🌏','Chemia':'🧪','EDB':'🚑','Język hiszpański':'🇪🇸','Biologia':'🧬','Historia':'🏛️','Fizyka':'🌡️','WOS':'👥'};
