@@ -193,3 +193,5 @@ create policy ls_own on public.live_status for all using (user_id = auth.uid()) 
 create policy ls_par on public.live_status for select using (private.am_parent() and private.same_family(user_id));
 alter table public.live_status replica identity full;
 alter publication supabase_realtime add table public.live_status;
+alter table public.events drop constraint if exists events_kind_check;
+alter table public.events add constraint events_kind_check check (kind in ('cheer','dayoff','bonus','mission')); -- misja od taty (plan dnia, 6.12.2026)
