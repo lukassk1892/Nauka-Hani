@@ -43,4 +43,8 @@
 .nh-live.on .nh-live-dot{animation:pulse 1.6s infinite}
 .nh-live.idle{border-color:var(--warn)}
 .nh-live.away{border-color:#E8742A}
+.nh-live-txt{flex:1;min-width:0}
+.nh-live-min{flex:none;text-align:center;border-left:2px solid var(--line);padding-left:12px;min-width:58px}
+.nh-live .nh-live-min b{font-size:1.6rem;line-height:1.05}
+.nh-live .nh-live-min small{margin-top:0;font-size:.72rem;white-space:nowrap}
 .nh-liveinfo{font-size:.8rem;color:var(--muted);text-align:center;margin:6px 0 0}
