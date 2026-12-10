@@ -311,7 +311,7 @@ function liveStart(){
   ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,tap,{passive:true,capture:true}));
 }
 /* widok taty */
-let LIVE=null;
+let LIVE=null,LIVE_MIN=null;
 const hhmm=ms=>new Date(ms).toTimeString().slice(0,5);
 function agoTxt(ms){const m=Math.floor(ms/60000);if(m<1)return 'przed chwilą';if(m<60)return m+' min temu';const h=Math.floor(m/60);return h+' h'+(m%60?' '+m%60+' min':'')+' temu';}
 function liveInfo(now){
@@ -327,7 +327,8 @@ function liveInfo(now){
 function liveBox(){return E('section',{class:'nh-live',role:'status','aria-live':'polite'});}
 function paintLive(){
   document.querySelectorAll('.nh-live').forEach(b=>{const x=liveInfo(Date.now());b.className='nh-live '+x.c;
-    b.replaceChildren(E('span',{class:'nh-live-dot','aria-hidden':'true'},x.i),E('div',{},E('b',{},'Hania teraz: '+x.t),E('small',{},x.d)));});
+    b.replaceChildren(...[E('span',{class:'nh-live-dot','aria-hidden':'true'},x.i),E('div',{class:'nh-live-txt'},E('b',{},'Hania teraz: '+x.t),E('small',{},x.d)),
+      LIVE_MIN==null?null:E('div',{class:'nh-live-min','aria-label':'Dziś '+LIVE_MIN+' minut nauki'},E('b',{},String(LIVE_MIN)),E('small',{},'min dziś'))].filter(Boolean));});
 }
 async function loadLive(kidId){const {data,error}=await sb.from('live_status').select('*').eq('user_id',kidId).maybeSingle();if(!error)LIVE=data;}
 setInterval(()=>{if(document.querySelector('.nh-live'))paintLive();},15000);
@@ -388,7 +389,7 @@ function renderParent(kid,days,live){
   const f=FAM(),today=dayKey(Date.now()),t=Object.assign({active_min:0,coins:0,rounds:0,subjects:{}},days[today]||{});
   let td=[];try{td=window.tDays(7);}catch(e){}
   const locMin=k=>{const d=td.find(x=>x.k===k);return d?Math.floor(d.ms/60000):0;};
-  t.active_min=Math.max(t.active_min,locMin(today));
+  t.active_min=Math.max(t.active_min,locMin(today));LIVE_MIN=t.active_min;
   const goal=(f.family&&f.family.goal_min)||60;
   const wk=[];for(let i=6;i>=0;i--){const k=dayKey(Date.now()-i*864e5);wk.push({k,m:Math.max((days[k]||{}).active_min||0,locMin(k))});}
   const max=Math.max(goal,...wk.map(d=>d.m));

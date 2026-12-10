@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#7A4ED4">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="nh.css?v=bef98c92">
+<link rel="stylesheet" href="nh.css?v=2aee5917">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,7 +97,8 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
 .check:disabled{opacity:.4}
 
 /* typed answer */
-.typed{display:grid;gap:10px}
+.typed{display:grid;gap:10px}.lrow{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}.lrow .mtag2{grid-column:2}.lno{font-weight:700;color:var(--muted);min-width:1.4em;text-align:right}.lcnt{font-size:.9rem;color:var(--muted)}.lcnt b{color:var(--ink);font-size:1.05rem}.lcnt.full .okk{color:var(--t);font-weight:600}.pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pcl{font-size:.82rem;color:var(--muted)}.pchip{font-size:.85rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}.pchip.on{border-color:var(--t);background:var(--t-soft)}.qpr{display:grid;gap:6px}.qpl{font-weight:700;font-size:.95rem}.pchoice{margin:0}.exl{padding-left:1.3em;line-height:1.5;font-size:1.02rem;margin:0 0 14px}.exl li{margin:0 0 10px}.habit{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.9rem;text-align:left}
+
 .typed input{width:100%;font:inherit;font-size:1.15rem;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 .typed input.ok{border-color:var(--t);background:var(--t-soft)}
 .typed input.bad{border-color:var(--g);background:var(--g-soft)}
@@ -8258,7 +8259,7 @@ function esLook(w){const k=w.toLowerCase();if(ES_PL[k])return{pl:ES_PL[k]};if(k.
   add(/as$/,'o');add(/a$/,'o');add(/os$/,'o');add(/es$/,'');add(/s$/,'');add(/ces$/,'z');
   for(const b of tries)if(ES_PL[b])return{pl:ES_PL[b],base:b};return null;}
 const DICT_OFF_RE=/znacz|po angielsku( to)?\s*[:…]|po angielsku to|po hiszpańsku( to)?\s*[:…]|po hiszpańsku to|przetłumaczyć|^„[^”]+” to…|Popraw błąd|pisze się|tłumaczeni/i;
-const DICT_OFF_T=new Set(['sort','match','memo','pf','ab']);
+const DICT_OFF_T=new Set(['sort','match','memo','pf','ab','list','parts']);
 const DICT_OFF_ID=new Set(['prm-1','prm-3','prm-15','est-15']);
 const DICT_PL_AMB=new Set(['a','i','to','do','my','on','no','go','by','most','list','post','car','pies','as','data','lot','tom','ten','pan','dam','las','pal','kit','test','film','sport']);
 const DICT_NO_MORPH=new Set(['news','bus','always','its','this','is','was','has','his','us','yes','less','class','pass','dress','miss']);
@@ -8345,7 +8346,8 @@ function dictMissing(lang){const es=lang==='es',subj=es?'Język hiszpański':'J�
 
 /* ---------- round ---------- */
 let R=null;
-function startRound(tid){
+function startRound(tid,go){
+  if(tid==='exam'&&!go)return exIntro();
   const sheet=tid==='sheet',exam=tid==='exam'||sheet;let pool;
   if(sheet){const qs=TOPIC[SUBJ.sheet].qs,ix=q=>qs.indexOf(q);
     pool=pickFrom(qs.filter(q=>q.t!=='open'),10).sort((a,b)=>ix(a)-ix(b)).concat(pickFrom(qs.filter(q=>q.t==='open'),2).sort((a,b)=>ix(a)-ix(b)));
@@ -8365,8 +8367,8 @@ function startRound(tid){
   tStart();
   nextQ();
 }
-const qMax=q=>q.t==='open'?q.pts.length:1;
-const TYPES={memo:'Na pamięć',pf:'Prawda czy fałsz – oceń każde zdanie',ab:'Wybierz odpowiedź i uzasadnienie',mc:'Wybierz odpowiedź',pic:'Wybierz zdjęcie',picsym:'Wybierz rysunek',draw:'Narysuj',tf:'Prawda czy fałsz?',multi:'Zaznacz wszystkie poprawne',type:'Wpisz odpowiedź',open:'Pytanie otwarte',sort:'Przyporządkuj',match:'Połącz w pary',order:'Ułóż po kolei',dna:'Zbuduj nić DNA',build:'Zbuduj wzór',wz:'Napisz wzór',eq:'Ułóż równanie'};
+const qMax=q=>q.t==='open'?q.pts.length:q.t==='list'?(q.n||q.pool.length):q.t==='parts'?q.parts.length:1;
+const TYPES={memo:'Na pamięć',pf:'Prawda czy fałsz – oceń każde zdanie',ab:'Wybierz odpowiedź i uzasadnienie',mc:'Wybierz odpowiedź',pic:'Wybierz zdjęcie',picsym:'Wybierz rysunek',draw:'Narysuj',tf:'Prawda czy fałsz?',multi:'Zaznacz wszystkie poprawne',type:'Wpisz odpowiedź',list:'Wymień – uzupełnij każdą linijkę',parts:'Odpowiedz na każdą część polecenia',open:'Pytanie otwarte',sort:'Przyporządkuj',match:'Połącz w pary',order:'Ułóż po kolei',dna:'Zbuduj nić DNA',build:'Zbuduj wzór',wz:'Napisz wzór',eq:'Ułóż równanie'};
 function nextQ(){
   if(!R.queue.length){if(R.log&&R.fbT){fbEnd();}return result();}
   const q=R.queue.shift();R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
@@ -8382,7 +8384,7 @@ function nextQ(){
   const body=h('div');
   const nudge=h('p',{class:'nudge',hidden:''},'Utknęłaś? Wybierz najlepszą odpowiedź, nawet jeśli nie masz pewności. Błąd to nic złego – zaraz zobaczysz wyjaśnienie.');
   const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),h('h2',{class:'q'},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,body);
-  body.append({pf:rPF,ab:rAB,mc:rMC,pic:rPic,draw:rDraw,tf:rTF,multi:rMulti,type:rType,open:rOpen,memo:rMemo,sort:rSort,match:rMatch,order:rOrder,dna:rDNA,build:rBuild,wz:rWz,eq:rEq}[q.t](q,(err,extra)=>feedback(view,q,err,extra)));
+  body.append({pf:rPF,ab:rAB,mc:rMC,pic:rPic,draw:rDraw,tf:rTF,multi:rMulti,type:rType,list:rList,parts:rParts,open:rOpen,memo:rMemo,sort:rSort,match:rMatch,order:rOrder,dna:rDNA,build:rBuild,wz:rWz,eq:rEq}[q.t](q,(err,extra)=>feedback(view,q,err,extra)));
   SCR_Q=!!(SUBJ&&SUBJ.id==='inw');screen(view);
 }
 function answerText(q){
@@ -8391,6 +8393,8 @@ function answerText(q){
   if(q.t==='pic')return q.o[0][1];
   if(q.t==='tf')return q.a?'Prawda':'Fałsz';
   if(q.t==='type')return q.ans[0];
+  if(q.t==='list')return q.pool.map(v=>v[0]).join(', ');
+  if(q.t==='parts')return q.parts.map(p=>p.h+': '+(p.o?p.o[0]:p.ans[0])).join(' · ');
   if(q.t==='build'||q.t==='wz')return cf(q.ans);
   if(q.t==='eq')return eqStr(q);
   if(q.t==='multi')return q.c.map(i=>q.o[i]).join(', ');
@@ -8408,6 +8412,8 @@ function corrText(q){
   if(q.t==='pic')return 'Poprawne zdjęcie: '+q.o[0][1];
   if(q.t==='tf')return q.a?'To zdanie jest prawdziwe.':'To zdanie jest fałszywe.';
   if(q.t==='type')return 'Poprawna odpowiedź: '+q.ans[0];
+  if(q.t==='list'){const n=q.n||q.pool.length;return (q.pool.length>n?'Dobre odpowiedzi (wystarczy '+n+'): ':'Dobre odpowiedzi: ')+q.pool.map(v=>v[0]).join(' · ');}
+  if(q.t==='parts')return 'Poprawnie: '+q.parts.map(p=>p.h+': '+(p.o?p.o[0]:p.ans[0])).join(' · ');
   if(q.t==='build'||q.t==='wz')return 'Poprawny wzór: '+cf(q.ans);
   if(q.t==='eq')return 'Poprawnie: '+eqStr(q);
   if(q.t==='multi')return 'Poprawne: '+q.c.map(i=>q.o[i]).join(' · ');
@@ -8422,7 +8428,7 @@ function feedback(view,q,errors,extra){
   const first=!R.seen.has(q.id);R.seen.add(q.id);
   const ok=errors===0;
   if(first&&R.log){R.log.ans++;if(ok)R.log.ok++;}
-  if(first&&R.sheet)R.pts+=q.t==='open'?Math.max(0,q.pts.length-errors):ok?1:0;
+  if(first&&R.sheet)R.pts+=qMax(q)>1||q.t==='open'?Math.max(0,qMax(q)-errors):ok?1:0;
   if(R.log&&!R.log.fin)qAnswered(q);
   tTick();
   if(first){store.h[q.id]={n:((store.h[q.id]||{}).n||0)+1,ok,t:store.tick};
@@ -8444,7 +8450,7 @@ function feedback(view,q,errors,extra){
       }
     }}
   let part=false;
-  {const n=(q.st||q.g||q.pts||q.items||q.pairs||(q.t==='multi'?q.o:null)||[]).length;part=!ok&&!['mc','pic','tf','type'].includes(q.t)&&(errors===1||(n>0&&errors<=n/3));
+  {const n=(q.t==='list'?{length:qMax(q)}:q.t==='parts'?q.parts:null||q.st||q.g||q.pts||q.items||q.pairs||(q.t==='multi'?q.o:null)||[]).length;part=!ok&&!['mc','pic','tf','type'].includes(q.t)&&(errors===1||(n>0&&errors<=n/3));
    if(R.exam)sSaved();else if(ok){sGood(R.streak);if([3,5,8,12,16,20].includes(R.streak))setTimeout(()=>comboPop(R.streak),250);}else if(part)sPart();else sBad();}
   let fb;
   if(R.exam){
@@ -8559,7 +8565,7 @@ function rMulti(q,done){
 }
 
 function rType(q,done){
-  const inp=h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:q.ph||'wpisz jedno słowo',inputmode:q.im||null,'aria-label':'Twoja odpowiedź',id:'ans-'+q.id});
+  const inp=h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:q.ph||(norm(q.ans[0]).split(' ').length>=3?'wpisz całą odpowiedź':'wpisz jedno słowo'),inputmode:q.im||null,'aria-label':'Twoja odpowiedź',id:'ans-'+q.id});
   const go=btn('check','Sprawdź',submit);
   function submit(){
     const v=norm(inp.value);if(!v||go.disabled)return;go.disabled=true;inp.readOnly=true;
@@ -8574,12 +8580,83 @@ function rType(q,done){
     inp.classList.add(ok?'ok':'bad');
     done(ok?0:1,ok?(exact?(accMiss?`Dobrze, ale pilnuj akcentów i ñ – poprawnie: „${good}”.`:null)
         :(strict?`Uznaję, ale to literówka – na sprawdzianie liczy się każda litera${SUBJ&&SUBJ.acc?' i akcent':''}. Poprawnie: „${good}”.`:`Dobrze! Mała literówka – poprawnie: „${good}”.`))
-      :exOnly?`Tu liczy się dokładna pisownia – to jest właśnie to, czego się uczysz. Poprawnie: „${q.ans[0]}”.`:(m.form?`To już nie literówka – zmienia się słowo albo jego forma (np. końcówka). Poprawnie: „${q.ans[0]}”.`:`Poprawna odpowiedź: „${q.ans[0]}”.`));
+      :exOnly?`Tu liczy się dokładna pisownia – to jest właśnie to, czego się uczysz. Poprawnie: „${q.ans[0]}”.`:(m.form?`To już nie literówka – zmienia się słowo albo jego forma (np. końcówka). Poprawnie: „${q.ans[0]}”.`:`Poprawna odpowiedź: „${q.ans[0]}”.`)+(q.nm?'':(w=>w?' '+w:'')(wordDiff(inp.value,q.ans))));
   }
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
   setTimeout(()=>inp.focus({preventScroll:true}),50);
   return h('form',{class:'typed',onsubmit:e=>{e.preventDefault();submit();}},inp,go);
 }
+
+/* ---------- v80 (8.12.2026): zadania z analizy błędów Hani – „wymień N”, polecenie z kilkoma częściami, brakujące słowa ---------- */
+/* dopasowanie hasła: każde słowo wariantu (dłuższe niż 2 litery) musi mieć odpowiednik w odpowiedzi; odmiana i literówki tolerowane */
+function lsWordHit(u,w){if(u===w)return true;if(/\d/.test(w)||/\d/.test(u))return false;return (w.length>=4&&u.startsWith(w.slice(0,w.length<=5?3:Math.max(4,Math.ceil(w.length*.6)))))||(w.length>3&&osa(u,w)<=tolMax(w));}
+function lsHit(v,variants){const n=norm(v);if(!n)return false;const us=n.split(' ');
+  return variants.some(a=>{const k=norm(a);if(!k)return false;if(k===n)return true;const all=k.split(' '),ws=all.length===1?all:all.filter(w=>w.length>2);
+    return ws.length>0&&ws.every(w=>us.some(u=>lsWordHit(u,w)));});}
+/* t:'list' – q.n pól (domyślnie tyle, ile pool), q.pool=[[warianty jednej dobrej odpowiedzi],…], kolejność dowolna; sprawdzić można dopiero z kompletem */
+function rList(q,done){
+  const n=q.n||q.pool.length;
+  const inps=Array.from({length:n},(_,i)=>h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:q.ph||'wpisz '+(i+1)+'.','aria-label':'Odpowiedź '+(i+1)}));
+  const cnt=h('div',{class:'lcnt',role:'status'});
+  const go=btn('check','Sprawdź',submit);
+  function upd(){const k=inps.filter(x=>norm(x.value)).length;go.disabled=k<n;cnt.classList.toggle('full',k===n);
+    cnt.replaceChildren(h('b',{},k+'/'+n),' wpisane',k<n?h('span',{},' – nie zostawiaj pustej linijki'):h('span',{class:'okk'},' ✓ komplet'));}
+  function submit(){if(go.disabled)return;go.disabled=true;const used=new Set();let err=0;
+    inps.forEach(inp=>{inp.readOnly=true;const v=inp.value;const i=q.pool.findIndex((vs,j)=>!used.has(j)&&lsHit(v,vs));
+      if(i>=0){used.add(i);inp.classList.add('ok');return;}
+      err++;inp.classList.add('bad');const dup=q.pool.some((vs,j)=>used.has(j)&&lsHit(v,vs));
+      inp.parentNode.append(h('span',{class:'mtag2 t-bad'},dup?'✗ to już było – ta sama odpowiedź drugi raz':'✗ tego nie ma na liście z lekcji'));});
+    const miss=q.pool.filter((_,j)=>!used.has(j)).map(vs=>vs[0]);
+    done(err,err?(miss.length?'Inne dobre odpowiedzi: '+miss.join('; ')+'.':null):(n>1?'Wszystkie '+n+' trafione!':null));}
+  inps.forEach(inp=>{inp.addEventListener('input',upd);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=inps.find(x=>!norm(x.value));if(nx)nx.focus();else submit();}});});
+  upd();setTimeout(()=>inps[0].focus({preventScroll:true}),50);
+  return h('form',{class:'typed lst',onsubmit:e=>{e.preventDefault();submit();}},
+    h('p',{class:'hint'},'Kolejność dowolna. Nie wiesz? Wpisz najlepszy strzał – pusta linijka to zawsze 0 pkt.'),
+    ...inps.map((inp,i)=>h('div',{class:'lrow'},h('span',{class:'lno'},(i+1)+'.'),inp)),cnt,go);
+}
+/* t:'parts' – polecenie z kilkoma częściami: q.parts=[{h:'Rok',ans:[…],ph?,im?} | {h:'Zjawisko',o:[poprawna,…]}]; każda część oceniana osobno */
+function rParts(q,done){
+  const P=q.parts.map(p=>({p,v:'',el:null,opts:null}));
+  const chips=h('div',{class:'pchips'});
+  const go=btn('check','Sprawdź',submit);
+  function upd(){chips.replaceChildren(h('span',{class:'pcl'},'Części polecenia:'),...P.map(x=>h('span',{class:'pchip'+(x.v?' on':'')},(x.v?'✓ ':'○ ')+x.p.h)));
+    const left=P.filter(x=>!x.v);go.disabled=left.length>0;go.textContent=left.length?'Brakuje: '+left.map(x=>x.p.h).join(', '):'Sprawdź';}
+  const rows=P.map((x,i)=>{
+    if(x.p.o){const box=h('div',{class:'opts pchoice'});x.opts=shuffle(x.p.o.map((t,j)=>({t,j})));
+      x.opts.forEach(o=>{const b=btn('opt','',()=>{if(b.disabled)return;sTap();x.v=String(o.j);x.opts.forEach(y=>y.b.classList.toggle('sel',y===o));upd();});b.append(o.t);o.b=b;box.append(b);});x.el=box;}
+    else{const inp=h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:x.p.ph||'wpisz','aria-label':x.p.h,inputmode:x.p.im||null});
+      inp.addEventListener('input',()=>{x.v=norm(inp.value)?inp.value:'';upd();});
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=P.find(y=>!y.v&&!y.p.o);if(nx)nx.el.focus();else submit();}});x.el=inp;}
+    return h('div',{class:'qpr'},h('div',{class:'qpl'},(i+1)+'. '+x.p.h),x.el);});
+  function submit(){if(go.disabled)return;go.disabled=true;let err=0;const bad=[],typo=[];
+    P.forEach(x=>{let ok;
+      if(x.p.o){ok=x.v==='0';x.opts.forEach(o=>{o.b.disabled=true;o.b.classList.remove('sel');o.b.classList.add(o.j===0?'ok':String(o.j)===x.v?'bad':'dim');});}
+      else{x.el.readOnly=true;const m=typoMatch(x.v,x.p.ans,x.p.strict||q.strict||(SUBJ&&SUBJ.strict));ok=m.ok;x.el.classList.add(ok?'ok':'bad');if(ok&&!m.exact)typo.push(`${x.p.h} – „${m.a}”`);}
+      if(!ok){err++;bad.push(x);}});
+    const tt=typo.length?' Literówka (uznana): '+typo.join(' · ')+'.':'';
+    done(err,(err?'Do poprawy: '+bad.map(x=>`${x.p.h} – ${x.p.o?x.p.o[0]:x.p.ans[0]}`).join(' · ')+'.':'Każda część polecenia zrobiona!')+tt);}
+  upd();
+  return h('form',{class:'typed parts',onsubmit:e=>{e.preventDefault();submit();}},chips,...rows,go);
+}
+/* tłumaczenie/zdanie: których słów brakuje, a które są zbędne (porównanie z najbliższym wariantem odpowiedzi, min. 3 słowa) */
+function wordDiff(input,answers){const vw=norm(input).split(' ').filter(Boolean);if(!vw.length)return null;let best=null;
+  for(const a of answers){const toks=String(a).split(/\s+/).map(t=>({o:t.replace(/[.,!?¿¡;:„”"()]/g,''),n:norm(t)})).filter(t=>t.n);if(toks.length<3)continue;
+    const used=new Set(),miss=[];
+    toks.forEach(t=>{const j=vw.findIndex((u,k)=>!used.has(k)&&(u===t.n||(t.n.length>3&&osa(u,t.n)<=tolMax(t.n))));if(j>=0)used.add(j);else miss.push(t.o);});
+    const extra=input.split(/\s+/).map(t=>t.replace(/[.,!?¿¡;:„”"()]/g,'')).filter(t=>norm(t)).filter((_,k)=>!used.has(k));
+    const sc=miss.length+extra.length;if(!best||sc<best.sc)best={sc,miss,extra,len:toks.length};}
+  if(!best||!best.sc||best.miss.length>best.len/2+1)return null;
+  return [best.miss.length?'Brakuje słów: '+best.miss.map(w=>'„'+w+'”').join(', ')+'.':'',best.extra.length?'Zbędne albo błędne: '+best.extra.map(w=>'„'+w+'”').join(', ')+'.':''].filter(Boolean).join(' ');}
+/* sprawdzian próbny: trzy nawyki przed startem */
+function exIntro(){const x=btn('x','×',home);x.setAttribute('aria-label','Wróć do menu');
+  screen(h('div',{class:'exintro'},h('div',{class:'top'},x,h('span',{class:'label'},SUBJ.examName||'Sprawdzian próbny'),h('span')),
+    h('h2',{class:'q'},'Trzy nawyki na prawdziwy sprawdzian'),
+    h('ol',{class:'exl'},
+      h('li',{},h('b',{},'Każda linijka coś ma. '),'Pusta to zawsze 0 pkt – wpisz choćby hasło.'),
+      h('li',{},h('b',{},'Każda część polecenia. '),'„Kiedy i gdzie”, „zapisz i nazwij” – odhacz obie.'),
+      h('li',{},h('b',{},'Policz. '),'„Wymień trzy” to trzy odpowiedzi, nie dwie.')),
+    h('p',{class:'hint'},'Na koniec zostaw 2 minuty i przejrzyj kartkę pod tym kątem.'),
+    btn('next','Zaczynam',()=>startRound('exam',true))));}
 
 /* ---------- Na pamięć: kawałek tekstu, z którego znikają słowa (5 kroków) ---------- */
 const MEMO_STEPS=['Przeczytaj na głos 2 razy','Powiedz na głos. Nie pamiętasz? Dotknij luki','Więcej luk – powiedz na głos','Zostały pierwsze litery – powiedz na głos','Bez tekstu – powiedz z pamięci'];
@@ -8718,7 +8795,7 @@ function result(){
   const rmin=R.log?Math.round((R.log.act||0)/60000):0;
   const tiles=R.exam?null:h('div',{class:'rtiles'},h('div',{class:'rtile t1'},h('b',{'data-to':R.first,'data-post':'/'+R.total},'0/'+R.total),h('span',{},'bezbłędnie za 1. razem')),pdOn()?h('div',{class:'rtile t2'},h('b',{'data-to':Math.round(R.first/R.total*100),'data-post':'%'},'0%'),h('span',{},'wynik rundy')):h('div',{class:'rtile t2'},h('b',{'data-to':rmin,'data-pre':'+'},'+0'),h('span',{},'min nauki')));
   if(gmini&&g0p!=null){const bi=gmini.querySelector('.bar i');if(bi){const w=bi.style.width;bi.style.width=g0p+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bi.style.width=w));}}
-  const kids=[starRow(stars,'big-stars'),h('h2',{},head),tiles,h('p',{class:R.exam?'':'rsmall'},R.exam?line:line),extra,gmini];
+  const kids=[starRow(stars,'big-stars'),h('h2',{},head),tiles,h('p',{class:R.exam?'':'rsmall'},R.exam?line:line),extra,gmini,R.exam?h('div',{class:'habit'},h('b',{},'Na prawdziwym sprawdzianie: '),'2 minuty na koniec – puste linijki, każda część polecenia, policz „wymień trzy”.'):null];
   if(R.cleared.length)kids.push(h('span',{class:'label'},'Opanowane słabe punkty'),h('div',{class:'wchips'},R.cleared.map(c=>h('span',{class:'wchip good'},'✓ '+LESSONS[c].name))));
   const toLearn=[...new Set(R.missed.map(q=>q.k).filter(c=>c&&store.k[c]&&store.k[c].weak))];
   if(toLearn.length)kids.push(h('span',{class:'label'},'Zagadnienia do nauki – dotknij'),h('div',{class:'wchips'},toLearn.map(c=>btn('wchip',LESSONS[c].name,()=>lessonScreen(c)))));
@@ -9188,6 +9265,6 @@ latApply();
 /* start: nh.js po zalogowaniu */
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="nh.js?v=bef98c92"></script>
+<script src="nh.js?v=2aee5917"></script>
 
 </body></html>
