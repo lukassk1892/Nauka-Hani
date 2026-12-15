@@ -6420,14 +6420,9 @@ const SAD_CARDS=[
  ['Krajowa Rada Sądownictwa','stoi na straży niezależności sądów i niezawisłości sędziów']
 ];
 const SAD_PLAN=[
- ['2026-12-04','swl','🎬 „Sądy w 2 minuty”, potem 1 runda (krótko – dziś hiszpański)'],
- ['2026-12-05','szas','Zasady działania sądów (1–2 rundy)'],
- ['2026-12-06','shie','Hierarchia sądów (2 rundy)'],
- ['2026-12-07','cards','Dziś Latarnik i geografia – tylko fiszki (5 minut)'],
- ['2026-12-08','sproc','Prokurator, obrońca, sala rozpraw (1 runda)'],
- ['2026-12-09','stry','Trybunały (1 runda, po sprawdzianie z matematyki)'],
- ['2026-12-10','exam','Kartkówka próbna i temat „Jak na kartkówce”'],
- ['2026-12-11','cards','Rano tylko fiszki – powodzenia!']];
+ ['2026-12-16','weak','Kartkówka przełożona – słabe punkty z sądów (1 runda)'],
+ ['2026-12-17','exam','Kartkówka próbna'],
+ ['2026-12-18','cards','Rano tylko fiszki – powodzenia!']];
 prep(SAD_TOPICS,SAD_KMAP);
 /* ---------- WOS – Samorząd terytorialny (14.12.2026, v81). Sprawdzian pt. 8.01.2027.
    Zakres od Łukasza: samorząd, decentralizacja, budżet obywatelski, BIP, gov.pl, profil zaufany; organy gminy, powiatu, województwa i ich zadania
@@ -6715,7 +6710,7 @@ prep(SAM_TOPICS,SAM_KMAP);
 const SUBJECTS={
  sam:{id:'sam',key:'wos-samorzad-v1',title:'Samorząd terytorialny',subject:'WOS',sub:'sprawdzian pt. 8.01 · „Dziś i jutro”, dział o samorządzie',icon:'🏛️',color:'var(--t)',decor:['T','C','A','G'],topics:SAM_TOPICS,lessons:SAM_LESSONS,cards:SAM_CARDS,examName:'Sprawdzian próbny',examPer:3,plan:SAM_PLAN,news:{lesson:'sm2',label:'Nowa lekcja · 2 minuty',title:'Samorząd w 2 minuty',text:'Gmina, powiat, województwo – kto uchwala, kto wykonuje i czym wojewoda różni się od marszałka.'},
    tip:'sprawdzian w piątek 8.01 z samorządu. Codziennie jedna krótka runda według planu, w święta przerwa. Najważniejsze: gmina – powiat – województwo (od 1999 r., 16 województw). Rada gminy, rada powiatu i sejmik UCHWALAJĄ, wójt (burmistrz, prezydent miasta), zarząd ze starostą i zarząd z marszałkiem WYKONUJĄ. Zadania własne są dla mieszkańców (woda, śmieci, szkoły podstawowe), zlecone gmina robi w imieniu państwa (dowody, wybory). Wojewoda to przedstawiciel RZĄDU, marszałek to SAMORZĄD. BIP – strona urzędu, profil zaufany – podpis w internecie, budżet obywatelski – mieszkańcy decydują, na co wydać część pieniędzy gminy. Czytaj uważnie NIE i TYLKO – sprawdź każde słowo w szeregu. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
- sad:{id:'sad',key:'wos-sady-trybunaly-v1',title:'Sądy i trybunały',subject:'WOS',sub:'kartkówka pt. 11.12 · „Dziś i jutro”, rozdział III, temat 5',icon:'⚖️',color:'var(--c)',decor:['C','T','A','G'],topics:SAD_TOPICS,lessons:SAD_LESSONS,cards:SAD_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SAD_PLAN,news:{lesson:'sdstr',label:'Nowa lekcja · 2 minuty',title:'Sądy i trybunały w 2 minuty',text:'Kto sądzi, gdzie się odwołać i czym różni się Trybunał Konstytucyjny od Trybunału Stanu.'},
+ sad:{id:'sad',key:'wos-sady-trybunaly-v1',title:'Sądy i trybunały',subject:'WOS',sub:'kartkówka pt. 18.12 (przełożona) · „Dziś i jutro”, rozdział III, temat 5',icon:'⚖️',color:'var(--c)',decor:['C','T','A','G'],topics:SAD_TOPICS,lessons:SAD_LESSONS,cards:SAD_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SAD_PLAN,news:{lesson:'sdstr',label:'Nowa lekcja · 2 minuty',title:'Sądy i trybunały w 2 minuty',text:'Kto sądzi, gdzie się odwołać i czym różni się Trybunał Konstytucyjny od Trybunału Stanu.'},
    tip:'codziennie jedna krótka runda według planu. Najważniejsze: sądy i trybunały to władza sądownicza; zasady: dwuinstancyjność (odwołanie wyżej), niezależność SĄDÓW (nikt nie zmienia wyroków), niezawisłość SĘDZIÓW (żadnych nacisków; immunitet, nieusuwalność, bez partii). Hierarchia: rejonowy → okręgowy → apelacyjny → Sąd Najwyższy; spór z urzędem → WSA, potem NSA. Trybunał Konstytucyjny ocenia PRZEPISY, Trybunał Stanu sądzi najwyższych URZĘDNIKÓW. Na kartkówce czytaj uważnie słowa NIE i TYLKO – sprawdź każde słowo w szeregu. Dzień przed kartkówką zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  pit:{id:'pit',key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'sprawdzian śr. 9.12 · twierdzenie Pitagorasa i zastosowania, podręcznik s. 79–92',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_VIS,lessons:PIT_LESS_VIS,cards:PIT_CARDS,examName:'Sprawdzian próbny',examPer:2,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
    tip:'sprawdzian w środę 9.12: twierdzenie Pitagorasa i jego zastosowanie. Codziennie jedna krótka runda według planu. Zapamiętaj: a² + b² = c², c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, więc na końcu pierwiastek: c² = 25 → c = 5. Przeciwprostokątna – dodajesz, przyprostokątna – odejmujesz. W zadaniu z treścią zawsze zacznij od rysunku i znajdź trójkąt prostokątny: w rombie połowy przekątnych, w trapezie (a − b) : 2, w trójkącie równoramiennym połowa podstawy. Wynik z pierwiastkiem podaj też w przybliżeniu, np. √13 ≈ 3,6. Wynik „nieładny” zostaw z pierwiastkiem albo uprość: √20 = 2√5. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
