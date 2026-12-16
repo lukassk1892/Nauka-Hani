@@ -120,16 +120,17 @@ async function pushDay(){
 }
 
 /* zaległe punkty planów do sprawdzianów (dla taty i raportu) */
-function planOverdue(){const out=[];try{Object.keys(SUBJECTS).forEach(id=>{const P=window.planStatus&&window.planStatus(id);if(P)P.over.forEach(x=>out.push({s:SUBJECTS[id].subject,d:x.d,t:x.txt}));});}catch(e){}return out;}
+function planOverdue(){const out=[];try{window.upcomingIds().forEach(id=>{const P=window.planStatus&&window.planStatus(id);if(P)P.over.forEach(x=>out.push({s:SUBJECTS[id].subject,d:x.d,t:x.txt}));});}catch(e){}return out;}
 /* ---------- dane rodziny (nagrody, zgłoszenia, wydarzenia) – kopia w nh-fam ---------- */
 async function loadFamily(){
-  const [rw,cl,ev,fm,mb]=await Promise.all([
+  const [rw,cl,ev,fm,mb,ts]=await Promise.all([
     sb.from('rewards').select('*').order('price'),
     sb.from('claims').select('*').order('created_at',{ascending:false}),
     sb.from('events').select('*').order('created_at',{ascending:false}).limit(200),
     sb.from('families').select('*').single(),
-    sb.from('members').select('*')]);
-  const fam={rewards:rw.data||[],claims:cl.data||[],events:ev.data||[],family:fm.data||null,members:mb.data||[],at:Date.now()};
+    sb.from('members').select('*'),
+    sb.from('events').select('*').eq('kind','test').order('created_at')]);
+  const fam={rewards:rw.data||[],claims:cl.data||[],events:ev.data||[],family:fm.data||null,members:mb.data||[],tests:ts.data||(FAM().tests||[]),at:Date.now()};
   if(!rw.error)jSet('nh-fam',fam);
   return jGet('nh-fam',fam);
 }
@@ -176,6 +177,8 @@ function badges(){
    Joker (do v50) zastąpiła różowa kartka z aplikacji (klucz rozowa-kartka-v1); stare jokery przenosimy do kartek. */
 /* misja od taty (plan dnia, v77): events kind 'mission', day, message = id przedmiotu ('' = anuluj); liczy się ostatnia */
 window.NH_MISSION=k=>{const e=FAM().events.filter(x=>x.kind==='mission'&&x.day===k).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))[0];return e&&e.message?e.message:null;};
+/* 16.12.2026: terminy sprawdzianów od taty – message 'id|done' / 'id|moved' (day = nowa data) / 'id|nodate'; ostatni wpis wygrywa */
+window.NH_TESTS=()=>{const o={};(FAM().tests||[]).slice().sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)).forEach(e=>{const [id,st]=String(e.message||'').split('|');if(id&&st)o[id]={st,day:e.day||null};});return o;};
 window.NH_FREE=()=>FAM().events.filter(e=>e.kind==='dayoff'&&e.day).map(e=>e.day);
 function migrateJokers(){
   const g=gLoad();if(!g.jok||!g.jok.length||!window.rkLoad)return;
@@ -385,19 +388,80 @@ function parentPlan(kid,days,t,gi,subjTxt){
       E('div',{class:'typed',style:'margin-top:8px'},E('small',{},'Wybrany przedmiot będzie pierwszą misją Hani (zamiast najbliższego sprawdzianu).'),...cur,sel,
         E('div',{class:'nh-btns'},window.btn('fixbtn','Na dziś',ev=>setM(today,sel.value)(ev)),window.btn('fixbtn','Na jutro',ev=>setM(tom,sel.value)(ev))))));
 }
+/* ---------- 16.12.2026: najbliższe sprawdziany, gotowość i pytanie „czy się odbyło?” ---------- */
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const subjShort=S=>S.subject.replace(/^Język /,'').replace(/^./,c=>c.toUpperCase());
+const fem=k=>/^(kartkówka|poprawa|odpowiedź)/.test(k);
+async function setTest(id,st,day){const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'test',day:day||null,message:id+'|'+st});if(error)throw error;}
+function dateBox(id,kid,days,onDone){
+  const di=E('input',{type:'date',class:'nh-date',min:dayKey(Date.now()+864e5),'aria-label':'Nowa data'});
+  return E('div',{class:'nh-datebox',hidden:''},E('small',{},'Nowa data:'),di,
+    window.btn('fixbtn','Zapisz datę',async ev=>{if(!di.value){alertBox('Wybierz datę.');return;}ev.target.disabled=true;try{await setTest(id,'moved',di.value);alertBox('Zapisane: nowy termin '+window.dateTxt(di.value)+'.');}catch(e){alertBox(e.message||String(e));}await loadFamily();renderParent(kid,days);}));}
+function askBox(kid,days){const ids=window.askIds();if(!ids.length)return null;
+  const go=(id,st,day,msg)=>async ev=>{ev.target.disabled=true;try{await setTest(id,st,day);alertBox(msg);}catch(e){alertBox(e.message||String(e));}await loadFamily();renderParent(kid,days);};
+  return E('section',{class:'nh-ask'},E('h3',{},'❓ Czy się odbyło?'),
+    E('p',{class:'hint'},'Zapytaj Hanię i zaznacz. „Tak” – temat znika z ekranu Hani i stąd. „Przełożone” – zostaje z nowym terminem.'),
+    ...ids.map(id=>{const S=SUBJECTS[id],n=window.testIn0(S),k=window.testKind(S),d=window.dateOf(S),db=dateBox(id,kid,days);
+      return E('div',{class:'nh-askrow'},
+        E('b',{},window.subjIco(S)+' Czy '+k+' „'+subjShort(S)+' · '+S.title+'” się '+(fem(k)?'odbyła':'odbył')+'?'),
+        E('small',{},'Termin: '+window.dateTxt(d)+' ('+(n===0?'dziś':n===-1?'wczoraj':(-n)+' dni temu')+')'),
+        E('div',{class:'nh-btns'},
+          window.btn('fixbtn nh-yes','✅ Tak, '+(fem(k)?'odbyła':'odbył')+' się',go(id,'done',d,'Zapisane. Temat przechodzi do Archiwum.')),
+          window.btn('fixbtn','📅 Przełożone',ev=>{db.hidden=!db.hidden;}),
+          window.btn('fixbtn','🤷 Przełożone, nie wiem na kiedy',go(id,'nodate',null,'Zapisane. Temat zostaje u Hani bez daty.'))),db);}));}
+function upBox(kid,days){const ask=window.askIds(),ids=window.upcomingIds().filter(id=>!ask.includes(id));
+  return E('section',{class:'nh-up'},E('h3',{},'📅 Najbliższe sprawdziany i kartkówki'),
+    ids.length?null:E('p',{class:'hint'},'Nie ma zapisanych sprawdzianów. Gdy Hania dostanie nowy temat, wyślij zdjęcia stron do Claude.'),
+    ...ids.map(id=>{const r=window.readyInfo(id),S=r.S,k=window.testKind(S),db=dateBox(id,kid,days);
+      const when=r.n==null?'termin nieznany':window.whenTxt(r.n)+' · '+window.dateTxt(window.dateOf(S));
+      return E('div',{class:'nh-upc lvl-'+r.lvl},
+        E('div',{class:'nh-uph'},E('span',{class:'nh-upi','aria-hidden':'true'},window.subjIco(S)),
+          E('div',{class:'nh-upt'},E('b',{},subjShort(S)+' · '+S.title),E('small',{},cap(k)+' '+when)),
+          E('span',{class:'nh-upr'},window.READY_TXT[r.lvl])),
+        E('div',{class:'bar'},E('i',{style:`width:${r.m}%;background:${r.lvl==='g'?'var(--t)':r.lvl==='y'?'var(--warn)':'var(--a)'}`})),
+        E('small',{},'Opanowane zadania: '+r.done+'/'+r.total+' ('+r.m+'%) · '+(r.exam?'próbny: rekord '+r.exam+'%'+(r.exLast!=null&&r.exLast!==r.exam?', ostatnio '+r.exLast+'%':''):'próbnego jeszcze nie pisała')),
+        E('small',{},'Ostatnio ćwiczyła: '+window.agoDays(r.last)+' · 7 dni: '+r.q7+' '+window.zadTxtG(r.q7)+(r.over?' · zaległe w planie: '+r.over:'')),
+        r.todo.length?E('small',{class:'nh-todo'},'👉 Jeszcze: '+r.todo.join('; ')):null,
+        E('div',{class:'nh-btns'},window.btn('fixbtn','📅 Zmień termin',()=>{db.hidden=!db.hidden;}),
+          window.btn('fixbtn','✅ Już się '+(fem(k)?'odbyła':'odbył'),async ev=>{ev.target.disabled=true;try{await setTest(id,'done',window.dateOf(S)||dayKey(Date.now()));alertBox('Zapisane. Temat przechodzi do Archiwum.');}catch(e){alertBox(e.message||String(e));}await loadFamily();renderParent(kid,days);})),
+        db);}),
+    E('small',{class:'hint'},'🟢 gotowa = opanowane ≥75% zadań i próbny ≥80% · 🔴 = opanowane <40%. Opanowane = ostatnia odpowiedź na zadanie dobra.'));}
+function histBox(wk,max,today,rkSet,pdm,gi,D){
+  const lw=window.wkStart(Date.now()),pw=window.wkAdd(lw,-7);
+  const past=Object.keys(SUBJECTS).filter(id=>{const S=SUBJECTS[id];if(!window.hasQs(S)||S.hidden)return false;const n=window.testIn(S);return n!=null&&n<0;})
+    .map(id=>[id,window.testIn0(SUBJECTS[id])]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  const ov=planOverdue(),hard=D?D.subs.flatMap(x=>x.hard.map(hh=>({...hh,sub:x.S.subject}))).sort((a,b)=>(b.weak-a.weak)||(b.bad-a.bad)).slice(0,6):[];
+  let td=[];try{td=window.tDays(7).slice().reverse().filter(d=>d.list.length);}catch(e){}
+  return E('details',{class:'eps nh-hist'},E('summary',{},'📜 Historia nauki'),
+    E('section',{class:'tcard'},E('span',{class:'label'},'Tydzień Hani'),
+      E('b',{},'Ten tydzień ('+window.wkRange(lw)+')'),...window.wkLines(lw).map(x=>E('small',{},x)),
+      E('b',{style:'margin-top:6px'},'Poprzedni ('+window.wkRange(pw)+')'),...window.wkLines(pw).map(x=>E('small',{},x)),
+      E('small',{class:'hint'},'Hania dostaje takie podsumowanie w swojej aplikacji raz w tygodniu (w niedzielę od 16:00 albo przy pierwszym otwarciu w nowym tygodniu).')),
+    E('section',{class:'tcard'},E('span',{class:'label'},'Ostatnie 7 dni (minuty)'),
+      E('div',{class:'week'},wk.map(d=>E('div',{class:'wk'+(d.k===today?' today':'')},E('span',{},d.m?String(d.m):''),
+        E('div',{class:'col2'},E('i',{style:`height:${Math.round(d.m/max*100)}%;background:${(window.pdOn&&window.pdOn(d.k)?dHit(d.k,d.m):d.m>=60)?'var(--t)':'var(--warn)'}`})),
+        E('span',{},(rkSet.has(d.k)&&!dHit(d.k,d.m)?'🩷':'')+(window.pdOn&&window.pdOn(d.k)&&dHit(d.k,d.m)?'✓':'')+['Nd','Pn','Wt','Śr','Cz','Pt','Sb'][new Date(d.k+'T12:00').getDay()])))),
+      E('small',{},'Razem '+wk.reduce((s,d)=>s+d.m,0)+' min · ✓ = plan dnia 3/3'+(gi?' · ten tydzień '+gi.wHit+'/7 dni':''))),
+    td.length?E('section',{class:'tcard'},E('span',{class:'label'},'Co robiła (7 dni)'),...td.flatMap(d=>[E('b',{},window.dayLabel(d.k)),
+      ...d.list.map(x=>{const L=window.sessLine(x);return E('small',{},L.time+' '+window.subjNameG(x.subj)+' – '+L.what+' · '+L.dur+' ('+L.res+')');})])):null,
+    ov.length?E('section',{class:'weak'},E('h3',{},'⏳ Zaległe w planie ('+ov.length+')'),
+      E('div',{class:'wchips'},ov.map(x=>E('span',{class:'wchip'},x.s+': '+x.t.replace(/\s*\(.*\)$/,'')+' ('+x.d.slice(8)+'.'+x.d.slice(5,7)+')')))):null,
+    hard.length?E('section',{class:'weak'},E('h3',{},'⚠️ Z czym ma kłopot (najbliższe sprawdziany)'),E('div',{class:'wchips'},hard.map(x=>E('span',{class:'wchip'},x.sub+': '+x.name)))):null,
+    past.length?E('section',{class:'tcard'},E('span',{class:'label'},'Sprawdziany, które już były'),...past.map(id=>{const x=window.pSubj(id),S=SUBJECTS[id];
+      return E('small',{},subjShort(S)+' · '+S.title+' ('+window.dateTxt(window.dateOf(S))+'): '+x.done+'/'+x.total+' opanowanych'+(x.exam?' · próbny '+x.exam+'%':''));})):null);}
 function renderParent(kid,days,live){
+  try{window.applyTests();}catch(e){}
   const f=FAM(),today=dayKey(Date.now()),t=Object.assign({active_min:0,coins:0,rounds:0,subjects:{}},days[today]||{});
   let td=[];try{td=window.tDays(7);}catch(e){}
   const locMin=k=>{const d=td.find(x=>x.k===k);return d?Math.floor(d.ms/60000):0;};
   t.active_min=Math.max(t.active_min,locMin(today));LIVE_MIN=t.active_min;
   const goal=(f.family&&f.family.goal_min)||60;
   const wk=[];for(let i=6;i>=0;i--){const k=dayKey(Date.now()-i*864e5);wk.push({k,m:Math.max((days[k]||{}).active_min||0,locMin(k))});}
-  const max=Math.max(goal,...wk.map(d=>d.m));
+  const max=Math.max(goal,...wk.map(d=>d.m),1);
   let D=null;try{D=window.pData();}catch(e){}
   const gi=(()=>{try{return window.gInfo();}catch(e){return null;}})();
   const pdm=!!(window.pdOn&&window.pdOn(today));
   const rkSet=new Set((()=>{try{return window.rkLoad().d;}catch(e){return [];}})());
-  const hard=D?D.subs.flatMap(x=>x.hard.map(hh=>({...hh,sub:x.S.subject}))).sort((a,b)=>(b.weak-a.weak)||(b.bad-a.bad)).slice(0,6):[];
   const pending=f.claims.filter(c=>c.status==='pending'),approved=f.claims.filter(c=>c.status==='approved');
   const props=f.rewards.filter(r=>r.proposed_by_child&&!r.active),active=f.rewards.filter(r=>r.active);
   const subjTxt=Object.entries(t.subjects||{}).filter(([,m])=>m>0).map(([n,m])=>n+' '+m+' min').join(' · ');
@@ -405,22 +469,17 @@ function renderParent(kid,days,live){
   const nt=E('input',{placeholder:'nowa nagroda, np. kino z tatą',maxlength:'60'}),np=E('input',{type:'number',min:'10',step:'10',placeholder:'cena w monetach',inputmode:'numeric'});
   const times=E('input',{value:((f.family&&f.family.remind_times)||[]).join(', '),placeholder:'16:00, 17:30, 19:00'});
   const rep=E('input',{value:(f.family&&f.family.report_time)||'21:00',placeholder:'21:00'});
+  const sec=(fn,...a)=>{try{return fn(...a);}catch(e){console.warn(e);return null;}};
+  /* zachowaj otwarte rozwijane sekcje po odświeżeniu */
+  const openD=new Set([...document.querySelectorAll('.nh-parent details[open]')].map(d=>d.dataset.k));
+  const dt=(k,...kids)=>{const d=E('details',{class:'eps','data-k':k},...kids);if(openD.has(k))d.open=true;return d;};
+  const hist=sec(histBox,wk,max,today,rkSet,pdm,gi,D);if(hist){hist.dataset.k='hist';if(openD.has('hist'))hist.open=true;}
   show(E('div',{class:'nh-parent'},
     liveBox(),
-    E('header',{class:'hero'},E('div',{},E('h1',{},'Hania dziś'),E('p',{},live?'aktualizuje się na żywo · '+new Date().toTimeString().slice(0,5):'widok rodzica · '+(ME.name||'')))),
-    pdm?parentPlan(kid,days,t,gi,subjTxt):null,
-    pdm?null:E('section',{class:'goal'+(t.active_min>=goal?' done':'')},
-      E('div',{class:'goal-top'},E('span',{class:'label'},'Minuty dziś'),E('span',{class:'goal-fire'},gi&&gi.streak?'🔥 seria '+gi.streak+' '+dniTxt(gi.streak):'')),
-      E('div',{class:'goal-num'},String(t.active_min),E('small',{},' / '+goal+' min')),
-      E('div',{class:'bar'},E('i',{style:`width:${Math.min(100,Math.round(t.active_min/goal*100))}%;background:${t.active_min>=goal?'var(--t)':'var(--warn)'}`})),
-      E('p',{class:'goal-msg'},(gi&&gi.card?'🩷 Dziś różowa kartka (dzień przerwy) · ':'')+(t.rounds?t.rounds+' rund · ':'')+(subjTxt||'dziś jeszcze bez nauki')+' · 🪙 '+t.coins),
-      gi?E('small',{},gi.rkUsed?'🩷 Różowa kartka w tym tygodniu: wykorzystana ('+window.rkWd(gi.rkUsed)+')':'🩷 Różowa kartka w tym tygodniu: jeszcze nie wykorzystana'):null),
-    E('section',{class:'tcard'},E('span',{class:'label'},'Ostatnie 7 dni'),
-      E('div',{class:'week'},wk.map(d=>E('div',{class:'wk'+(d.k===today?' today':'')},E('span',{},d.m?String(d.m):''),
-        E('div',{class:'col2'},E('i',{style:`height:${Math.round(d.m/max*100)}%;background:${(window.pdOn&&window.pdOn(d.k)?dHit(d.k,d.m):d.m>=goal)?'var(--t)':'var(--warn)'}`})),
-        E('span',{},(rkSet.has(d.k)&&!dHit(d.k,d.m)?'🩷':'')+(window.pdOn&&window.pdOn(d.k)&&dHit(d.k,d.m)?'✓':'')+['Nd','Pn','Wt','Śr','Cz','Pt','Sb'][new Date(d.k+'T12:00').getDay()])))),
-      E('small',{},'Razem '+wk.reduce((s,d)=>s+d.m,0)+' min'+(pdm?' · ✓ = plan dnia 3/3':' · cel '+goal+' min dziennie')+(gi?' · ten tydzień '+gi.wHit+'/7 dni':''))),
-    E('button',{class:'tool nh-prevbtn',type:'button',onclick:kidPreview},E('span',{class:'label'},'Podgląd'),E('h3',{},'👀 Aplikacja Hani'),E('span',{},'Zobacz przedmioty, plany i lekcje tak, jak widzi je Hania. Twoje kliknięcia nie zmieniają jej postępów.')),
+    E('header',{class:'hero'},E('div',{},E('h1',{},'Postępy Hani'),E('p',{},live?'aktualizuje się na żywo · '+new Date().toTimeString().slice(0,5):'widok rodzica · '+(ME.name||'')))),
+    sec(askBox,kid,days),
+    sec(upBox,kid,days),
+    pdm?sec(parentPlan,kid,days,t,gi,subjTxt):null,
     pending.length||approved.length?E('section',{class:'plan'},E('h3',{},'🎁 Nagrody do decyzji'),
       ...pending.map(c=>E('div',{class:'nh-row'},E('span',{},rewardName(c.reward_id)+' · 🪙 '+c.price),
         window.btn('fixbtn','Zatwierdź',act(async()=>{const {error}=await sb.from('claims').update({status:'approved',decided_at:new Date().toISOString()}).eq('id',c.id);if(error)throw error;})),
@@ -432,22 +491,20 @@ function renderParent(kid,days,live){
         ...['Brawo! 👏','Jestem z Ciebie dumny 💛','Super seria! 🔥'].map(m=>window.btn('fixbtn',m,act(async()=>{const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'cheer',message:m});if(error)throw error;alertBox('Wysłane: '+m);}))),
         ...[10,20,50].map(a=>window.btn('fixbtn','+'+a+' 🪙',act(async()=>{const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'bonus',amount:a,message:'Bonus od taty'});if(error)throw error;alertBox('Dodano '+a+' monet.');}))),
         window.btn('fixbtn','🌴 Dzień wolny dziś',act(async()=>{const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'dayoff',day:today,message:'Dzień wolny'});if(error)throw error;alertBox('Dziś bez przypomnień, seria bezpieczna.');})))),
-    (()=>{const ov=planOverdue();return ov.length?E('section',{class:'weak'},E('h3',{},'⏳ Zaległe w planie ('+ov.length+')'),
-      E('p',{},'Te punkty planu przechodzą na kolejne dni – Hania widzi je na górze planu jako „do nadrobienia”.'),
-      E('div',{class:'wchips'},ov.map(x=>E('span',{class:'wchip'},x.s+': '+x.t.replace(/\s*\(.*\)$/,'')+' ('+x.d.slice(8)+'.'+x.d.slice(5,7)+')')))):null;})(),
-    hard.length?E('section',{class:'weak'},E('h3',{},'⚠️ Z czym ma kłopot'),E('div',{class:'wchips'},hard.map(x=>E('span',{class:'wchip'},x.sub+': '+x.name)))):null,
-    D?E('section',{class:'tcard'},E('span',{class:'label'},'Przedmioty'),...D.subs.map(x=>E('small',{},x.S.subject+': '+x.done+'/'+x.total+' opanowanych'+(x.exam?' · próbny: rekord '+x.exam+'%':'')))):null,
-    E('section',{class:'plan'},E('h3',{},'🪙 Nagrody w skarbonce'),
+    E('button',{class:'tool nh-prevbtn',type:'button',onclick:kidPreview},E('span',{class:'label'},'Podgląd'),E('h3',{},'👀 Aplikacja Hani'),E('span',{},'Zobacz przedmioty, plany i lekcje tak, jak widzi je Hania. Twoje kliknięcia nie zmieniają jej postępów.')),
+    hist,
+    dt('rew',E('summary',{},'🪙 Nagrody w skarbonce ('+active.length+')'+(props.length?' · 💡 '+props.length+' propozycje Hani':'')),
+      E('section',{class:'plan',style:'margin-top:8px'},
       ...active.map(r=>E('div',{class:'nh-row'},E('span',{},r.title+' · 🪙 '+r.price),window.btn('fixbtn','Usuń',act(async()=>{const {error}=await sb.from('rewards').update({active:false,proposed_by_child:false}).eq('id',r.id);if(error)throw error;})))),
       ...props.map(r=>E('div',{class:'nh-row'},E('span',{},'💡 Hania proponuje: '+r.title+' · 🪙 '+r.price),
         window.btn('fixbtn','Dodaj',act(async()=>{const {error}=await sb.from('rewards').update({active:true}).eq('id',r.id);if(error)throw error;})),
         window.btn('fixbtn','Nie',act(async()=>{const {error}=await sb.from('rewards').delete().eq('id',r.id);if(error)throw error;})))),
       E('div',{class:'typed'},nt,np,window.btn('check','Dodaj nagrodę',act(async()=>{const tt=nt.value.trim(),p=parseInt(np.value,10);if(!tt||!(p>0))throw new Error('Wpisz nazwę i cenę.');
         const {error}=await sb.from('rewards').insert({family_id:ME.family_id,title:tt,price:p});if(error)throw error;}))),
-      E('small',{class:'hint'},'Podpowiedź: 1 moneta to ok. 1 minuta nauki. Np. 100 – mała przyjemność, 200 – wieczór filmowy, 400 – wyjście, 1500 – duża nagroda.')),
+      E('small',{class:'hint'},'Podpowiedź: 1 moneta to ok. 1 minuta nauki. Np. 100 – mała przyjemność, 200 – wieczór filmowy, 400 – wyjście, 1500 – duża nagroda.'))),
     pushButton(),
-    E('details',{class:'eps'},E('summary',{},'⚙️ Godziny przypomnień'),
-      E('div',{class:'typed',style:'margin-top:8px'},E('small',{},'Przypomnienia dla Hani (tylko gdy brakuje minut):'),times,E('small',{},'Twój raport wieczorny:'),rep,
+    dt('set',E('summary',{},'⚙️ Godziny przypomnień'),
+      E('div',{class:'typed',style:'margin-top:8px'},E('small',{},'Przypomnienia dla Hani (tylko gdy plan dnia nie jest zrobiony):'),times,E('small',{},'Twój raport wieczorny:'),rep,
         window.btn('check','Zapisz',act(async()=>{const tm=times.value.split(/[ ,;]+/).filter(Boolean);if(!tm.every(x=>/^\d{1,2}:\d{2}$/.test(x))||!/^\d{1,2}:\d{2}$/.test(rep.value.trim()))throw new Error('Wpisz godziny jak 16:00.');
           const {error}=await sb.from('families').update({remind_times:tm.map(x=>x.padStart(5,'0')),report_time:rep.value.trim().padStart(5,'0')}).eq('id',ME.family_id);if(error)throw error;alertBox('Zapisane.');})))),
     window.btn('ghost','Odśwież',parentHome),
