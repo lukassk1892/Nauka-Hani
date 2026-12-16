@@ -461,6 +461,9 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .e8pi{flex:none;width:46px;height:46px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-size:1.2rem;font-weight:800}
 .e8pl{display:grid;gap:5px;flex:1;min-width:0}.e8pl b{font-size:.95rem}.e8pl small{color:var(--muted);font-size:.8rem}
 .e8pl .bar i{background:var(--a)}
+.e8seek{height:14px!important;cursor:pointer}
+.e8ctl{display:flex;gap:8px}.e8back{flex:1;border:2px solid var(--a);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;font-weight:700;cursor:pointer}
+.q.pre{white-space:pre-line}
 .e8sec{display:grid;gap:8px;margin:14px 0}
 .e8row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit;font-weight:600}
 .e8row.done{border-color:var(--t);background:var(--t-soft)}
@@ -6815,24 +6818,24 @@ const E8M_TOPICS=[
   {t:'mc',n:'Zadanie 1.',img:'e8/m1.png',q:'Test z matematyki ma 40 zadań. Diagram pokazuje procentowy podział zadań na działy. Ile zadań jest z arytmetyki?',o:['14','18','26','35'],e:'Arytmetyka: 100% − 20% − 25% − 15% − 5% = 35%. 35% z 40 = 14.',k:'mstat'},
   {t:'mc',n:'Zadanie 2.',q:'Ola otwiera szafkę kodem YXXY. X to największy wspólny dzielnik liczb 18 i 27, a Y to najmniejsza wspólna wielokrotność liczb 2 i 4. Jaki to kod?',o:['4994','4334','8338','8998'],e:'NWD(18, 27) = 9, NWW(2, 4) = 4 → kod 4994.',k:'mlicz'},
   {t:'mc',n:'Zadanie 3.',q:'Która z liczb jest równa 0?\nw = √(100 − 64) − 2\nx = 12 − √(64 + 36)\ny = √(25 − 16) − 3\nz = 7 − √(9 + 16)',o:['y','w','x','z'],e:'y = √9 − 3 = 0. Dla porównania: w = 6 − 2 = 4, x = 12 − 10 = 2, z = 7 − 5 = 2.',k:'mlicz'},
-  {t:'mc',n:'Zadanie 4.',q:'Wartość wyrażenia 2⁵ · 3 · 3⁴ · 2³ jest równa wartości wyrażenia:',o:['2⁸ · 3⁵','4⁸ · 9⁵','2¹⁵ · 3⁴','4¹⁵ · 9⁴'],e:'Te same podstawy – dodajemy wykładniki: 2⁵ · 2³ = 2⁸, 3¹ · 3⁴ = 3⁵.',k:'mlicz'},
+  {t:'mc',n:'Zadanie 4.',q:'Wartość wyrażenia\n2⁵ · 3 · 3⁴ · 2³\njest równa wartości wyrażenia:',o:['2⁸ · 3⁵','4⁸ · 9⁵','2¹⁵ · 3⁴','4¹⁵ · 9⁴'],e:'Te same podstawy – dodajemy wykładniki: 2⁵ · 2³ = 2⁸, 3¹ · 3⁴ = 3⁵.',k:'mlicz'},
   {t:'mc',n:'Zadanie 5.',q:'W hodowli kocur kosztuje x zł, a kotka y zł. Janek kupił kocura ze zniżką 40% i kotkę ze zniżką 20%. Które wyrażenie opisuje, ile zapłacił?',o:['0,6x + 0,8y','0,4x + 0,2y','0,2x + 0,4y','0,8x + 0,6y'],e:'Zniżka 40% → płaci 60% ceny (0,6x). Zniżka 20% → 80% ceny (0,8y).',k:'mproc'},
   {t:'ab',n:'Zadanie 6.',fill:true,q:'W pudełku było 11 kul z numerami od 1 do 11. Wylosowano 5 kul. Suma liczb na DOWOLNYCH dwóch kulach, które zostały, jest parzysta. Po losowaniu zostały wyłącznie kule z liczbami …, a suma liczb na 5 wylosowanych kulach jest równa …',g:[{o:['nieparzystymi','parzystymi'],c:0},{o:['30','36'],c:0}],e:'Zostało 6 kul – parzystych jest tylko 5, więc zostały nieparzyste (1, 3, 5, 7, 9, 11). Wylosowano 2 + 4 + 6 + 8 + 10 = 30.',k:'mlicz'},
   {t:'mc',n:'Zadanie 7.',q:'Do 10 koszy włożono łącznie 400 jabłek i pomarańczy. W każdym koszu jest tyle samo owoców, a jabłek jest o 6 więcej niż pomarańczy. Ile jabłek jest łącznie we wszystkich koszach?',o:['230','210','240','260'],e:'W koszu 40 owoców: j + (j − 6) = 40 → j = 23. Razem 23 · 10 = 230.',k:'malg'}
  ]},
  {id:'m26b',base:'T',mark:'2',name:'Zadania zamknięte 8–14',pages:'ok. 12 min · kartka i długopis',qs:[
-  {t:'ab',n:'Zadanie 8.',fill:true,q:'Sumę S = 1 + 2 + 3 + … + n można obliczyć ze wzoru S = ½ · n(n + 1). Suma liczb od 1 do 100 jest równa …, a wzór po przekształceniu ma postać …',g:[{o:['5001','5050'],c:1},{o:['S = ½n² + 1','S = ½n² + ½n'],c:1}],e:'½ · 100 · 101 = 5050. ½ · n(n + 1) = ½n² + ½n.',k:'malg'},
+  {t:'ab',n:'Zadanie 8.',fill:true,q:'Sumę S = 1 + 2 + 3 + … + n można obliczyć ze wzoru:\nS = ½ · n(n + 1)\nSuma liczb od 1 do 100 jest równa …, a wzór po przekształceniu ma postać …',g:[{o:['5001','5050'],c:1},{o:['S = ½n² + 1','S = ½n² + ½n'],c:1}],e:'½ · 100 · 101 = 5050. ½ · n(n + 1) = ½n² + ½n.',k:'malg'},
   {t:'mc',n:'Zadanie 9.',q:'Średnia arytmetyczna liczb x i y jest równa 4, a średnia liczb x, y, z jest równa 5. Ile wynosi z?',o:['7','4','5','6'],e:'x + y = 8, x + y + z = 15 → z = 7.',k:'mstat'},
   {t:'pf',n:'Zadanie 10.',q:'Dany jest trójkąt równoboczny o boku 2 cm.',st:[['Wysokość tego trójkąta jest równa √3 cm.',true],['Pole tego trójkąta jest równe √3 cm².',true]],e:'h = a√3/2 = √3 cm. P = a²√3/4 = 4√3/4 = √3 cm².',k:'mgeo'},
   {t:'mc',n:'Zadanie 11.',q:'Kąty czworokąta to α, β, γ, δ. Kąt β jest o 70° większy od α, kąt γ jest dwa razy większy od α, a δ jest kątem prostym. Ile wynosi β?',o:['120°','50°','85°','155°'],e:'α + (α + 70°) + 2α + 90° = 360° → 4α = 200° → α = 50°, β = 120°.',k:'mgeo'},
   {t:'pf',n:'Zadanie 12.',img:'e8/m12.png',q:'Wieża widokowa W jest 3 km na północ i 4 km na zachód od schroniska S. Muzeum M jest 5 km na wschód od schroniska.',st:[['Odległość w linii prostej schroniska od muzeum jest równa odległości schroniska od wieży widokowej.',true],['Odległość w linii prostej muzeum od wieży widokowej jest mniejsza niż 10 km.',true]],e:'SW = √(3² + 4²) = 5 km = SM. MW = √(9² + 3²) = √90 ≈ 9,5 km < 10 km.',k:'mgeo'},
-  {t:'mc',n:'Zadanie 13.',img:'e8/m13.png',q:'Przekątna AD dzieli pięciokąt ABCDE na trójkąt ADE i kwadrat ABCD. Pole trójkąta ADE = 28, a wysokość z wierzchołka E na bok AD = 7. Pole kwadratu ABCD jest równe:',o:['64','16','32','49'],e:'½ · AD · 7 = 28 → AD = 8. Pole kwadratu = 8² = 64.',k:'mgeo'},
+  {t:'mc',n:'Zadanie 13.',img:'e8/m13.png',q:'Przekątna AD dzieli pięciokąt ABCDE na trójkąt ADE i kwadrat ABCD. \nPole trójkąta ADE = 28\nWysokość z wierzchołka E na bok AD = 7\nPole kwadratu ABCD jest równe:',o:['64','16','32','49'],e:'½ · AD · 7 = 28 → AD = 8. Pole kwadratu = 8² = 64.',k:'mgeo'},
   {t:'mc',n:'Zadanie 14.',img:'e8/m14.png',q:'Trzy jednakowe sześciany o krawędzi 5 ustawiono jeden na drugim. Pole powierzchni całkowitej powstałego prostopadłościanu jest równe:',o:['350','375','400','450'],e:'Prostopadłościan 5 × 5 × 15: 2 · 25 + 4 · 75 = 50 + 300 = 350.',k:'mbry'}
  ]},
  {id:'m26c',base:'C',mark:'3',name:'Zadania otwarte 15–17 (z tatą)',pages:'ok. 25 min · rozwiązujesz na kartce',qs:[
   {t:'open',n:'Zadanie 15.',dad:1,q:'Do origami Ela przygotowała łącznie 160 kartek w czterech kolorach: białym, niebieskim, zielonym lub czerwonym. Białych było 37. Niebieskich było 1,5 raza więcej niż czerwonych, a zielonych o 10 mniej niż czerwonych. Oblicz, ile kartek niebieskich przygotowała Ela. Zapisz obliczenia.',pts:['Poprawne równanie lub wyrażenie, np. x + 1,5x + (x − 10) + 37 = 160 (x – kartki czerwone)','Dobry wynik: 57 kartek niebieskich (z obliczeniami)'],e:'x + 1,5x + x − 10 + 37 = 160 → 3,5x = 133 → x = 38 czerwonych. Niebieskich: 1,5 · 38 = 57.',k:'malg'},
   {t:'open',n:'Zadanie 16.',dad:1,q:'Z Polanki do Dębiny prowadzi droga przez Jodłowo o długości 123 km. Odcinek Polanka–Jodłowo ma 48 km i samochód przejechał go w 40 minut. Odcinek Jodłowo–Dębina pokonał z tą samą prędkością. Uzasadnij, że przejazd z Jodłowa do Dębiny trwał dłużej niż godzinę. Zapisz obliczenia.',pts:['Prędkość: 48 km w 40 min (⅔ h) → 72 km/h (albo: w 1 h przejedzie 72 km)','Druga część drogi: 123 − 48 = 75 km','Wniosek: 75 km > 72 km, więc jazda trwała dłużej niż 1 h (62,5 min)'],e:'v = 48 : ⅔ = 72 km/h. Jodłowo–Dębina: 75 km. t = 75 : 72 h ≈ 1,04 h = 62,5 min > 1 h.',k:'mpred'},
-  {t:'open',n:'Zadanie 17.',dad:1,q:'Na Dniu Sportu były 3 turnieje; każde dziecko grało w dokładnie jednym. Piłka nożna: 15 dziewcząt, 46 chłopców. Taniec: 65 dziewcząt, 16 chłopców. Tenis stołowy: ? dziewcząt, 34 chłopców. Dziewcząt było łącznie o 8 więcej niż chłopców. Oblicz, ile procent wszystkich uczestników stanowią dzieci z turnieju tenisa stołowego. Zapisz obliczenia.',pts:['Liczba wszystkich dziewcząt LUB wszystkich uczestników (chłopcy: 96, dziewczęta: 104)','Uczestnicy razem (200) i dzieci w tenisie (24 + 34 = 58)','Dobry wynik: 29%'],e:'Chłopcy: 46 + 16 + 34 = 96, dziewczęta: 104, razem 200. W tenisie: 104 − 15 − 65 = 24 dziewczęta + 34 chłopców = 58. 58 : 200 = 29%.',k:'mproc'}
+  {t:'open',n:'Zadanie 17.',dad:1,q:'Na Dniu Sportu były 3 turnieje; każde dziecko grało w dokładnie jednym. \n• piłka nożna: 15 dziewcząt, 46 chłopców\n• taniec: 65 dziewcząt, 16 chłopców\n• tenis stołowy: ? dziewcząt, 34 chłopców\nDziewcząt było łącznie o 8 więcej niż chłopców. Oblicz, ile procent wszystkich uczestników stanowią dzieci z turnieju tenisa stołowego. Zapisz obliczenia.',pts:['Liczba wszystkich dziewcząt LUB wszystkich uczestników (chłopcy: 96, dziewczęta: 104)','Uczestnicy razem (200) i dzieci w tenisie (24 + 34 = 58)','Dobry wynik: 29%'],e:'Chłopcy: 46 + 16 + 34 = 96, dziewczęta: 104, razem 200. W tenisie: 104 − 15 − 65 = 24 dziewczęta + 34 chłopców = 58. 58 : 200 = 29%.',k:'mproc'}
  ]},
  {id:'m26d',base:'G',mark:'4',name:'Zadania otwarte 18–20 (z tatą)',pages:'ok. 25 min · rozwiązujesz na kartce',qs:[
   {t:'open',n:'Zadanie 18.',dad:1,img:'e8/m18.png',q:'Sześcian ABCDEFGH ma krawędź a. Punkt S jest środkiem krawędzi DH. Punkty A, C, D, S są wierzchołkami ostrosłupa. Oblicz, ile razy objętość ostrosłupa ACDS jest mniejsza od objętości sześcianu. Zapisz obliczenia.',pts:['Poprawny wzór na objętość ostrosłupa: ⅓ · ½a² · ½a','Wynik: 12 razy mniejsza (z obliczeniami na literach, nie na przykładzie)'],e:'V sześcianu = a³. Podstawa ACD = ½a², wysokość DS = ½a. V ostrosłupa = ⅓ · ½a² · ½a = a³/12 → 12 razy mniejsza.',k:'mbry'},
@@ -6945,22 +6948,27 @@ function e8Map(){const d=e8Load().diag;
   if(q&&q.parts.every(p=>p.o))q.sel=sel||[...q.parts[0].o].sort();});
 /* nagranie: na teście startowym leci raz (każdy tekst jest w nim powtórzony, jak na egzaminie), w treningu bez limitu */
 let E8A=null;
-function e8Stop(){if(E8A){try{E8A.pause();}catch(e){}E8A=null;}}
+function e8Stop(){if(E8A){try{E8A.pause();if(/^blob:/.test(E8A.src))URL.revokeObjectURL(E8A.src);}catch(e){}E8A=null;}}
 const e8Time=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function e8Aud(q){
-  const once=!!(R&&R.diag),used=once&&R.aud&&R.aud[q.id];
-  const a=new Audio(q.aud);a.preload='auto';E8A=a;
-  const ico=h('span',{class:'e8pi','aria-hidden':'true'},used?'✓':'▶'),lab=h('b',{},used?'Nagranie już było – odpowiedz z pamięci':'Odtwórz nagranie'),fill=h('i',{style:'width:0'}),tm=h('small',{},'');
-  const b=h('button',{class:'e8play',type:'button','aria-label':'Nagranie',onclick:()=>{
-    if(b.disabled)return;
-    if(a.paused){a.play().then(()=>{},()=>{lab.textContent='Nie udało się włączyć nagrania – sprawdź internet i dotknij jeszcze raz';});}
-    else a.pause();}},ico,h('span',{class:'e8pl'},lab,h('span',{class:'bar'},fill),tm));
-  if(used)b.disabled=true;
-  a.addEventListener('play',()=>{ico.textContent='❚❚';lab.textContent='Słuchaj… każdy tekst usłyszysz dwa razy';if(once){R.aud=R.aud||{};R.aud[q.id]=1;}});
+  /* v85 (16.12): na prośbę Łukasza bez blokady – pauza, cofnij 10 s, przesuwanie paskiem, słuchanie od nowa */
+  /* plik wczytany w całości (blob) – cofanie i przewijanie działa na każdym serwerze */
+  const a=new Audio();a.preload='auto';E8A=a;let ready=false,want=false;
+  const setSrc=u=>{a.src=u;ready=true;if(want&&E8A===a)play();};
+  fetch(q.aud).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(bl=>setSrc(URL.createObjectURL(bl))).catch(()=>setSrc(q.aud));
+  const ico=h('span',{class:'e8pi','aria-hidden':'true'},'▶'),lab=h('b',{},'Odtwórz nagranie'),fill=h('i',{style:'width:0'}),tm=h('small',{},'');
+  const bar=h('span',{class:'bar e8seek',role:'slider','aria-label':'Przewiń nagranie'},fill);
+  const seek=e=>{e.stopPropagation();if(!a.duration||!isFinite(a.duration))return;const r=bar.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;a.currentTime=Math.max(0,Math.min(1,x/r.width))*a.duration;};
+  bar.addEventListener('click',seek);
+  const play=()=>{if(!ready){want=true;lab.textContent='Wczytuję nagranie…';return Promise.resolve();}return a.play().then(()=>{},()=>{lab.textContent='Nie udało się włączyć nagrania – sprawdź internet i dotknij jeszcze raz';});};
+  const b=h('button',{class:'e8play',type:'button','aria-label':'Odtwórz lub zatrzymaj nagranie',onclick:e=>{if(e.target.closest('.e8seek'))return;if(a.paused){if(a.ended)a.currentTime=0;play();}else a.pause();}},ico,h('span',{class:'e8pl'},lab,bar,tm));
+  const back=h('button',{class:'e8back',type:'button','aria-label':'Cofnij o 10 sekund',onclick:()=>{if(ready)a.currentTime=Math.max(0,(a.currentTime||0)-10);if(a.paused)play();}},'⏪ 10 s');
+  const again=h('button',{class:'e8back',type:'button','aria-label':'Od początku',onclick:()=>{if(ready)a.currentTime=0;play();}},'⏮ od początku');
+  a.addEventListener('play',()=>{ico.textContent='❚❚';lab.textContent='Słuchaj… każdy tekst usłyszysz dwa razy';});
   a.addEventListener('pause',()=>{if(!a.ended){ico.textContent='▶';lab.textContent='Pauza – dotknij, żeby słuchać dalej';}});
-  a.addEventListener('ended',()=>{ico.textContent=once?'✓':'↻';lab.textContent=once?'Koniec nagrania – teraz odpowiedz':'Koniec – dotknij, żeby posłuchać jeszcze raz';if(once)b.disabled=true;});
+  a.addEventListener('ended',()=>{ico.textContent='↻';lab.textContent='Koniec – dotknij, żeby posłuchać jeszcze raz';});
   a.addEventListener('timeupdate',()=>{if(a.duration&&isFinite(a.duration)){fill.style.width=(a.currentTime/a.duration*100)+'%';tm.textContent=e8Time(a.currentTime)+' / '+e8Time(a.duration);}});
-  return h('div',{class:'e8aud'},b,h('small',{class:'hint'},once?'Jak na egzaminie: nagranie włączasz raz, a każdy tekst jest w nim powtórzony. Przeczytaj najpierw zadanie, potem włącz.':'Trening: słuchaj tyle razy, ile chcesz.'));}
+  return h('div',{class:'e8aud'},b,h('div',{class:'e8ctl'},back,again),h('small',{class:'hint'},'Każdy tekst jest w nagraniu dwa razy. Coś Cię rozproszyło? Cofnij o 10 sekund albo dotknij paska.'));}
 /* tekst do zadań (fragment lektury, artykuł) – rozwijany, przewijany w ramce */
 function e8Ctx(q){const T=E8_TXT[q.ctx];if(!T)return null;
   const d=h('details',{class:'e8ctx'},h('summary',{},'📄 '+T.h),
@@ -7003,7 +7011,10 @@ function e8Result(){
   const tid=R.diag,t=TOPIC[tid],P=R.pts,M=R.max,p=e8Pct(P,M),s=e8Load(),first=!s.diag[tid];
   if(first)s.diag[tid]={d:dayKey(Date.now()),pts:P,max:M,qp:R.qp||{}};else{const r=s.diag[tid];r.again=(r.again||0)+1;r.best=Math.max(r.best||0,P);}
   e8Put(s);
-  if(R.log&&!R.log.fin){tTick();R.log.fin=true;R.log.n=R.total;R.log.pct=p;tPut();}
+  let pdInfo=null;
+  if(R.log&&!R.log.fin){const b0=pdOn()?pdState():null;tTick();R.log.fin=true;R.log.n=R.total;R.log.pct=p;tPut();
+    if(pdOn()){const st=pdState();pdSync(st);const a=st.asg[R.log.id],win=b0&&!(b0.all||b0.man)&&(st.all||st.man);
+      pdInfo=h('div',{class:'goalmini'+(a||win?' win':'')},h('b',{},win?'🏆 Plan dnia zrobiony: 3/3!':a?'✅ Misja z wyboru zaliczona – Egzamin 8!':'Plan dnia: '+st.n+' z '+st.m.length+' misji'),h('span',{},win?'Brawo! Wyślij tacie raport z ekranu głównego.':a?'Ta sesja liczy się jako cała misja 3.':'Misja z wyboru była już zrobiona – ta sesja to bonus.'));}}
   const stars=p>=75?3:p>=45?2:1,nx=e8Next(),done=E8_DIAG.filter(x=>s.diag[x]).length;
   const rows=t.qs.map(q=>{const g=(R.qp||{})[q.id]||0,m=qMax(q),c=g>=m?'t':g>0?'warn':'g';
     const head=h('span',{class:'e8rh'},h('b',{},(g>=m?'✓ ':g>0?'½ ':'✗ ')+(q.n||'Zadanie')),h('span',{class:'e8p c-'+c},g+'/'+m+' pkt'));
@@ -7016,6 +7027,7 @@ function e8Result(){
     h('h2',{},p>=75?'Świetny start!':p>=45?'Dobra robota!':'Sesja zrobiona – brawo za wytrwałość!'),
     h('p',{},E8_NAME[tid[0]]+' · '+t.name+': '+P+' z '+M+' pkt ('+p+'%).'),
     h('p',{class:'rsmall'},first?'Okres próbny: '+done+' z '+E8_DIAG.length+' sesji. Wynik trafia na mapę egzaminu – to nie ocena, tylko start.':'To było kolejne podejście – na mapie zostaje wynik z pierwszego.'),
+    pdInfo,
     h('span',{class:'label'},'Zadanie po zadaniu – dotknij, żeby zobaczyć wyjaśnienie'),
     h('div',{class:'e8res'},rows),
     h('div',{class:'btns'},nx?btn('next','Następna sesja: '+E8_NAME[nx[0]]+' →',()=>e8Go(nx)):null,btn(nx?'ghost':'next','🎓 Egzamin 8 – mapa',e8Home),btn('ghost','Menu',hub))));
@@ -7614,6 +7626,8 @@ function pdState(k){k=k||dayKey(Date.now());const rec=pdRec(k),man=pdManual(k);
   if(!rec||!rec.m||!rec.m.length)return {k,rec,m:[],n:0,all:false,man,asg:{}};
   const m=rec.m.map(x=>Object.assign({},x,{cnt:0,res:[],fail:null,done:false})),asg={};
   (pdIdx().by[k]||[]).forEach(x=>{if(!pdRound(x))return;const p=sesPct(x);
+    /* v85: sesja „Egzamin 8” (każdy wynik) zalicza całą misję z wyboru – także przed misjami 1 i 2 */
+    if(/^e8/.test(x.subj||'')){const i=m.findIndex(mm=>mm.t==='pick'&&!mm.done);if(i>=0){const mm=m[i];mm.s=x.subj;mm.e8=1;mm.cnt=mm.need;mm.res.push(p);mm.done=true;asg[x.id]={i,ok:true,p,e8:1};}return;}
     for(let i=0;i<m.length;i++){const mm=m[i];if(mm.done||(mm.t==='pick'&&!pdOpen(m,i))||!pdMatch(mm,x))continue;
       if(p>=PD_PASS){mm.cnt++;mm.res.push(p);mm.fail=null;if(mm.cnt>=mm.need)mm.done=true;asg[x.id]={i,ok:true,p};}else{mm.fail=p;asg[x.id]={i,ok:false,p};}
       break;}});
@@ -7646,7 +7660,7 @@ function planCard(){const s=pdEnsure(),g=gInfo(),off=rkOffer(),td=rkDay(0);
   if(!s||!s.m.length)return h('section',{class:'goal'},h('span',{class:'label'},'Plan na dziś'),h('p',{class:'goal-msg'},'Brak przedmiotów do planu – wybierz dowolny przedmiot poniżej.'));
   const nx=pdNext(s);
   const rows=s.m.map((m,i)=>{const L=pdLabel(m),lock=m.t==='pick'&&!pdOpen(s.m,i),act=!m.done&&!lock&&i===nx;
-    const sm=m.done?'Zaliczona ✓ ('+m.res.join('%, ')+'%)':lock?'Odblokuje się po misjach 1 i 2':m.fail!=null?`Ostatnio ${m.fail}% – potrzeba min. ${PD_PASS}%`:`${m.need} ${rundTxt(m.need)} z wynikiem min. ${PD_PASS}%`;
+    const sm=m.done?(m.e8?'Zaliczona sesją 🎓 Egzamin 8 ✓':'Zaliczona ✓ ('+m.res.join('%, ')+'%)'):lock?'Odblokuje się po misjach 1 i 2 – albo zrób sesję 🎓 Egzamin 8':m.fail!=null?`Ostatnio ${m.fail}% – potrzeba min. ${PD_PASS}%`:`${m.need} ${rundTxt(m.need)} z wynikiem min. ${PD_PASS}%`;
     return h('button',{class:'pdm'+(m.done?' done':lock?' lock':act?' act':''),type:'button','aria-disabled':m.done||lock?'true':null,onclick:m.done||lock?null:()=>pdGoIdx(i)},
       h('span',{class:'pdm-n','aria-hidden':'true'},m.done?'✓':lock?'🔒':L.ico),
       h('span',{class:'pdm-b'},h('b',{},`${i+1}. ${L.k}`),h('span',{},L.t),h('small',{},sm)),
@@ -9042,7 +9056,7 @@ function nextQ(){
   const lab=R.sheet?`${R.diag&&q.n?q.n:'Zadanie '+(R.done+1)+'.'} (0–${qMax(q)} pkt)`:(retry?'Powtórka · ':'')+(q.lab||TYPES[q.sym&&q.t==='pic'?'picsym':q.t]);
   const body=h('div');
   const nudge=h('p',{class:'nudge',hidden:''},'Utknęłaś? Wybierz najlepszą odpowiedź, nawet jeśli nie masz pewności. Błąd to nic złego – zaraz zobaczysz wyjaśnienie.');
-  const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),q.ctx?e8Ctx(q):null,q.aud?e8Aud(q):null,h('h2',{class:'q'},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,body);
+  const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),q.ctx?e8Ctx(q):null,q.aud?e8Aud(q):null,h('h2',{class:'q'+(/\n/.test(q.q||'')?' pre':'')},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,body);
   body.append({pf:rPF,ab:rAB,mc:rMC,pic:rPic,draw:rDraw,tf:rTF,multi:rMulti,type:rType,list:rList,parts:rParts,open:rOpen,memo:rMemo,sort:rSort,match:rMatch,order:rOrder,dna:rDNA,build:rBuild,wz:rWz,eq:rEq}[q.t](q,(err,extra)=>feedback(view,q,err,extra)));
   SCR_Q=!!(SUBJ&&SUBJ.id==='inw');screen(view);
 }
