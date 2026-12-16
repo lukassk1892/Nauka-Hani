@@ -194,4 +194,4 @@ create policy ls_par on public.live_status for select using (private.am_parent()
 alter table public.live_status replica identity full;
 alter publication supabase_realtime add table public.live_status;
 alter table public.events drop constraint if exists events_kind_check;
-alter table public.events add constraint events_kind_check check (kind in ('cheer','dayoff','bonus','mission')); -- misja od taty (plan dnia, 6.12.2026)
+alter table public.events add constraint events_kind_check check (kind in ('cheer','dayoff','bonus','mission','test')); -- misja od taty (6.12.2026), termin sprawdzianu od taty (16.12.2026: message 'id|done|moved|nodate', day = nowa data)

@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#7A4ED4">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="nh.css?v=2aee5917">
+<link rel="stylesheet" href="nh.css?v=57760d65">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -454,6 +454,7 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .mgrid{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:8px 0}.mgrid i{height:14px;border-radius:4px;background:var(--soft)}.mgrid i.on{background:var(--a)}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.mchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 10px;font-size:.85rem;color:var(--ink)}.mchip.on{background:var(--a-soft);border-color:var(--a)}
 .latread p{font-size:1.12rem;line-height:1.65;margin:0 0 12px}.latv{white-space:pre-line;font-style:italic;font-size:1.08rem;line-height:1.6;border-left:4px solid var(--g);background:var(--g-soft);padding:8px 12px;margin:12px 0;border-radius:6px}.latnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.latparts{display:grid;gap:8px;margin:8px 0}.latparts .mchip{text-align:left;font-size:1rem;padding:10px 14px;border-radius:12px}
+.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}.wk-t{display:grid;justify-items:center;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px 8px}.wk-t b{font-size:2rem;font-weight:800;line-height:1.1}.wk-t small{color:var(--muted);font-size:.85rem}.wk-i{font-size:1.5rem}.wkres .wk-up{color:var(--t);font-weight:700}
 </style>
 
 <div id="app"></div>
@@ -7428,8 +7429,62 @@ function pSubj(id){const S=SUBJECTS[id],st=loadStore(S.key),all=S.topics.flatMap
   const hard=cons.filter(x=>x.weak||x.bad>=2).sort((a,b)=>(b.weak-a.weak)||(b.bad-a.bad));
   const done=topics.reduce((s,t)=>s+t.ok,0);
   return {S,done,total:all.length,seen:topics.reduce((s,t)=>s+t.seen,0),exam:st.exam||0,sheet:st.sheet||0,topics,good,hard};}
-function pData(){const day=tDays(7),today=day[day.length-1];return {today,week:day.reduce((s,d)=>s+d.ms,0),subs:Object.keys(SUBJECTS).filter(id=>!SUBJECTS[id].hidden).map(pSubj)};}
+function pData(){const day=tDays(7),today=day[day.length-1];return {today,week:day.reduce((s,d)=>s+d.ms,0),subs:upcomingIds().map(pSubj)};} /* 16.12.2026: tylko nadchodzące sprawdziany – stare tematy znikają z raportu */
 const pct=(a,b)=>Math.round(a/b*100);
+/* 16.12.2026: gotowość do najbliższego sprawdzianu (widok taty i raport) */
+function readyInfo(id){const S=SUBJECTS[id],x=pSubj(id),n=testIn(S),m=x.total?pct(x.done,x.total):0;
+  const ses=tLoad().s.filter(s=>s.subj===id&&(s.act>=5000||s.ans>0)&&!s.manual),wk=Date.now()-7*864e5;
+  const last=ses.reduce((a,s)=>Math.max(a,s.en||s.st),0);
+  const ex=ses.filter(s=>s.kind==='exam'&&s.fin).sort((a,b)=>b.st-a.st);
+  const q7=ses.filter(s=>s.st>=wk).reduce((a,s)=>a+(s.qn||s.ans||0),0);
+  let over=0;try{const P=planStatus(id);over=P?P.over.length:0;}catch(e){}
+  const lvl=m>=75&&x.exam>=80?'g':m<40&&x.exam<60?'r':'y',en='„'+(S.examName||'Sprawdzian próbny')+'”',todo=[];
+  if(!x.exam)todo.push('zrobić '+en);else if(x.exam<80)todo.push('poprawić wynik: '+en+' (rekord '+x.exam+'%)');
+  if(x.hard.length)todo.push('poćwiczyć: '+x.hard.slice(0,2).map(c=>c.name).join(', '));
+  if(m<75)todo.push('przerobić resztę zadań');
+  return {id,S,n,m,done:x.done,total:x.total,exam:x.exam,exLast:ex[0]?ex[0].pct:null,exN:ex.length,last,q7,over,hard:x.hard,lvl,todo:todo.slice(0,2)};}
+const READY_TXT={g:'🟢 Gotowa',y:'🟡 W drodze',r:'🔴 Dużo przed nią'};
+window.READY_TXT=READY_TXT;window.zadTxtG=n=>zadTxt(n);window.subjNameG=id=>subjName(id);
+function agoDays(ms){if(!ms)return 'jeszcze nie ćwiczyła';const d=Math.round((new Date(dayKey(Date.now())+'T12:00')-new Date(dayKey(ms)+'T12:00'))/864e5);return d<=0?'dziś':d===1?'wczoraj':d+' dni temu';}
+/* 16.12.2026: raz w tygodniu podsumowanie dla Hani (bez minut – od 6.12 Hania nie widzi minut). Klucz tydzien-v1 = ostatni obejrzany tydzień. */
+const WK_KEY='tydzien-v1';
+function wkStart(ms){const d=new Date(ms);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dayKey(d.getTime());}
+function wkAdd(k,n){const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dayKey(d.getTime());}
+function wkStats(ws){const we=wkAdd(ws,6),ses=tLoad().s.filter(x=>x.d>=ws&&x.d<=we&&!x.manual&&(x.act>=5000||x.ans>0));
+  const q=ses.reduce((a,x)=>a+(x.qn||x.ans||0),0),rounds=ses.filter(x=>x.fin&&x.kind!=='exam'&&x.kind!=='read').length;
+  const days=new Set(ses.map(x=>x.d)).size;let plan=0;for(let i=0;i<7;i++){const k=wkAdd(ws,i);try{if(k<=dayKey(Date.now())&&pdOn(k)&&dayHit(k,0))plan++;}catch(e){}}
+  const by={};ses.forEach(x=>{by[x.subj]=(by[x.subj]||0)+(x.qn||x.ans||0);});
+  const top=Object.entries(by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,v])=>({id,v}));
+  const ex=ses.filter(x=>x.kind==='exam'&&x.fin).sort((a,b)=>(b.pct||0)-(a.pct||0))[0]||null;
+  const perfect=ses.filter(x=>x.fin&&x.kind!=='exam'&&x.kind!=='read'&&x.n&&x.ok===x.n).length;
+  return {ws,we,q,rounds,days,plan,top,ex,perfect};}
+function wkRange(ws){const a=new Date(ws+'T12:00'),b=new Date(wkAdd(ws,6)+'T12:00'),M=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+  return a.getMonth()===b.getMonth()?a.getDate()+'–'+b.getDate()+' '+M[b.getMonth()]:a.getDate()+' '+M[a.getMonth()]+' – '+b.getDate()+' '+M[b.getMonth()];}
+/* tydzień do pokazania: w niedzielę od 16:00 – bieżący, w pozostałe dni – poprzedni */
+function wkLast(){const now=new Date(),cur=wkStart(Date.now());return now.getDay()===0&&now.getHours()>=16?cur:wkAdd(cur,-7);}
+function wkSeen(){try{return (JSON.parse(localStorage.getItem(WK_KEY)||'{}')||{}).seen||'';}catch(e){return '';}}
+function wkPending(){const ws=wkLast();if(wkSeen()>=ws)return null;return wkStats(ws).q>0?ws:null;}
+function wkLines(ws){const s=wkStats(ws),nm=id=>SUBJECTS[id]?pdShort(SUBJECTS[id]):id,L=[];
+  L.push('🧠 '+s.q+' '+zadTxt(s.q)+' · ⭐ '+s.rounds+' '+rundTxt(s.rounds)+' do końca · 📅 '+s.days+'/7 dni nauki'+(s.plan?' · 🎯 plan 3/3: '+s.plan+' '+dniTxt(s.plan):''));
+  if(s.perfect)L.push('✨ bezbłędne rundy: '+s.perfect);
+  if(s.ex)L.push('🏆 najlepszy próbny: '+nm(s.ex.subj)+' '+s.ex.pct+'%');
+  if(s.top.length)L.push('💪 najwięcej: '+s.top.map(t=>nm(t.id)+' ('+t.v+')').join(', '));
+  return L;}
+function wkScreen(ws,back){ws=ws||wkLast();if(ws>wkSeen()){try{localStorage.setItem(WK_KEY,JSON.stringify({seen:ws}));}catch(e){}}
+  const s=wkStats(ws),p=wkStats(wkAdd(ws,-7)),up=p.q>0&&s.q>p.q?Math.round((s.q-p.q)/p.q*100):0,nm=id=>SUBJECTS[id]?pdShort(SUBJECTS[id]):id;
+  const big=s.q>=300?'Ogromny tydzień! 🚀':s.q>=150?'Kawał dobrej roboty! 💪':s.q>0?'Dobra robota – każdy krok się liczy! 🌱':'Spokojny tydzień. Nowy tydzień, nowa szansa! 🌱';
+  const tile=(ico,num,txt)=>h('div',{class:'wk-t'},h('span',{class:'wk-i','aria-hidden':'true'},ico),h('b',{'data-to':String(num)},'0'),h('small',{},txt));
+  screen(h('div',{class:'result wkres'},
+    h('span',{class:'label'},(ws===wkStart(Date.now())?'Ten tydzień':'Twój tydzień')+' · '+wkRange(ws)),
+    h('h2',{},big),
+    h('div',{class:'wk-grid'},tile('🧠',s.q,zadTxt(s.q)+' rozwiązanych'),tile('⭐',s.rounds,rundTxt(s.rounds)+' do końca'),tile('📅',s.days,'z 7 dni nauki'),tile('🎯',s.plan,'dni z planem 3/3')),
+    up?h('p',{class:'wk-up'},'📈 To o '+up+'% więcej zadań niż tydzień wcześniej!'):null,
+    s.perfect?h('p',{},'✨ Bezbłędne rundy: '+s.perfect):null,
+    s.ex?h('p',{},'🏆 Najlepszy wynik próbny: '+nm(s.ex.subj)+' – '+s.ex.pct+'%'):null,
+    s.top.length?h('p',{},'💪 Najwięcej ćwiczyłaś: '+s.top.map(t=>nm(t.id)+' ('+t.v+' '+zadTxt(t.v)+')').join(', ')):null,
+    h('p',{class:'hint'},'Tata też zobaczy to podsumowanie 💛'),
+    btn('check','Dalej',back||hub)));
+  countUp();if(s.q>0){try{celebrate(s.q>=150?3:2);}catch(e){}confetti(80);}}
 function pText(){const D=pData(),t=D.today,L=[];
   L.push('Nauka Hani – podsumowanie '+dayLabel(t.k).replace(/^Dziś /,''),'');
   L.push('⏱ Dziś: '+fmtMin(t.ms)+(t.list.length?' ('+t.list.map(x=>{const s=sessLine(x);return x.name+' '+s.dur;}).join(', ')+')':''));
@@ -7441,6 +7496,7 @@ function pText(){const D=pData(),t=D.today,L=[];
   else {const g=gInfo();L.push('🎯 Cel '+GOAL_MIN+' min: '+(g.done?'zrobiony ✅':g.card?'dziś różowa kartka 🩷 (dzień przerwy)':'brakuje '+g.left+' min')+(g.streak?' · seria '+g.streak+' '+dniTxt(g.streak):'')+' · ten tydzień '+g.wHit+'/7 dni');
    L.push('   🩷 Różowa kartka: '+(g.rkUsed?'wykorzystana w tym tygodniu ('+rkWd(g.rkUsed)+')':'w tym tygodniu jeszcze nie wykorzystana'));}
   L.push('   Ostatnie 7 dni: '+fmtMin(D.week),'');
+  {const up=upcomingIds();if(up.length){L.push('📅 Najbliższe sprawdziany');up.forEach(id=>{const r=readyInfo(id);L.push('• '+pdShort(r.S)+' – '+r.S.title+' ('+(r.n==null?'termin nieznany':whenTxt(r.n))+'): '+READY_TXT[r.lvl]+', opanowane '+r.m+'%'+(r.exam?', próbny '+r.exam+'%':', bez próbnego'));});L.push('');}}
   const F=fLines(fSum(t.list));if(F.length){L.push('🎯 Skupienie dziś');F.forEach(z=>L.push('• '+z));L.push('');}
   L.push('✅ Co już opanowała');
   D.subs.forEach(x=>{L.push('• '+x.S.subject+': '+x.done+'/'+x.total+' zadań ('+pct(x.done,x.total)+'%)'+(x.exam?', '+x.S.examName.toLowerCase()+': rekord '+x.exam+'%':'')+(x.sheet?', arkusz egzaminacyjny: rekord '+x.sheet+'%':''));
@@ -9141,7 +9197,8 @@ const subjCard=id=>{const S=SUBJECTS[id],s=subjStats(id),p=Math.round(s.done/s.t
       h('div',{class:'bar'},h('i',{style:`width:${p}%;background:${S.color}`})),
       h('div',{class:'subj-meta'},h('span',{},`${s.done}/${s.total} opanowanych`),s.weak?h('span',{class:'warnt'},`słabe punkty: ${s.weak}`):s.exam?h('span',{},`rekord: ${s.exam}%`):null));};
 function hub(){
-  SUBJ=null;
+  SUBJ=null;applyTests();
+  {const wp=document.documentElement.classList.contains('nh-prev')?null:wkPending();if(wp){wkScreen(wp);return;}}
   const card=subjCard;
   screen(
     h('header',{class:'hero'},
@@ -9157,6 +9214,7 @@ function hub(){
     h('button',{class:'tool',type:'button',style:'border-color:var(--t);background:var(--t-soft)',onclick:()=>parentView('hub')},h('span',{class:'label'},'Dla taty'),h('h3',{},'Raport dla taty'),h('span',{},pdOn()?'Co już umiem, z czym mam kłopot i jak idzie plan dnia. Wyślij go na WhatsAppie.':'Co już umiem, z czym mam kłopot i ile dziś się uczyłam. Wyślij go na WhatsAppie.')),
     migrateLink(),
     h('p',{class:'foot'},'Postępy zapisują się na tym telefonie.'),
+    h('button',{class:'archlink',type:'button',onclick:()=>wkScreen(wkLast())},'🏆 Mój tydzień'),
     archIds().length?h('button',{class:'archlink',type:'button',onclick:archive},'🗄️ Archiwum ('+archIds().length+')'):null
   );
 }
@@ -9174,8 +9232,27 @@ const HUB_IDS=['sam','a11','sad','pit','sol','lat','obw','hpo','roz','agr','inw'
 function hubOrder(){const r=id=>{const S=SUBJECTS[id],n=S?testIn(S):null;return n==null||n<0?1e6:n;};return HUB_IDS.filter(id=>{const S=SUBJECTS[id];if(!S||S.hidden)return false;const n=testIn(S);return n==null||n>=0;}).map((id,i)=>[id,r(id),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
 const ICONS={'Język angielski':'🇬🇧','Język polski':'📖','Geografia':'🌏','Chemia':'🧪','EDB':'🚑','Język hiszpański':'🇪🇸','Biologia':'🧬','Historia':'🏛️','Fizyka':'🌡️','WOS':'👥'};
 function subjIco(S){return S.icon||ICONS[S.subject]||'📚';}
-function testIn(S){const m=(S.sub||'').match(/(\d{1,2})\.(\d{1,2})/);if(!m)return null;const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);
+function testIn0(S){const m=(S.sub||'').match(/(\d{1,2})\.(\d{1,2})/);if(!m)return null;const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);
   let d=new Date(n.getFullYear(),+m[2]-1,+m[1],12);if(d-a<-180*864e5)d=new Date(n.getFullYear()+1,+m[2]-1,+m[1],12);return Math.round((d-a)/864e5);}
+/* 16.12.2026: tata w aplikacji z kontem potwierdza termin (events kind 'test'): 'done' = odbył się (od razu do Archiwum),
+   'moved' + data = przełożony na nowy dzień, 'nodate' = przełożony bez daty. Bez konta (stary link) nic się nie zmienia. */
+function testIn(S){if(!S)return null;if(S.tst===undefined)applyTests();const n=testIn0(S);if(S.tst==='done')return n==null||n>=0?-1:n;return n;}
+const WD_SHORT=['nd.','pn.','wt.','śr.','czw.','pt.','sb.'];
+const DATE_RE=/((pn|wt|śr|czw|pt|sb|nd)\.\s*)?\d{1,2}\.\d{1,2}(\s*\((przełożon[aye]|nowy termin)\))?/;
+function testOv(){try{return (window.NH_TESTS&&window.NH_TESTS())||{};}catch(e){return {};}}
+function applyTests(){const ov=testOv();Object.keys(SUBJECTS).forEach(id=>{const S=SUBJECTS[id];if(S.sub0==null)S.sub0=S.sub||'';const o=ov[id];S.sub=S.sub0;S.tst=o?o.st:null;
+  if(!o)return;
+  if(o.st==='moved'&&o.day){const d=new Date(o.day+'T12:00'),t=WD_SHORT[d.getDay()]+' '+d.getDate()+'.'+pad2(d.getMonth()+1)+' (nowy termin)';S.sub=DATE_RE.test(S.sub0)?S.sub0.replace(DATE_RE,t):'termin '+t+' · '+S.sub0;}
+  else if(o.st==='nodate')S.sub=DATE_RE.test(S.sub0)?S.sub0.replace(DATE_RE,'(termin nieznany)'):S.sub0;});}
+function testKind(S){return ((S.sub||'').match(/^(kartkówka|sprawdzian|test|odpowiedź|poprawa)/i)||['','sprawdzian'])[1].toLowerCase();}
+function dateOf(S){const n=testIn0(S);return n==null?null:dayKey(Date.now()+n*864e5);}
+function dateTxt(k){if(!k)return '';const d=new Date(k+'T12:00');return WD_SHORT[d.getDay()]+' '+d.getDate()+'.'+pad2(d.getMonth()+1);}
+/* przedmioty z pytaniami: najbliższe (od dziś, też bez daty po „przełożone, data nieznana”) i do potwierdzenia (dziś lub do 7 dni wstecz) */
+function hasQs(S){return !!(S&&S.topics&&S.topics.some(t=>t.qs&&t.qs.length));}
+function upcomingIds(){applyTests();return Object.keys(SUBJECTS).filter(id=>{const S=SUBJECTS[id];if(S.hidden||!hasQs(S))return false;const n=testIn(S);return n==null?S.tst==='nodate':n>=0;})
+  .map(id=>[id,testIn(SUBJECTS[id])]).sort((a,b)=>(a[1]==null?1e6:a[1])-(b[1]==null?1e6:b[1])).map(x=>x[0]);}
+function askIds(){applyTests();return Object.keys(SUBJECTS).filter(id=>{const S=SUBJECTS[id];if(S.hidden||!hasQs(S)||S.tst==='done')return false;const n=testIn0(S);return n!=null&&n<=0&&n>=-7;})
+  .sort((a,b)=>testIn0(SUBJECTS[a])-testIn0(SUBJECTS[b]));}
 function whenTxt(n){return n===0?'dziś':n===1?'jutro':n===2?'pojutrze':'za '+n+' dni';}
 function goTask(id,a){useSubject(id);/^read\d$/.test(a)?latRead(+a[4]):a==='pisz'?rWriter():a==='exam'?startRound('exam'):a==='cards'?startCards():a==='weak'?(weakList().length?startRound('weak'):startCards()):startRound(a);}
 function nextTask(id){useSubject(id);let t;const P=SUBJ.plan?planStatus(id):null,cut=x=>x.replace(/\s*\(.*\)$/,'');
@@ -9545,6 +9622,6 @@ latApply();
 /* start: nh.js po zalogowaniu */
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="nh.js?v=2aee5917"></script>
+<script src="nh.js?v=57760d65"></script>
 
 </body></html>

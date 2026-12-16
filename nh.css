@@ -48,3 +48,25 @@
 .nh-live .nh-live-min b{font-size:1.6rem;line-height:1.05}
 .nh-live .nh-live-min small{margin-top:0;font-size:.72rem;white-space:nowrap}
 .nh-liveinfo{font-size:.8rem;color:var(--muted);text-align:center;margin:6px 0 0}
+/* 16.12.2026: najbliższe sprawdziany, gotowość, „czy się odbyło?”, historia rozwijana */
+.nh-ask{background:var(--warn-soft);border:2px solid var(--warn);border-radius:18px;padding:12px 14px;margin:0 0 14px;display:grid;gap:10px}
+.nh-ask h3,.nh-up h3{margin:0}
+.nh-ask .hint,.nh-up .hint{margin:0}
+.nh-askrow{display:grid;gap:6px;background:var(--surface);border-radius:14px;padding:10px 12px}
+.nh-askrow .fixbtn{min-height:44px}
+.nh-yes{background:var(--t)!important;color:#fff!important;border-color:var(--t)!important}
+.nh-up{display:grid;gap:10px;margin:0 0 14px}
+.nh-upc{display:grid;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.nh-upc.lvl-g{border-color:var(--t)}.nh-upc.lvl-y{border-color:var(--warn)}.nh-upc.lvl-r{border-color:var(--a)}
+.nh-uph{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.nh-upi{font-size:1.6rem}
+.nh-upt{display:grid;gap:2px;min-width:0}.nh-upt b{line-height:1.2}
+.nh-upr{font-size:.8rem;font-weight:700;white-space:nowrap}
+.nh-upc small{color:var(--muted)}
+.nh-upc .nh-todo{color:var(--ink)}
+.nh-datebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nh-datebox[hidden]{display:none}
+.nh-date{font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px;min-height:44px}
+.nh-hist{margin:14px 0}
+.nh-hist .tcard{display:grid;gap:4px;margin-top:10px}
+.nh-hist .tcard b{font-size:.95rem}
