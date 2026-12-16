@@ -492,6 +492,7 @@ function renderParent(kid,days,live){
         ...[10,20,50].map(a=>window.btn('fixbtn','+'+a+' 🪙',act(async()=>{const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'bonus',amount:a,message:'Bonus od taty'});if(error)throw error;alertBox('Dodano '+a+' monet.');}))),
         window.btn('fixbtn','🌴 Dzień wolny dziś',act(async()=>{const {error}=await sb.from('events').insert({family_id:ME.family_id,author:ME.user_id,kind:'dayoff',day:today,message:'Dzień wolny'});if(error)throw error;alertBox('Dziś bez przypomnień, seria bezpieczna.');})))),
     E('button',{class:'tool nh-prevbtn',type:'button',onclick:kidPreview},E('span',{class:'label'},'Podgląd'),E('h3',{},'👀 Aplikacja Hani'),E('span',{},'Zobacz przedmioty, plany i lekcje tak, jak widzi je Hania. Twoje kliknięcia nie zmieniają jej postępów.')),
+    (()=>{try{return window.e8Parent?window.e8Parent(E):null;}catch(e){return null;}})(),
     hist,
     dt('rew',E('summary',{},'🪙 Nagrody w skarbonce ('+active.length+')'+(props.length?' · 💡 '+props.length+' propozycje Hani':'')),
       E('section',{class:'plan',style:'margin-top:8px'},
