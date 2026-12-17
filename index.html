@@ -319,6 +319,7 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .formula{font-family:var(--mono);font-size:1.5rem;text-align:center;padding:8px;min-height:1.6em}
 .formula.big{font-size:2.4rem;padding:18px}
 .typed input.mono{font-family:var(--mono)}
+.rtrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}.rtkey{min-width:58px;font:inherit;font-size:1.5rem;font-weight:700;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.rtkey:active{background:var(--c-soft)}
 .bmsg{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.95rem}
 .bmsg.bad{background:var(--g-soft);border:1px solid var(--g)}
 .helprow{margin-top:10px}
@@ -7046,6 +7047,150 @@ function e8Parent(E){E=E||h;const d=e8Load().diag,n=E8_DIAG.filter(t=>d[t]).leng
     ...M.filter(x=>x.M).map(x=>E('small',{style:'display:block'},E8_NAME[x.L]+': '+x.P+'/'+x.M+' pkt ('+e8Pct(x.P,x.M)+'%)'+((()=>{const r=x.areas.filter(a=>a.m&&e8Pct(a.p,a.m)<50).map(a=>a.name);return r.length?' · do ćwiczenia: '+r.join(', '):'';})()))),
     nd.length?E('small',{style:'display:block'},'👨‍👧 Z Tobą: '+nd.map(t=>E8_NAME[t[0]]+' – '+e8T(t).name).join('; ')+'. Hania rozwiązuje na kartce, Ty zaznaczasz punkty w jej telefonie.'):null);}
 
+/* ---------- MATEMATYKA – Przekątna kwadratu, wysokość i pole trójkąta równobocznego (17.12.2026, v86). Kartkówka pt. 18.12.2026.
+   Źródło: „Matematyka z plusem 8” (GWO), rozdz. 4 s. 93–96 (zdjęcia: /mnt/project-files/matematyka/podrecznik/strony/str-093…096.jpg).
+   Przedmiot kwt, klucz matematyka-kwadrat-trojkat-v1. Tematy kdk, kwh, kwp, kmx. Pole k = klucz lekcji. Nowe zadania TYLKO na końcu tematu.
+   Pomocnicze funkcje Pitagorasa (pitFresh, pitOpts) są wyżej. q.rt – pole „wpisz” z przyciskiem √ (sprawdzanie: mathN, bez tolerancji literówek). ---------- */
+const kR=(k,n)=>k===1?'√'+n:k+'√'+n;
+function mathN(s){return String(s).toLowerCase().replace(/pierwiastek\s*z|pierw\.?|sqrt/g,'√').replace(/[\s·*×]/g,'').replace(/,/g,'.').replace(/(cm|dm|mm|m)(²|2)?$/,'').replace(/[()]/g,'');}
+function rtBox(inp){const b=h('button',{type:'button',class:'rtkey','aria-label':'Wstaw pierwiastek'},'√');
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{if(inp.readOnly)return;const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+'√'+inp.value.slice(e);inp.focus();inp.setSelectionRange(s+1,s+1);inp.dispatchEvent(new Event('input'));});
+  return h('div',{class:'rtrow'},inp,b);}
+/* rysunki: kwadrat z przekątną, trójkąt równoboczny z wysokością */
+function kwtFig(kind,L,x){L=L||{};const col=k=>k===x?'#D9433F':'#1A1F33',T=(k,px,py,a)=>L[k]?`<text x="${px}" y="${py}" text-anchor="${a||'middle'}" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="${col(k)}">${L[k]}</text>`:'';
+  let b='';
+  if(kind==='sq')b=`<polygon points="95,30 215,30 215,150 95,150" fill="#E3EEFB" stroke="#2C78D2" stroke-width="3" stroke-linejoin="round"/><polygon points="95,150 215,30 215,150" fill="#FFF3C4" stroke="none"/><line x1="95" y1="150" x2="215" y2="30" stroke="${x==='d'?'#D9433F':'#2C78D2'}" stroke-width="3"/><path d="M197 150 V132 H215" fill="none" stroke="#2C78D2" stroke-width="2"/>`+T('a',155,178)+T('a2',225,96,'start')+T('d',140,82,'end');
+  if(kind==='eq')b=`<polygon points="60,165 240,165 150,9" fill="#E3EEFB" stroke="#2C78D2" stroke-width="3" stroke-linejoin="round"/><polygon points="150,9 150,165 240,165" fill="#FFF3C4" stroke="none"/><polygon points="60,165 240,165 150,9" fill="none" stroke="#2C78D2" stroke-width="3" stroke-linejoin="round"/>${L.h!==undefined?`<line x1="150" y1="9" x2="150" y2="165" stroke="#D9433F" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M150 151 H164 V165" fill="none" stroke="#2C78D2" stroke-width="2"/>`:''}`+T('s',92,88,'end')+T('s2',208,88,'start')+T('b',150,190)+T('hb',195,188)+T('h',158,118,'start');
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="196" viewBox="0 0 300 196"><rect width="300" height="196" rx="14" fill="#fff"/>${b}</svg>`);}
+Object.assign(SVG,{
+ kqsq:'<svg viewBox="0 0 320 175" role="img" aria-label="Kwadrat o boku a z przekątną d = a√2"><rect x="30" y="20" width="120" height="120" style="fill:var(--c-soft);stroke:var(--c);stroke-width:3"/><polygon points="30,140 150,20 150,140" style="fill:var(--a-soft);stroke:none"/><line x1="30" y1="140" x2="150" y2="20" style="stroke:var(--g);stroke-width:3"/><path d="M132 140 V122 H150" style="fill:none;stroke:var(--c);stroke-width:2"/><text x="90" y="166" text-anchor="middle" style="font-weight:700;font-size:19px">a</text><text x="160" y="86" style="font-weight:700;font-size:19px">a</text><text x="76" y="72" text-anchor="end" style="font-weight:700;font-size:19px;fill:var(--g)">d</text><text x="196" y="52" style="font-weight:700;font-size:16px">d² = a² + a²</text><text x="196" y="80" style="font-weight:700;font-size:16px">d² = 2a²</text><text x="196" y="114" style="font-weight:700;font-size:21px;fill:var(--g)">d = a√2</text></svg>',
+ kqeq:'<svg viewBox="0 0 320 185" role="img" aria-label="Trójkąt równoboczny o boku a, wysokość h dzieli podstawę na połowy a/2"><polygon points="20,160 180,160 100,21" style="fill:var(--c-soft);stroke:var(--c);stroke-width:3;stroke-linejoin:round"/><polygon points="100,21 100,160 180,160" style="fill:var(--a-soft);stroke:var(--c);stroke-width:3;stroke-linejoin:round"/><line x1="100" y1="21" x2="100" y2="160" style="stroke:var(--g);stroke-width:3;stroke-dasharray:7 5"/><path d="M100 146 H114 V160" style="fill:none;stroke:var(--c);stroke-width:2"/><text x="48" y="88" text-anchor="end" style="font-weight:700;font-size:19px">a</text><text x="150" y="88" style="font-weight:700;font-size:19px">a</text><text x="108" y="108" style="font-weight:700;font-size:19px;fill:var(--g)">h</text><text x="60" y="180" text-anchor="middle" style="font-weight:700;font-size:16px">a/2</text><text x="140" y="180" text-anchor="middle" style="font-weight:700;font-size:16px">a/2</text><text x="196" y="50" style="font-weight:700;font-size:15px">h² + (a/2)² = a²</text><text x="196" y="84" style="font-weight:700;font-size:20px;fill:var(--g)">h = a√3/2</text><text x="196" y="126" style="font-weight:700;font-size:20px;fill:var(--t)">P = a²√3/4</text></svg>'
+});
+Object.assign(GEN,{
+ kqD(){return pitFresh(()=>{const u=any(['cm','cm','dm','m']);
+   if(Math.random()<.3){const k=rnd(2,7);return {key:'kD2'+k,t:'mc',q:`Kwadrat ma bok ${k}√2 ${u}. Jaka jest długość jego przekątnej?`,img:kwtFig('sq',{a:k+'√2',d:'d'},'d'),
+     o:pitOpts(`${2*k} ${u}`,[`${k}√4 ${u}`,`${k*2}√2 ${u}`,`${k}√2 ${u}`,`${k} ${u}`]),e:`d = a√2 = ${k}√2 · √2 = ${k} · 2 = ${2*k} ${u}. (√2 · √2 = 2)`};}
+   const a=rnd(2,12);return {key:'kD'+a,t:'mc',q:`Kwadrat ma bok ${a} ${u}. Jaka jest długość jego przekątnej?`,img:kwtFig('sq',{a:a+' '+u,d:'d'},'d'),
+     o:pitOpts(`${a}√2 ${u}`,[`${2*a} ${u}`,`${a}√3 ${u}`,`√${2*a} ${u}`,`${a*a} ${u}`]),e:`d = a√2, więc d = ${a}√2 ${u} (ok. ${String(Math.round(a*14.142)/10).replace('.',',')} ${u}).`};});},
+ kqDt(){return pitFresh(()=>{const a=rnd(2,15);return {key:'kDt'+a,t:'type',rt:1,q:`Kwadrat ma bok ${a}. Wpisz długość jego przekątnej.`,img:kwtFig('sq',{a:String(a),d:'d'},'d'),ans:[a+'√2'],ph:'np. 3√2',im:'decimal',e:`d = a√2 = ${a}√2.`};});},
+ kqDa(){return pitFresh(()=>{const u=any(['cm','cm','dm','m']);
+   if(Math.random()<.5){const k=rnd(2,12);return {key:'kDa'+k,t:'mc',q:`Przekątna kwadratu ma ${k}√2 ${u}. Jaki jest bok tego kwadratu?`,img:kwtFig('sq',{a:'a',d:k+'√2'},'a'),
+     o:pitOpts(`${k} ${u}`,[`${k}√2 ${u}`,`${2*k} ${u}`,`${k*2}√2 ${u}`,k%2?`${k}√2/2 ${u}`:`${k/2} ${u}`]),e:`a√2 = ${k}√2, więc a = ${k} ${u}. Przekątna to „bok razy √2”, więc bok to „przekątna bez √2”.`};}
+   const m=rnd(1,8),d=2*m;return {key:'kDb'+d,t:'mc',q:`Przekątna kwadratu ma ${d} ${u}. Jaki jest bok tego kwadratu?`,img:kwtFig('sq',{a:'a',d:String(d)},'a'),
+     o:pitOpts(`${kR(m,2)} ${u}`,[`${d}√2 ${u}`,`${m} ${u}`,`${d/2+1} ${u}`,`${kR(2*d,2)} ${u}`]),e:`a = ${d} : √2 = ${d}√2 / 2 = ${kR(m,2)} ${u} (usuwam pierwiastek z mianownika: mnożę przez √2/√2).`};});},
+ kqH(){return pitFresh(()=>{const m=rnd(1,9),a=2*m,u=any(['cm','cm','dm','m']);return {key:'kH'+a,t:'mc',q:`Trójkąt równoboczny ma bok ${a} ${u}. Jaka jest jego wysokość?`,img:kwtFig('eq',{s:String(a),s2:String(a),b:String(a),h:'h'},'h'),
+   o:pitOpts(`${kR(m,3)} ${u}`,[`${a}√3 ${u}`,`${kR(m,2)} ${u}`,`${m} ${u}`,`${kR(m*m,3)} ${u}`]),e:`h = a√3/2 = ${a}√3/2 = ${kR(m,3)} ${u}. Nie zapomnij podzielić przez 2!`};});},
+ kqHt(){return pitFresh(()=>{const m=rnd(2,10),a=2*m;return {key:'kHt'+a,t:'type',rt:1,q:`Trójkąt równoboczny ma bok ${a}. Wpisz jego wysokość (w najprostszej postaci).`,img:kwtFig('eq',{s:String(a),s2:String(a),b:String(a),h:'h'},'h'),ans:[m+'√3',a+'√3/2'],ph:'np. 3√3',im:'decimal',e:`h = ${a}√3/2 = ${m}√3.`};});},
+ kqHa(){return pitFresh(()=>{const m=rnd(2,9),u=any(['cm','cm','dm']);return {key:'kHa'+m,t:'mc',q:`Wysokość trójkąta równobocznego ma ${m}√3 ${u}. Jaki jest bok?`,img:kwtFig('eq',{s:'a',s2:'a',h:m+'√3'},'s'),
+   o:pitOpts(`${2*m} ${u}`,[`${m} ${u}`,`${2*m}√3 ${u}`,`${m}√3 ${u}`,`${m*3} ${u}`]),e:`a√3/2 = ${m}√3 → a√3 = ${2*m}√3 → a = ${2*m} ${u}.`};});},
+ kqP(){return pitFresh(()=>{const m=rnd(1,7),a=2*m,u=any(['cm','dm','m']);return {key:'kP'+a,t:'mc',q:`Oblicz pole trójkąta równobocznego o boku ${a} ${u}.`,img:kwtFig('eq',{s:String(a),s2:String(a),b:String(a)}),
+   o:pitOpts(`${kR(m*m,3)} ${u}²`,[`${kR(2*m*m,3)} ${u}²`,`${kR(4*m*m,3)} ${u}²`,`${kR(m,3)} ${u}²`,`${m*m} ${u}²`]),e:`P = a²√3/4 = ${a*a}√3/4 = ${kR(m*m,3)} ${u}². Najpierw bok do kwadratu (${a}² = ${a*a}), potem :4.`};});},
+ kqPt(){return pitFresh(()=>{const m=rnd(1,6),a=2*m;return {key:'kPt'+a,t:'type',rt:1,q:`Trójkąt równoboczny ma bok ${a}. Wpisz jego pole.`,img:kwtFig('eq',{s:String(a),s2:String(a),b:String(a)}),ans:[kR(m*m,3)],ph:'np. 4√3',im:'decimal',e:`P = ${a}²√3/4 = ${a*a}√3/4 = ${kR(m*m,3)}.`};});},
+ kqPa(){return pitFresh(()=>{const m=rnd(2,7);return {key:'kPa'+m,t:'mc',q:`Pole trójkąta równobocznego wynosi ${m*m}√3. Jaki jest jego bok?`,
+   o:pitOpts(String(2*m),[String(m),String(m*m),String(4*m),kR(m,3)]),e:`a²√3/4 = ${m*m}√3 → a² = ${4*m*m} → a = ${2*m}.`};});},
+ kqHP(){return pitFresh(()=>{const m=rnd(1,6);return {key:'kHP'+m,t:'mc',q:`Wysokość trójkąta równobocznego ma ${kR(m,3)}. Jakie jest jego pole?`,
+   o:pitOpts(kR(m*m,3),[kR(2*m*m,3),kR(m,3),String(m*m*3),kR(4*m*m,3)]),e:`h = ${kR(m,3)} → bok a = ${2*m}. P = ${2*m}²√3/4 = ${4*m*m}√3/4 = ${kR(m*m,3)}.`};});}
+});
+const KWT_TOPICS=[
+{id:'kdk',base:'C',mark:'◇',name:'Przekątna kwadratu',pages:'s. 93, 95',qs:[
+ {k:'kqd',t:'mc',img:kwtFig('sq',{a:'a',a2:'a',d:'d'},'d'),q:'Jaki jest wzór na długość przekątnej kwadratu o boku a?',o:['d = a√2','d = a√3','d = 2a','d = a√3/2'],e:'Z Pitagorasa: d² = a² + a² = 2a², więc d = a√2.'},
+ {k:'kqd',t:'mc',q:'Przekątna dzieli kwadrat na dwa trójkąty. Jakie?',o:['prostokątne równoramienne','równoboczne','rozwartokątne','prostokątne o kątach 30° i 60°'],e:'Każdy ma kąt prosty i dwie równe przyprostokątne (boki kwadratu).'},
+ {k:'kqd',gen:'kqD'},{k:'kqd',gen:'kqD'},{k:'kqd',gen:'kqDt'},
+ {k:'kqd',t:'mc',q:'Ćwiczenie A: przekątna kwadratu o boku 1 to…',o:['√2','2','1','√1'],e:'d = 1 · √2 = √2 (ok. 1,41).'},
+ {k:'kqd',t:'mc',q:'Ćwiczenie A: przekątna kwadratu o boku √2 to…',o:['2','2√2','√4√2','4'],e:'d = √2 · √2 = 2.'},
+ {k:'kqd',t:'mc',q:'Zadanie 1a: jaką długość ma przekątna kwadratu o boku 7√3?',o:['7√6','7√5','14√3','21'],e:'d = 7√3 · √2 = 7√6 (√3 · √2 = √6).'},
+ {k:'kqd',t:'tf',lab:'Prawda czy fałsz',q:'Przekątna kwadratu o boku 5 cm jest krótsza niż 7 cm.',a:false,e:'d = 5√2 ≈ 5 · 1,41 = 7,07 cm – czyli trochę DŁUŻSZA niż 7 cm (zad. 1b).'},
+ {k:'kqd',t:'mc',q:'O ile dłuższa jest przekątna kwadratu o boku 5 cm od przekątnej kwadratu o boku 3 cm?',o:['2√2 cm','2 cm','√2 cm','8√2 cm'],e:'5√2 − 3√2 = 2√2 cm (zad. 1c). Odejmujesz liczby przed tym samym pierwiastkiem.'},
+ {k:'kqa',t:'mc',q:'Przekątna kwadratu ma 4. Jaki jest bok? (Przykład z s. 93)',o:['2√2','4√2','2','√2'],e:'a√2 = 4 → a = 4/√2 = 4√2/2 = 2√2.'},
+ {k:'kqa',gen:'kqDa'},{k:'kqa',gen:'kqDa'},
+ {k:'kqa',t:'mc',q:'Zadanie 2a: bok kwadratu o przekątnej 2 to…',o:['√2','1','2√2','4'],e:'a = 2/√2 = 2√2/2 = √2.'},
+ {k:'kqa',t:'mc',q:'Ile to jest 4/√2 po usunięciu pierwiastka z mianownika?',o:['2√2','4√2','2','√8/2'],e:'4/√2 = 4·√2/(√2·√2) = 4√2/2 = 2√2.'},
+ {k:'kqa',t:'mc',q:'Zadanie 2b: jaki obwód ma kwadrat o przekątnej 5?',o:['10√2','20','5√2','20√2'],e:'Bok: a = 5/√2 = 5√2/2. Obwód: 4 · 5√2/2 = 10√2.'},
+ {k:'kqa',t:'mc',q:'Zadanie 2c: o ile dłuższy jest bok kwadratu o przekątnej 10 od boku kwadratu o przekątnej 8?',o:['√2','2','2√2','√2/2'],e:'Boki: 10/√2 = 5√2 i 8/√2 = 4√2. Różnica: 5√2 − 4√2 = √2.'},
+ {k:'kqd',t:'mc',q:'Kwadrat ma bok 4. W środki jego boków wpisano mniejszy kwadrat (wierzchołki na środkach boków). Jaki bok ma mały kwadrat?',o:['2√2','2','4√2','√2'],e:'Bok małego to przekątna kwadracika 2 × 2 (połowy boków): 2√2 (podobnie jak w zad. 4).'},
+ {k:'kqd',t:'multi',q:'Zaznacz WSZYSTKIE prawdziwe zdania o kwadracie o boku 6.',o:['przekątna ma 6√2','przekątna ma ok. 8,5','obwód to 24','przekątna ma 12','przekątna ma 6√3'],c:[0,1,2],e:'d = 6√2 ≈ 8,49. Obwód 4 · 6 = 24. 12 to 2a, a √3 to wzór z trójkąta.'}
+]},
+{id:'kwh',base:'A',mark:'h',name:'Wysokość trójkąta równobocznego',pages:'s. 94–95',qs:[
+ {k:'kqh',t:'mc',img:kwtFig('eq',{s:'a',s2:'a',hb:'a/2',h:'h'},'h'),q:'Jaki jest wzór na wysokość trójkąta równobocznego o boku a?',o:['h = a√3/2','h = a√2','h = a√3','h = a/2'],e:'Z Pitagorasa: h² + (a/2)² = a², h² = ¾a², h = a√3/2.'},
+ {k:'kqh',t:'mc',q:'Wysokość trójkąta równobocznego dzieli go na…',o:['dwa jednakowe trójkąty prostokątne','dwa trójkąty równoboczne','kwadrat i trójkąt','trzy trójkąty'],e:'Spada na środek podstawy pod kątem prostym – powstają dwa takie same trójkąty prostokątne.'},
+ {k:'kqh',t:'mc',q:'W trójkącie prostokątnym, który powstaje po narysowaniu wysokości, przeciwprostokątną jest…',o:['bok trójkąta a','wysokość h','połowa podstawy a/2','cała podstawa'],e:'Bok a leży naprzeciw kąta prostego. Dlatego h² + (a/2)² = a².'},
+ {k:'kqh',gen:'kqH'},{k:'kqh',gen:'kqH'},{k:'kqh',gen:'kqHt'},
+ {k:'kqh',t:'mc',q:'Zadanie 5a: wysokość trójkąta równobocznego o boku 12 to…',o:['6√3','12√3','6√2','6'],e:'h = 12√3/2 = 6√3.'},
+ {k:'kqh',t:'mc',q:'Zadanie 5b: wysokość trójkąta równobocznego o boku 5 to…',o:['5√3/2','5√3','5√2/2','2,5'],e:'h = 5√3/2 (można też zapisać 2,5√3).'},
+ {k:'kqh',t:'mc',q:'Zadanie 5c: wysokość trójkąta równobocznego o boku √3 to…',o:['3/2','√3/2','3','√6/2'],e:'h = √3 · √3 / 2 = 3/2 = 1,5.'},
+ {k:'kqh',t:'mc',q:'Zadanie 5d: wysokość trójkąta równobocznego o boku 4√6 to…',o:['6√2','4√18','2√6','12√2'],e:'h = 4√6 · √3 / 2 = 2√18 = 2 · 3√2 = 6√2.'},
+ {k:'kqh',t:'tf',lab:'Znajdź fałsz',q:'Wysokość trójkąta równobocznego o boku 10 wynosi 10√3.',a:false,e:'Zapomniano podzielić przez 2: h = 10√3/2 = 5√3.'},
+ {k:'kqha',gen:'kqHa'},
+ {k:'kqha',t:'mc',q:'Zadanie 7a: bok trójkąta równobocznego o wysokości 4 to…',o:['8√3/3','8','4√3','2√3'],e:'a√3/2 = 4 → a = 8/√3 = 8√3/3.'},
+ {k:'kqha',t:'mc',q:'Wysokość trójkąta równobocznego ma 3√3. Jaki jest bok?',o:['6','3','9','6√3'],e:'a√3/2 = 3√3 → a√3 = 6√3 → a = 6.'},
+ {k:'kqh',t:'multi',q:'Zaznacz WSZYSTKIE prawdziwe zdania o trójkącie równobocznym o boku 6.',o:['wysokość to 3√3','wysokość dzieli podstawę na odcinki 3 i 3','wysokość jest krótsza niż bok','wysokość to 6√3','wysokość to 3'],c:[0,1,2],e:'h = 6√3/2 = 3√3 ≈ 5,2 – krótsza niż bok 6. 6√3 to błąd bez dzielenia przez 2.'}
+]},
+{id:'kwp',base:'T',mark:'P',name:'Pole trójkąta równobocznego',pages:'s. 94–96',qs:[
+ {k:'kqp',t:'mc',q:'Jaki jest wzór na pole trójkąta równobocznego o boku a?',o:['P = a²√3/4','P = a√3/2','P = a²√3/2','P = a²/4'],e:'P = ½ · a · h = ½ · a · a√3/2 = a²√3/4. Wzór a√3/2 to wysokość, nie pole!'},
+ {k:'kqp',t:'mc',q:'Ćwiczenie B: pole trójkąta równobocznego o boku 4 to…',o:['4√3','2√3','8√3','16√3'],e:'P = 4²√3/4 = 16√3/4 = 4√3. (2√3 to wysokość.)'},
+ {k:'kqp',gen:'kqP'},{k:'kqp',gen:'kqP'},{k:'kqp',gen:'kqPt'},
+ {k:'kqp',t:'mc',q:'Zadanie 6a: pole trójkąta równobocznego o boku 8 cm to…',o:['16√3 cm²','32√3 cm²','4√3 cm²','64√3 cm²'],e:'P = 64√3/4 = 16√3 cm².'},
+ {k:'kqp',t:'mc',q:'Zadanie 6b: pole trójkąta równobocznego o boku 10 cm to…',o:['25√3 cm²','50√3 cm²','5√3 cm²','100√3 cm²'],e:'P = 100√3/4 = 25√3 cm².'},
+ {k:'kqp',t:'mc',q:'Zadanie 6c: pole trójkąta równobocznego o boku 2√3 cm to…',o:['3√3 cm²','√3 cm²','12√3 cm²','6 cm²'],e:'(2√3)² = 4 · 3 = 12. P = 12√3/4 = 3√3 cm².'},
+ {k:'kqp',t:'mc',q:'Zadanie 6d: pole trójkąta równobocznego o boku 5√2 cm to…',o:['25√3/2 cm²','25√6/4 cm²','50√3 cm²','5√6/4 cm²'],e:'(5√2)² = 25 · 2 = 50. P = 50√3/4 = 25√3/2 cm² (czyli 12,5√3).'},
+ {k:'kqp',t:'tf',lab:'Znajdź fałsz',q:'Pole trójkąta równobocznego o boku 6 wynosi 6√3/4.',a:false,e:'Zapomniano podnieść bok do kwadratu: P = 36√3/4 = 9√3.'},
+ {k:'kqpa',gen:'kqPa'},
+ {k:'kqpa',t:'mc',q:'Sprawdź, czy umiesz 2: pole trójkąta równobocznego wynosi 9√3. Bok ma długość…',o:['6','3','3√3','6√3'],e:'a²√3/4 = 9√3 → a² = 36 → a = 6.'},
+ {k:'kqpa',t:'mc',q:'Zadanie 7c: jaką długość ma bok trójkąta równobocznego o polu √3?',o:['2','1','4','√3'],e:'a²√3/4 = √3 → a² = 4 → a = 2.'},
+ {k:'kqpa',gen:'kqHP'},
+ {k:'kqpa',t:'mc',q:'Zadanie 7b: jakie pole ma trójkąt równoboczny o wysokości 5√3?',o:['25√3','50√3','75','25√3/2'],e:'h = 5√3 → bok a = 10. P = 100√3/4 = 25√3.'}
+]},
+{id:'kmx',base:'G',mark:'!',name:'Jak na kartkówce',pages:'s. 94–96',qs:[
+ {k:'kqp',t:'parts',q:'Ćwiczenie B: oblicz wysokość I pole trójkąta równobocznego o boku 4. Wpisz obie odpowiedzi.',parts:[{h:'wysokość h',ans:['2√3'],rt:1,ph:'np. 3√3'},{h:'pole P',ans:['4√3'],rt:1,ph:'np. 9√3'}],e:'h = 4√3/2 = 2√3. P = 16√3/4 = 4√3.'},
+ {k:'kqp',t:'parts',q:'Trójkąt równoboczny ma bok 6. Oblicz wysokość i pole.',parts:[{h:'wysokość h',ans:['3√3'],rt:1,ph:'np. 2√3'},{h:'pole P',ans:['9√3'],rt:1,ph:'np. 4√3'}],e:'h = 6√3/2 = 3√3. P = 36√3/4 = 9√3.'},
+ {k:'kqa',t:'parts',q:'Kwadrat ma przekątną 6√2. Oblicz bok i obwód kwadratu.',parts:[{h:'bok',ans:['6'],ph:'liczba',im:'decimal'},{h:'obwód',ans:['24'],ph:'liczba',im:'decimal'}],e:'a√2 = 6√2 → a = 6. Obwód: 4 · 6 = 24.'},
+ {k:'kqd',t:'match',q:'Połącz wielkość z jej wzorem (a – długość boku).',pairs:[['przekątna kwadratu','a√2'],['wysokość trójkąta równobocznego','a√3/2'],['pole trójkąta równobocznego','a²√3/4'],['pole kwadratu','a²']],e:'Kwadrat → √2. Trójkąt równoboczny → √3 (wysokość :2, pole: a² i :4).'},
+ {k:'kqzl',t:'mc',q:'Przykład z s. 94: bok rombu ma 5, a jeden z kątów 60°. Jakie są przekątne rombu?',o:['5 i 5√3','5 i 5√2','5√3 i 10','2,5 i 5√3'],e:'Krótsza przekątna tworzy z bokami trójkąt równoboczny, więc ma 5. Dłuższa to dwie wysokości: 2 · 5√3/2 = 5√3.'},
+ {k:'kqzl',t:'mc',q:'Sprawdź, czy umiesz 3: trapez ABCD ma podstawy AB = 4 i CD = 2, a trójkąty ABS i DSC (S – punkt przecięcia przekątnych) są równoboczne. Jakie jest pole trapezu?',o:['9√3','18√3','4,5√3','9√2'],e:'Wysokość trapezu = wysokości obu trójkątów: 2√3 + √3 = 3√3. P = (4 + 2) · 3√3 / 2 = 9√3.'},
+ {k:'kqzl',t:'mc',q:'Zadanie 9: na bokach kwadratu o przekątnej 2 zbudowano na zewnątrz trójkąty równoboczne. Jakie pole ma otrzymany ośmiokąt?',o:['2 + 2√3','2 + √3','4 + 2√3','2√3'],e:'Bok kwadratu √2, pole kwadratu 2. Każdy trójkąt: (√2)²√3/4 = √3/2, cztery: 2√3. Razem 2 + 2√3.'},
+ {k:'kqzl',t:'mc',q:'Sprawdź, czy umiesz 1: dwa kwadraty stoją na rogach jeden nad drugim – mały o boku √2 i duży o boku 2. Odcinek AB biegnie przez przekątne obu. Jaka jest długość AB?',o:['2 + 2√2','4√2','√6','2 + √2'],e:'Przekątna małego: √2 · √2 = 2. Przekątna dużego: 2√2. Razem 2 + 2√2.'},
+ {k:'kqh',t:'mc',q:'Który zapis jest poprawnym uzasadnieniem wzoru na wysokość trójkąta równobocznego?',o:['h² + (a/2)² = a²','h² + a² = (a/2)²','h = a − a/2','h² = a² + (a/2)²'],e:'W połówce trójkąta przyprostokątne to h i a/2, a przeciwprostokątna to bok a.'},
+ {k:'kqd',t:'open',q:'Rozwiąż na kartce jak na kartkówce: wyprowadź wzór na przekątną kwadratu o boku a.',pts:['Rysunek: kwadrat, przekątna d, trójkąt prostokątny','d² = a² + a²','d² = 2a²','d = √(2a²) = a√2']},
+ {k:'kqh',t:'open',q:'Rozwiąż na kartce: oblicz wysokość i pole trójkąta równobocznego o boku 10 cm.',pts:['Wzór h = a√3/2 i podstawienie: h = 10√3/2','h = 5√3 cm','Wzór P = a²√3/4 i podstawienie: P = 100√3/4','P = 25√3 cm²','Odpowiedź z jednostkami (cm i cm²)']},
+ {k:'kqa',t:'open',q:'Rozwiąż na kartce: przekątna kwadratu ma 8 cm. Oblicz bok i pole kwadratu.',pts:['a√2 = 8','a = 8/√2 = 8√2/2 = 4√2 cm','P = a² = (4√2)² = 16 · 2','P = 32 cm²','Odpowiedź z jednostkami']},
+ {k:'kqh',t:'tf',lab:'Prawda czy fałsz',q:'Wysokość trójkąta równobocznego jest zawsze krótsza niż jego bok.',a:true,e:'h = a√3/2 ≈ 0,87 · a – zawsze mniej niż a.'},
+ {k:'kqp',t:'multi',q:'Zaznacz WSZYSTKIE poprawne wyniki dla trójkąta równobocznego o boku 2.',o:['h = √3','P = √3','h = 2√3','P = 2√3','obwód = 6'],c:[0,1,4],e:'h = 2√3/2 = √3, P = 4√3/4 = √3, obwód 3 · 2 = 6.'}
+]}];
+const KWT_KMAP=Object.fromEntries(KWT_TOPICS.map(t=>[t.id,t.qs.map(q=>q.k).join(' ')]));
+prep(KWT_TOPICS,KWT_KMAP);
+const KWT_LESSONS={
+ kqd:{tid:'kdk',name:'Przekątna kwadratu',svg:'kqsq',pts:['Przekątna dzieli kwadrat na dwa trójkąty prostokątne równoramienne.','Pitagoras: d² = a² + a² = 2a², więc d = a√2.','Bok 5 → d = 5√2 (ok. 7,07). Bok 3√2 → d = 3√2 · √2 = 3 · 2 = 6.','√2 ≈ 1,41 – przekątna jest trochę dłuższa niż bok.'],trick:'KWADRAT – „dwa” boki równe – √2.'},
+ kqa:{tid:'kdk',name:'Bok z przekątnej',pts:['Odwracam wzór: a√2 = d, więc a = d/√2.','Przekątna 7√2 → bok 7 (skreślam √2).','Przekątna 4 → a = 4/√2. Usuwam √ z mianownika: mnożę góra i dół przez √2 → 4√2/2 = 2√2.','Obwód kwadratu = 4a, pole = a².'],trick:'Przekątna bez √2 = bok.'},
+ kqh:{tid:'kwh',name:'Wysokość trójkąta równobocznego',svg:'kqeq',pts:['Wysokość spada na środek podstawy: dzieli ją na a/2 i a/2.','Pitagoras w połówce: h² + (a/2)² = a² → h² = ¾a² → h = a√3/2.','Bok 6 → h = 6√3/2 = 3√3. Bok 5 → h = 5√3/2.','Najczęstszy błąd: zapomniane „:2” (bok 10 → 5√3, a nie 10√3).'],trick:'TRÓJkąt – √3 – i dzielę przez 2.'},
+ kqha:{tid:'kwh',name:'Bok z wysokości',pts:['Odwracam wzór: a√3/2 = h, więc a = 2h/√3.','h = 5√3 → a√3 = 10√3 → a = 10.','h = 4 → a = 8/√3 = 8√3/3 (usuwam √ z mianownika).'],trick:'Wysokość razy 2, potem zgub √3.'},
+ kqp:{tid:'kwp',name:'Pole trójkąta równobocznego',svg:'kqeq',pts:['P = ½ · a · h = ½ · a · a√3/2 = a²√3/4.','Kolejność: bok do kwadratu → razy √3 → dzielę przez 4.','Bok 4 → 16√3/4 = 4√3. Bok 2√3 → (2√3)² = 12 → 12√3/4 = 3√3.','Nie myl: a√3/2 to WYSOKOŚĆ, a²√3/4 to POLE.'],trick:'Pole: a „do kwadratu”, potem :4.'},
+ kqpa:{tid:'kwp',name:'Bok z pola',pts:['Układam równanie: a²√3/4 = P.','P = 9√3 → a²/4 = 9 → a² = 36 → a = 6.','P = √3 → a² = 4 → a = 2.','Gdy znam wysokość: najpierw bok (h = 5√3 → a = 10), potem pole (25√3).'],trick:'Skreśl √3, razy 4, pierwiastek.'},
+ kqzl:{tid:'kmx',name:'Zadania z figurami',pts:['Romb o kącie 60° = dwa trójkąty równoboczne: krótsza przekątna = bok, dłuższa = 2 · wysokość.','Figura z kilku trójkątów lub kwadratów: policz pole każdej części i dodaj.','Odcinek przez kilka kwadratów: dodaj ich przekątne.'],trick:'Podziel figurę na kwadraty i trójkąty równoboczne.'},
+ kqstr:{tid:'kdk',name:'Dwa wzory w 2 minuty',svg:'kqsq',pts:['Kwadrat: d = a√2.','Trójkąt równoboczny: h = a√3/2, P = a²√3/4.'],trick:'Kwadrat – √2. Trójkąt – √3.'}
+};
+KWT_LESSONS.kqstr.storyTag='Kwadrat – √2, trójkąt – √3.';
+KWT_LESSONS.kqstr.story=[
+ {t:'info',svg:'kqsq',say:'Przekątna dzieli kwadrat na dwa trójkąty prostokątne. Pitagoras: d² = a² + a² = 2a². Stąd <b>d = a√2</b>.'},
+ {t:'quiz',say:'Kwadrat ma bok 6. Ile ma przekątna?',o:['6√2','12','6√3'],e:'d = a√2 = 6√2.'},
+ {t:'info',svg:'kqeq',say:'Wysokość trójkąta równobocznego dzieli podstawę na pół. Pitagoras: h² + (a/2)² = a². Stąd <b>h = a√3/2</b> – nie zapomnij o „:2”!'},
+ {t:'quiz',say:'Trójkąt równoboczny ma bok 8. Ile ma wysokość?',o:['4√3','8√3','4√2'],e:'h = 8√3/2 = 4√3.'},
+ {t:'info',svg:'kqeq',say:'Pole to ½ · podstawa · wysokość: <b>P = a²√3/4</b>. Bok do kwadratu, razy √3, dzielę przez 4.'},
+ {t:'quiz',say:'Bok trójkąta równobocznego ma 4. Ile wynosi pole?',o:['4√3','2√3','16√3'],e:'P = 16√3/4 = 4√3. (2√3 to wysokość.)'},
+ {t:'end',say:'Brawo! Kwadrat – √2. Trójkąt – √3: wysokość :2, pole a² i :4.'}
+];
+const KWT_CARDS=[
+ ['Przekątna kwadratu o boku a','d = a√2'],['Wysokość trójkąta równobocznego','h = a√3/2'],['Pole trójkąta równobocznego','P = a²√3/4'],
+ ['Skąd d = a√2?','d² = a² + a² = 2a²'],['Skąd h = a√3/2?','h² + (a/2)² = a² → h² = ¾a²'],['Skąd pole?','P = ½ · a · h = ½ · a · a√3/2'],
+ ['Bok z przekątnej','a = d/√2 (d = 7√2 → a = 7)'],['4/√2','4√2/2 = 2√2'],['√2 · √2','2'],['√3 · √3','3'],['√2 ≈','1,41'],['√3 ≈','1,73'],
+ ['Bok 6: wysokość i pole','h = 3√3, P = 9√3'],['Bok 4: wysokość i pole','h = 2√3, P = 4√3'],['Pole 9√3 → bok','a² = 36 → a = 6'],['Romb o kącie 60° i boku a','przekątne a i a√3']
+];
+const KWT_PLAN=[
+ ['2026-12-17','kdk','Lekcja „2 minuty” + przekątna kwadratu (1 runda)'],
+ ['2026-12-17','kwh','Wysokość trójkąta równobocznego (1 runda)'],
+ ['2026-12-17','kwp','Pole trójkąta równobocznego (1 runda)'],
+ ['2026-12-17','exam','Kartkówka próbna'],
+ ['2026-12-18','cards','Rano tylko fiszki – powodzenia!']];
 const SUBJECTS={
  e8p:{id:'e8p',e8:true,key:'egzamin8-polski-v1',title:'Egzamin 8 – polski',subject:'Język polski',sub:'egzamin pn. 10.05.2027 · zadania z arkusza CKE (maj 2026)',icon:'📖',color:'var(--c)',decor:['C','A','T','G'],topics:E8P_TOPICS,lessons:E8P_LESSONS,cards:[],examName:'Mini-arkusz',examPer:2,
    tip:'to trening na prawdziwych zadaniach z egzaminu ósmoklasisty. Czytaj polecenie do końca i odpowiadaj na KAŻDĄ jego część. W zadaniach z lektur: tytuł, bohater, konkretna sytuacja. Na egzaminie nie zostawiaj pustych miejsc.'},
@@ -7057,6 +7202,8 @@ const SUBJECTS={
    tip:'sprawdzian w piątek 8.01 z samorządu. Codziennie jedna krótka runda według planu, w święta przerwa. Najważniejsze: gmina – powiat – województwo (od 1999 r., 16 województw). Rada gminy, rada powiatu i sejmik UCHWALAJĄ, wójt (burmistrz, prezydent miasta), zarząd ze starostą i zarząd z marszałkiem WYKONUJĄ. Zadania własne są dla mieszkańców (woda, śmieci, szkoły podstawowe), zlecone gmina robi w imieniu państwa (dowody, wybory). Wojewoda to przedstawiciel RZĄDU, marszałek to SAMORZĄD. BIP – strona urzędu, profil zaufany – podpis w internecie, budżet obywatelski – mieszkańcy decydują, na co wydać część pieniędzy gminy. Czytaj uważnie NIE i TYLKO – sprawdź każde słowo w szeregu. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  sad:{id:'sad',key:'wos-sady-trybunaly-v1',title:'Sądy i trybunały',subject:'WOS',sub:'kartkówka pt. 18.12 (przełożona) · „Dziś i jutro”, rozdział III, temat 5',icon:'⚖️',color:'var(--c)',decor:['C','T','A','G'],topics:SAD_TOPICS,lessons:SAD_LESSONS,cards:SAD_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SAD_PLAN,news:{lesson:'sdstr',label:'Nowa lekcja · 2 minuty',title:'Sądy i trybunały w 2 minuty',text:'Kto sądzi, gdzie się odwołać i czym różni się Trybunał Konstytucyjny od Trybunału Stanu.'},
    tip:'codziennie jedna krótka runda według planu. Najważniejsze: sądy i trybunały to władza sądownicza; zasady: dwuinstancyjność (odwołanie wyżej), niezależność SĄDÓW (nikt nie zmienia wyroków), niezawisłość SĘDZIÓW (żadnych nacisków; immunitet, nieusuwalność, bez partii). Hierarchia: rejonowy → okręgowy → apelacyjny → Sąd Najwyższy; spór z urzędem → WSA, potem NSA. Trybunał Konstytucyjny ocenia PRZEPISY, Trybunał Stanu sądzi najwyższych URZĘDNIKÓW. Na kartkówce czytaj uważnie słowa NIE i TYLKO – sprawdź każde słowo w szeregu. Dzień przed kartkówką zrób kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
+ kwt:{id:'kwt',key:'matematyka-kwadrat-trojkat-v1',title:'Przekątna kwadratu i trójkąt równoboczny',subject:'Matematyka',sub:'kartkówka pt. 18.12 · przekątna kwadratu, wysokość i pole trójkąta równobocznego, podręcznik s. 93–96',icon:'🔺',color:'var(--a)',decor:['A','C','T','G'],topics:KWT_TOPICS,lessons:KWT_LESSONS,cards:KWT_CARDS,examName:'Kartkówka próbna',examPer:3,plan:KWT_PLAN,news:{lesson:'kqstr',label:'Nowa lekcja · 2 minuty',title:'Dwa wzory w 2 minuty',text:'Kwadrat – √2, trójkąt równoboczny – √3. Skąd się biorą i jak nie zgubić „:2”.'},
+   tip:'kartkówka w piątek 18.12. Trzy wzory: przekątna kwadratu d = a√2, wysokość trójkąta równobocznego h = a√3/2, pole trójkąta równobocznego P = a²√3/4. Kwadrat – √2, trójkąt – √3. Przy wysokości nie zapomnij podzielić przez 2, przy polu najpierw podnieś bok do kwadratu, potem podziel przez 4. Gdy znasz przekątną albo pole, odwróć wzór (d = 7√2 → a = 7; P = 9√3 → a² = 36 → a = 6). Pisz zawsze wzór, podstawienie i wynik z jednostką. Dziś zrób trzy krótkie rundy i kartkówkę próbną – 90% lub więcej znaczy, że jesteś gotowa.'},
  pit:{id:'pit',key:'matematyka-pitagoras-v1',title:'Twierdzenie Pitagorasa',subject:'Matematyka',sub:'sprawdzian śr. 9.12 · twierdzenie Pitagorasa i zastosowania, podręcznik s. 79–92',icon:'📐',color:'var(--c)',decor:['C','A','T','G'],topics:PIT_VIS,lessons:PIT_LESS_VIS,cards:PIT_CARDS,examName:'Sprawdzian próbny',examPer:2,plan:PIT_PLAN,news:{lesson:'pqstr',label:'Nowa lekcja · 2 minuty',title:'Skąd ten pierwiastek?',text:'Pitagoras na kwadratach z kratkami – i dlaczego na końcu zawsze jest √.'},
    tip:'sprawdzian w środę 9.12: twierdzenie Pitagorasa i jego zastosowanie. Codziennie jedna krótka runda według planu. Zapamiętaj: a² + b² = c², c to najdłuższy bok naprzeciw kąta prostego. Ze wzoru wychodzi c² – to pole kwadratu, więc na końcu pierwiastek: c² = 25 → c = 5. Przeciwprostokątna – dodajesz, przyprostokątna – odejmujesz. W zadaniu z treścią zawsze zacznij od rysunku i znajdź trójkąt prostokątny: w rombie połowy przekątnych, w trapezie (a − b) : 2, w trójkącie równoramiennym połowa podstawy. Wynik z pierwiastkiem podaj też w przybliżeniu, np. √13 ≈ 3,6. Wynik „nieładny” zostaw z pierwiastkiem albo uprość: √20 = 2√5. Dzień przed sprawdzianem zrób sprawdzian próbny – 90% lub więcej znaczy, że jesteś gotowa.'},
  sol:{id:'sol',key:'chemia-sole-v1',title:'Sole – wzory i nazwy',subject:'Chemia',sub:'kartkówka śr. 2.12 · wzory i nazwy soli, podręcznik s. 62–65',icon:'🧂',color:'var(--t)',decor:['T','C','A','G'],topics:SOL_TOPICS,lessons:SOL_LESSONS,cards:SOL_CARDS,examName:'Kartkówka próbna',examPer:3,plan:SOL_PLAN,
@@ -7397,7 +7544,7 @@ function planStatus(id){const S=SUBJECTS[id];if(!S||!S.plan)return null;const td
   const ses=tLoad().s.filter(x=>x.subj===id&&(x.act>=5000||x.ans>0));const tn={};S.topics.forEach(t=>tn[t.id]=t.name);
   const done=(d,a)=>a==='pisz'?rwDoneSince(d):/^read\d$/.test(a)?latReadDone(+a[4]):ses.some(x=>x.d>=d&&(a==='cards'?true:a==='exam'?x.kind==='exam'&&x.fin:a==='weak'?(x.kind==='weak'||x.kind==='k')&&x.fin:x.kind==='topic'&&x.fin&&x.name===tn[a]));
   const items=S.plan.map(([d,a,txt])=>({d,a,txt,done:done(d,a)}));
-  return {items,over:last<td?[]:items.filter(x=>x.d<td&&!x.done),today:items.find(x=>x.d===td)||null,td};}
+  return {items,over:last<td?[]:items.filter(x=>x.d<td&&!x.done),today:items.find(x=>x.d===td&&!x.done)||items.find(x=>x.d===td)||null,td};}
 function planBox(){const WDS=['nd','pon','wt','śr','czw','pt','sob'];
   const go=a=>/^read\d$/.test(a)?latRead(+a[4]):a==='pisz'?rWriter():a==='exam'?startRound('exam'):a==='cards'?startCards():a==='weak'?(weakList().length?startRound('weak'):startCards()):startRound(a);
   const P=planStatus(SUBJ.id),td=P.td,cur=P.today;
@@ -9250,6 +9397,7 @@ function rType(q,done){
     const v=norm(inp.value);if(!v||go.disabled)return;go.disabled=true;inp.readOnly=true;
     const strict=q.strict||(SUBJ&&SUBJ.strict),m=typoMatch(inp.value,q.ans,strict);
     let ok=m.ok,exact=!!m.exact;
+    if(q.rt){ok=q.ans.some(a=>mathN(a)===mathN(inp.value));exact=true;m.form=false;m.a=null;} /* v86: zadania z pierwiastkami – dokładnie, bez literówek */
     if(q.nm){const kk=s=>norm(s).replace(/ /g,''),rm=s=>(s.toLowerCase().match(/(iii|ii|iv|vi|v|i)\s*\)?\s*$/)||[])[1]||'',v2=kk(inp.value);
       const hit=q.ans.find(a=>kk(a)===v2)||q.ans.find(a=>{const d=osa(kk(a),v2);return d<=Math.max(1,tolMax(kk(a)))&&(d<2||kk(a)[0]===v2[0])&&rm(a)===rm(inp.value);});
       ok=!!hit;exact=!!hit&&kk(hit)===v2;m.a=hit;}
@@ -9263,7 +9411,7 @@ function rType(q,done){
   }
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
   setTimeout(()=>inp.focus({preventScroll:true}),50);
-  return h('form',{class:'typed',onsubmit:e=>{e.preventDefault();submit();}},inp,go);
+  return h('form',{class:'typed',onsubmit:e=>{e.preventDefault();submit();}},q.rt?rtBox(inp):inp,go);
 }
 
 /* ---------- v80 (8.12.2026): zadania z analizy błędów Hani – „wymień N”, polecenie z kilkoma częściami, brakujące słowa ---------- */
@@ -9309,11 +9457,11 @@ function rParts(q,done){
     else{const inp=h('input',{type:'text',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:x.p.ph||'wpisz','aria-label':x.p.h,inputmode:x.p.im||null});
       inp.addEventListener('input',()=>{x.v=norm(inp.value)?inp.value:'';upd();});
       inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=P.find(y=>!y.v&&!y.p.o);if(nx)nx.el.focus();else submit();}});x.el=inp;}
-    return h('div',{class:'qpr'},h('div',{class:'qpl'},(i+1)+'. '+x.p.h),x.el);});
+    return h('div',{class:'qpr'},h('div',{class:'qpl'},(i+1)+'. '+x.p.h),x.p.rt?rtBox(x.el):x.el);});
   function submit(){if(go.disabled)return;go.disabled=true;let err=0;const bad=[],typo=[];
     P.forEach(x=>{let ok;
       if(x.p.o){ok=x.v==='0';x.opts.forEach(o=>{o.b.disabled=true;o.b.classList.remove('sel');o.b.classList.add(o.j===0?'ok':String(o.j)===x.v?'bad':'dim');});}
-      else{x.el.readOnly=true;const m=typoMatch(x.v,x.p.ans,x.p.strict||q.strict||(SUBJ&&SUBJ.strict));ok=m.ok;x.el.classList.add(ok?'ok':'bad');if(ok&&!m.exact)typo.push(`${x.p.h} – „${m.a}”`);}
+      else{x.el.readOnly=true;const m=x.p.rt?{ok:x.p.ans.some(a=>mathN(a)===mathN(x.v)),exact:true}:typoMatch(x.v,x.p.ans,x.p.strict||q.strict||(SUBJ&&SUBJ.strict));ok=m.ok;x.el.classList.add(ok?'ok':'bad');if(ok&&!m.exact)typo.push(`${x.p.h} – „${m.a}”`);}
       if(!ok){err++;bad.push(x);}});
     const tt=typo.length?' Literówka (uznana): '+typo.join(' · ')+'.':'';
     done(err,(err?'Do poprawy: '+bad.map(x=>`${x.p.h} – ${x.p.o?x.p.o[0]:x.p.ans[0]}`).join(' · ')+'.':'Każda część polecenia zrobiona!')+tt);}
@@ -9574,7 +9722,7 @@ function archive(){SUBJ=null;screen(btn('back','← Wszystkie przedmioty',hub),
   h('header',{class:'hero'},h('div',{},h('h1',{},'Archiwum'),h('p',{},'Przedmioty po sprawdzianie. Postępy zostały.'))),
   h('div',{class:'subjs'},...archIds().map(subjCard)));}
 /* ---------- v44: ikony przedmiotów i przycisk „Zacznij” ---------- */
-const HUB_IDS=['sam','a11','sad','pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp','geo'];
+const HUB_IDS=['kwt','sam','a11','sad','pit','sol','lat','obw','hpo','roz','agr','inw','edb','esp','geo'];
 /* 24.11.2026: kafelki od najbliższego sprawdzianu/kartkówki (liczone od dziś); bez daty – na końcu, po terminie – do Archiwum */
 function hubOrder(){const r=id=>{const S=SUBJECTS[id],n=S?testIn(S):null;return n==null||n<0?1e6:n;};return HUB_IDS.filter(id=>{const S=SUBJECTS[id];if(!S||S.hidden)return false;const n=testIn(S);return n==null||n>=0;}).map((id,i)=>[id,r(id),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);}
 const ICONS={'Język angielski':'🇬🇧','Język polski':'📖','Geografia':'🌏','Chemia':'🧪','EDB':'🚑','Język hiszpański':'🇪🇸','Biologia':'🧬','Historia':'🏛️','Fizyka':'🌡️','WOS':'👥'};
