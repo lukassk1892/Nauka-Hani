@@ -144,8 +144,9 @@ const weekStart=k=>{const[y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-
 function updateG(){
   const g=gLoad();let ch=false;
   const by={};window.tLoad().s.filter(x=>x.act>=5000||x.ans>0).forEach(x=>{const o=by[x.d]=by[x.d]||{work:0,act:0,ex:{}};o.work+=(x.work!=null?x.work:x.act);o.act+=x.act;
+    if(x.d>=PD2&&x.fin&&!x.manual&&x.kind!=='read'&&x.n>0&&(x.kind==='exam'?x.pct||0:x.ok/x.n*100)>=80)o.good=(o.good||0)+1; /* v91: +2 za rundę na min. 80% (dopiero od PD2, stare dni bez zmian) */
     if(x.kind==='exam'&&x.fin&&x.pct>=80)o.ex[x.subj]=1;});
-  for(const[k,o] of Object.entries(by)){const hit=(window.dayHit?window.dayHit(k,o.act):o.act>=GOAL_MS)?1:0;const c=Math.floor(o.work/60000)+(hit?15:0)+Object.keys(o.ex).length*20;
+  for(const[k,o] of Object.entries(by)){const hit=(window.dayHit?window.dayHit(k,o.act):o.act>=GOAL_MS)?1:0;const c=Math.floor(o.work/60000)+(hit?15:0)+Object.keys(o.ex).length*20+(o.good||0)*2;
     const old=g.d[k];if(!old||old.c!==c||old.h!==hit){g.d[k]={c,h:hit};ch=true;}}
   /* słabe punkty pokonane: było słabe, już nie jest */
   const wk={};for(const id of Object.keys(SUBJECTS)){const S=SUBJECTS[id],st=window.loadStore(S.key);wk[S.key]=Object.keys(st.k||{}).filter(c=>st.k[c]&&st.k[c].weak);}
@@ -201,7 +202,7 @@ function decorateHub(){
       delta?E('span',{class:'nh-delta'},'+'+delta):null,
       E('span',{class:'nh-lvl'},'Poziom '+c.level)),
     chestAvail?E('button',{class:'nh-chest',type:'button',onclick:()=>openChest(today)},'🎁 Otwórz skrzynkę'+(chestAvail>1?' ('+chestAvail+')':'')):
-      E('span',{class:'nh-next'},pdm?(pdn>=3?'🎁 Wszystkie skrzynki na dziś otwarte':'🎁 Skrzynka za każdą zaliczoną misję'):'🎁 Skrzynka co 20 min nauki · następna za '+Math.max(1,20-Math.floor(act/60000)%20)+' min'));
+      E('span',{class:'nh-next'},pdm?(pdn>=window.pdState(today).m.length?'🎁 Wszystkie skrzynki na dziś otwarte':'🎁 Skrzynka za każdą zaliczoną misję'):'🎁 Skrzynka co 20 min nauki · następna za '+Math.max(1,20-Math.floor(act/60000)%20)+' min'));
   goal.after(box);
   if(g.seen!==c.earned){g.seen=c.earned;gSave(g);}
   /* „Brawo” od taty – pokaż nowe */
@@ -213,7 +214,7 @@ function decorateHub(){
   const pend=f.claims.filter(x=>x.status==='approved');
   if(pend.length)box.after(E('div',{class:'nh-cheer'},'✅ Tata zatwierdził: '+pend.map(x=>rewardName(x.reward_id)).join(', ')+'. Upomnij się o nagrodę!'));
   /* przypomnienia i instalacja */
-  const extra=pushButton();if(extra)a.querySelector('.subjs').before(extra);
+  if(ME.role==='child'){const ps=pushSlots();goal.before(ps.top);const sr=a.querySelector('.sndrow');if(sr)sr.after(ps.low);}
   const foot=a.querySelector('.foot');if(foot)foot.textContent='Postępy zapisują się na Twoim koncie – nic nie zginie.';
   if(LIVE_KID_INFO&&foot)foot.after(E('p',{class:'nh-liveinfo'},'👀 Tata widzi, czy aplikacja jest teraz otwarta. Nie widzi, co robisz poza nią.'));
   const out=E('button',{class:'reset',type:'button',onclick:logout},'Wyloguj ('+(ME.name||'')+')');a.append(out);
@@ -255,7 +256,7 @@ async function shop(){
       mine.length?E('p',{class:'hint'},'Czekają na tatę: '+mine.map(r=>r.title+' ('+r.price+')').join(', ')):null,
       E('span',{class:'label',style:'display:block;margin-top:16px'},'Odznaki'),
       E('div',{class:'nh-badges'},b.map(([i,n,ok])=>E('div',{class:'nh-badge'+(ok?' on':'')},E('span',{},i),E('small',{},n)))),
-      E('p',{class:'hint',style:'margin-top:12px'},window.pdOn&&window.pdOn()?'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za plan dnia 3/3 · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka za każdą zaliczoną misję.':'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za 60 minut dziennie · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka co 20 minut.')));
+      E('p',{class:'hint',style:'margin-top:12px'},window.pdOn&&window.pdOn()?'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za zrobiony plan dnia · +2 za rundę z wynikiem min. 80% · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka za każdą zaliczoną misję.':'Jak zdobywać monety: 1 za każdą minutę rozwiązywania · +15 za 60 minut dziennie · +20 za sprawdzian próbny ≥ 80% · +5 za pokonany słaby punkt · +50 za puchar tygodnia · skrzynka co 20 minut.')));
   };
   render();loadFamily().then(render).catch(()=>{});
 }
@@ -271,13 +272,44 @@ async function subscribePush(){
   const j=sub.toJSON();const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:ME.user_id,sub:j});if(error)throw error;
   lsSet('nh-push',j.endpoint);
 }
-function pushButton(){
-  if(!('Notification' in window)||!('serviceWorker' in navigator))return null;
-  if(Notification.permission==='granted'&&lsGet('nh-push')){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>{if(!s)rawRemove.call(LS,'nh-push');});return null;}
-  const b=E('button',{class:'tool nh-push',type:'button'},E('span',{class:'label'},'Powiadomienia'),E('h3',{},'🔔 Włącz przypomnienia'),
-    E('span',{},ME.role==='child'?(window.pdOn&&window.pdOn()?'Przypomnę o nauce tylko wtedy, gdy plan dnia nie jest zrobiony. Nic po 20:00.':'Przypomnę o nauce tylko wtedy, gdy brakuje minut. Nic po 20:00.'):(window.pdOn&&window.pdOn()?'Dostaniesz wiadomość, gdy Hania zrobi plan dnia 3/3, i raport wieczorem.':'Dostaniesz wiadomość, gdy Hania zrobi 60 minut, i raport wieczorem.')));
-  b.onclick=async()=>{b.disabled=true;try{await subscribePush();b.replaceWith(E('p',{class:'nudge'},'🔔 Przypomnienia włączone.'));}catch(e){b.disabled=false;b.querySelector('span:last-child').textContent=e.message||String(e);}};
-  return b;
+/* v91: stan przypomnień sprawdzany też w bazie (push_subs). Wyłączone = wyraźny pasek na górze, włączone = mały wiersz na dole z próbnym powiadomieniem. */
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function pushState(){
+  if(isIOS()&&!isApp())return 'ios';
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return 'none';
+  if(Notification.permission==='denied')return 'denied';
+  if(Notification.permission!=='granted')return 'off';
+  const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
+  if(!sub){rawRemove.call(LS,'nh-push');return 'off';}
+  const {data,error}=await sb.from('push_subs').select('endpoint').eq('user_id',ME.user_id).eq('endpoint',sub.endpoint);
+  if(error)return lsGet('nh-push')?'on':'off';
+  if(!data.length){try{await subscribePush();}catch(e){return 'off';}}
+  lsSet('nh-push',sub.endpoint);return 'on';
+}
+async function testPush(){
+  const tok=await liveToken();if(!tok)throw new Error('Zaloguj się jeszcze raz.');
+  const r=await fetch(FN_URL+'?test=1',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}}),j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.error||'Nie udało się wysłać.');
+}
+function pushSlots(){
+  const top=E('div',{class:'nh-pushtop'}),low=E('div',{class:'nh-pushlow'});
+  const kid=ME.role==='child';
+  const testBtn=(cls,info)=>window.btn(cls,'📨 Wyślij próbne',async ev=>{const b=ev.target;b.disabled=true;info.textContent='Wysyłam…';
+    try{await testPush();info.textContent='Wysłane. Za chwilę powinno się pojawić powiadomienie.';}catch(e){info.textContent=e.message||String(e);}setTimeout(()=>{b.disabled=false;},5000);});
+  const paint=(st,fresh)=>{top.replaceChildren();low.replaceChildren();
+    if(st==='none')return;
+    const info=E('small',{role:'status'},'');
+    if(st==='on'){if(fresh)top.append(E('div',{class:'nh-pushbar on'},E('b',{},'✅ Przypomnienia włączone'),testBtn('fixbtn',info),info));
+      else low.append(E('div',{class:'nh-pushrow'},E('span',{},'🔔 Przypomnienia włączone'),testBtn('fixbtn',info),info));return;}
+    const b=E('div',{class:'nh-pushbar'},E('b',{},'🔔 Przypomnienia są wyłączone'));
+    if(st==='ios')b.append(E('small',{},'Na iPhonie: dotknij „Udostępnij” w Safari, potem „Do ekranu początkowego”. Otwórz aplikację z nowej ikony i włącz przypomnienia.'));
+    else if(st==='denied')b.append(E('small',{},'Telefon je blokuje. Wejdź w ustawienia telefonu → Powiadomienia → Nauka Hani (albo przeglądarka) i zezwól.'));
+    else{info.textContent=kid?'Przypomnę tylko wtedy, gdy plan dnia nie jest zrobiony. Nic po 20:00.':'Dostaniesz wiadomość, gdy Hania zrobi plan dnia, i raport wieczorem.';
+      b.append(info,window.btn('next','Włącz przypomnienia',async ev=>{ev.target.disabled=true;try{await subscribePush();paint('on',true);}catch(e){ev.target.disabled=false;info.textContent=e.message||String(e);}}));}
+    top.append(b);};
+  pushState().then(st=>paint(st)).catch(()=>{});
+  return {top,low};
 }
 
 /* ---------- „Hania teraz” – wskaźnik na żywo dla taty (tabela live_status) ----------
@@ -337,11 +369,12 @@ async function loadLive(kidId){const {data,error}=await sb.from('live_status').s
 setInterval(()=>{if(document.querySelector('.nh-live'))paintLive();},15000);
 
 /* ---------- widok rodzica ---------- */
+let PSLOTS=null; /* jeden pasek przypomnień – odświeżanie widoku na żywo nie może go kasować w trakcie włączania */
 let parentCh=null;
 async function parentHome(){
   const f=await loadFamily().catch(()=>FAM());
   const kid=f.members.find(m=>m.role==='child');
-  if(!kid){show(E('div',{},E('h2',{class:'q'},'Cześć '+(ME.name||'')+'!'),E('p',{class:'hint'},'Hania jeszcze się nie zalogowała. Gdy zaloguje się pierwszy raz, zobaczysz tu jej naukę.'),pushButton(),
+  if(!kid){show(E('div',{},E('h2',{class:'q'},'Cześć '+(ME.name||'')+'!'),E('p',{class:'hint'},'Hania jeszcze się nie zalogowała. Gdy zaloguje się pierwszy raz, zobaczysz tu jej naukę.'),pushSlots().top,
     window.btn('ghost','Odśwież',parentHome),E('button',{class:'reset',type:'button',onclick:logout},'Wyloguj')));return;}
   /* kopia postępów Hani tylko do podglądu (bez synchronizacji) */
   const kv=await sb.from('kv').select('key,value').eq('user_id',kid.user_id);
@@ -376,8 +409,10 @@ function parentPlan(kid,days,t,gi,subjTxt){
   const cur=[[today,'Dziś'],[tom,'Jutro']].filter(([k])=>mis(k)).map(([k,l])=>E('div',{class:'nh-row'},E('span',{},'👨 '+l+': '+nm(mis(k))),window.btn('fixbtn','Usuń',setM(k,''))));
   return E('section',{class:'goal'+(done?' done':'')},
     E('div',{class:'goal-top'},E('span',{class:'label'},'Plan dnia'),E('span',{class:'goal-fire'},gi&&gi.streak?'🔥 seria '+gi.streak+' '+dniTxt(gi.streak):'')),
-    E('div',{class:'goal-num'},String(p.n),E('small',{},' / '+(p.m.length||3)+' misje')),
-    E('div',{class:'bar'},E('i',{style:`width:${p.m.length?Math.round(p.n/p.m.length*100):0}%;background:${done?'var(--t)':'var(--warn)'}`})),
+    E('div',{class:'goal-num'},String(p.goal?Math.min(p.n,p.goal):p.n),E('small',{},' / '+(p.goal||p.m.length||3)+' misje')),
+    E('div',{class:'bar'},E('i',{style:`width:${done?100:p.m.length?Math.min(100,Math.round(p.n/(p.goal||p.m.length)*100)):0}%;background:${done?'var(--t)':'var(--warn)'}`})),
+    p.byWork?E('small',{},'✅ Zaliczony za 30 minut aktywnej pracy.'):null,
+    p.goal&&!done?E('small',{},'Do zaliczenia dnia: 2 misje z 3 albo 30 minut aktywnej pracy. Liczy się każda ukończona runda.'):null,
     p.man&&!p.all?E('small',{},'✅ Dzień zaliczony przez Ciebie (zdalnie).'):null,
     ...p.m.map((m,i)=>{const L=window.pdLabel(m);return E('div',{class:'nh-row'},E('span',{},(m.done?'✅ ':'⬜ ')+(i+1)+'. '+L.k+(m.s?': '+L.t:'')),
       E('small',{},m.cnt+'/'+m.need+' '+window.rundTxt(m.need)+(m.res.length?' · '+m.res.join('%, ')+'%':'')+(m.fail!=null&&!m.done?' · ostatnio '+m.fail+'%':'')));}),
@@ -425,7 +460,7 @@ function upBox(kid,days){const ask=window.askIds(),ids=window.upcomingIds().filt
         E('div',{class:'nh-btns'},window.btn('fixbtn','📅 Zmień termin',()=>{db.hidden=!db.hidden;}),
           window.btn('fixbtn','✅ Już się '+(fem(k)?'odbyła':'odbył'),async ev=>{ev.target.disabled=true;try{await setTest(id,'done',window.dateOf(S)||dayKey(Date.now()));alertBox('Zapisane. Temat przechodzi do Archiwum.');}catch(e){alertBox(e.message||String(e));}await loadFamily();renderParent(kid,days);})),
         db);}),
-    E('small',{class:'hint'},'🟢 gotowa = opanowane ≥75% zadań i próbny ≥80% · 🔴 = opanowane <40%. Opanowane = ostatnia odpowiedź na zadanie dobra.'));}
+    E('small',{class:'hint'},'🟢 gotowa = opanowane ≥75% zadań i próbny ≥80% · 🔴 = opanowane <40%. Opanowane = zadanie zrobione dobrze w dwa różne dni.'));}
 function histBox(wk,max,today,rkSet,pdm,gi,D){
   const lw=window.wkStart(Date.now()),pw=window.wkAdd(lw,-7);
   const past=Object.keys(SUBJECTS).filter(id=>{const S=SUBJECTS[id];if(!window.hasQs(S)||S.hidden)return false;const n=window.testIn(S);return n!=null&&n<0;})
@@ -441,7 +476,7 @@ function histBox(wk,max,today,rkSet,pdm,gi,D){
       E('div',{class:'week'},wk.map(d=>E('div',{class:'wk'+(d.k===today?' today':'')},E('span',{},d.m?String(d.m):''),
         E('div',{class:'col2'},E('i',{style:`height:${Math.round(d.m/max*100)}%;background:${(window.pdOn&&window.pdOn(d.k)?dHit(d.k,d.m):d.m>=60)?'var(--t)':'var(--warn)'}`})),
         E('span',{},(rkSet.has(d.k)&&!dHit(d.k,d.m)?'🩷':'')+(window.pdOn&&window.pdOn(d.k)&&dHit(d.k,d.m)?'✓':'')+['Nd','Pn','Wt','Śr','Cz','Pt','Sb'][new Date(d.k+'T12:00').getDay()])))),
-      E('small',{},'Razem '+wk.reduce((s,d)=>s+d.m,0)+' min · ✓ = plan dnia 3/3'+(gi?' · ten tydzień '+gi.wHit+'/7 dni':''))),
+      E('small',{},'Razem '+wk.reduce((s,d)=>s+d.m,0)+' min · ✓ = plan dnia zrobiony'+(gi?' · ten tydzień '+gi.wHit+'/7 dni':''))),
     td.length?E('section',{class:'tcard'},E('span',{class:'label'},'Co robiła (7 dni)'),...td.flatMap(d=>[E('b',{},window.dayLabel(d.k)),
       ...d.list.map(x=>{const L=window.sessLine(x);return E('small',{},L.time+' '+window.subjNameG(x.subj)+' – '+L.what+' · '+L.dur+' ('+L.res+')');})])):null,
     ov.length?E('section',{class:'weak'},E('h3',{},'⏳ Zaległe w planie ('+ov.length+')'),
@@ -474,7 +509,9 @@ function renderParent(kid,days,live){
   const openD=new Set([...document.querySelectorAll('.nh-parent details[open]')].map(d=>d.dataset.k));
   const dt=(k,...kids)=>{const d=E('details',{class:'eps','data-k':k},...kids);if(openD.has(k))d.open=true;return d;};
   const hist=sec(histBox,wk,max,today,rkSet,pdm,gi,D);if(hist){hist.dataset.k='hist';if(openD.has('hist'))hist.open=true;}
+  const pslots=PSLOTS=PSLOTS||pushSlots();
   show(E('div',{class:'nh-parent'},
+    pslots.top,
     liveBox(),
     E('header',{class:'hero'},E('div',{},E('h1',{},'Postępy Hani'),E('p',{},live?'aktualizuje się na żywo · '+new Date().toTimeString().slice(0,5):'widok rodzica · '+(ME.name||'')))),
     sec(askBox,kid,days),
@@ -503,8 +540,8 @@ function renderParent(kid,days,live){
         window.btn('fixbtn','Nie',act(async()=>{const {error}=await sb.from('rewards').delete().eq('id',r.id);if(error)throw error;})))),
       E('div',{class:'typed'},nt,np,window.btn('check','Dodaj nagrodę',act(async()=>{const tt=nt.value.trim(),p=parseInt(np.value,10);if(!tt||!(p>0))throw new Error('Wpisz nazwę i cenę.');
         const {error}=await sb.from('rewards').insert({family_id:ME.family_id,title:tt,price:p});if(error)throw error;}))),
-      E('small',{class:'hint'},'Podpowiedź: 1 moneta to ok. 1 minuta nauki. Np. 100 – mała przyjemność, 200 – wieczór filmowy, 400 – wyjście, 1500 – duża nagroda.'))),
-    pushButton(),
+      E('small',{class:'hint'},'Podpowiedź: 1 moneta to ok. 1 minuta nauki. Warto mieć też coś bliżej, np. 500 – wieczór filmowy, 1000 – wyjście, 2500 – większa nagroda.'))),
+    pslots.low,
     dt('set',E('summary',{},'⚙️ Godziny przypomnień'),
       E('div',{class:'typed',style:'margin-top:8px'},E('small',{},'Przypomnienia dla Hani (tylko gdy plan dnia nie jest zrobiony):'),times,E('small',{},'Twój raport wieczorny:'),rep,
         window.btn('check','Zapisz',act(async()=>{const tm=times.value.split(/[ ,;]+/).filter(Boolean);if(!tm.every(x=>/^\d{1,2}:\d{2}$/.test(x))||!/^\d{1,2}:\d{2}$/.test(rep.value.trim()))throw new Error('Wpisz godziny jak 16:00.');
