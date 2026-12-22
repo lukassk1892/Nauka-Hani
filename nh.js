@@ -217,7 +217,7 @@ function decorateHub(){
   if(ME.role==='child'){const ps=pushSlots();goal.before(ps.top);const sr=a.querySelector('.sndrow');if(sr)sr.after(ps.low);}
   const foot=a.querySelector('.foot');if(foot)foot.textContent='Postępy zapisują się na Twoim koncie – nic nie zginie.';
   if(LIVE_KID_INFO&&foot)foot.after(E('p',{class:'nh-liveinfo'},'👀 Tata widzi, czy aplikacja jest teraz otwarta. Nie widzi, co robisz poza nią.'));
-  const out=E('button',{class:'reset',type:'button',onclick:logout},'Wyloguj ('+(ME.name||'')+')');a.append(out);
+  const out=E('button',{class:'reset',type:'button',onclick:logout},'Wyloguj ('+(ME.name||'')+')');(a.querySelector('.hmore .hdet-b')||a).append(out);
 }
 const rewardName=id=>{const r=FAM().rewards.find(x=>x.id===id);return r?r.title:'nagroda';};
 function openChest(day){
