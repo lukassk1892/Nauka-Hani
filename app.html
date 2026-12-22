@@ -495,6 +495,7 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .q.pre{white-space:pre-line}
 .e8sec{display:grid;gap:8px;margin:14px 0}
 .e8row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit;font-weight:600}
+.e8lock{color:var(--muted);cursor:default;font-weight:500}.c-m{color:var(--muted)}
 .e8row.done{border-color:var(--t);background:var(--t-soft)}
 .e8i{flex:none;font-size:1.1rem;width:26px;text-align:center}
 .e8n{display:grid;gap:2px;flex:1;min-width:0}.e8n small{color:var(--muted);font-weight:400;font-size:.82rem}
@@ -7032,10 +7033,15 @@ function e8When(){const d=e8Days();return d>20?'za '+Math.round(d/7)+' tygodni':
 function e8Go(tid){e8Stop();useSubject(e8Sid(tid));startRound('diag:'+tid,true);}
 const e8Col=p=>p>=75?'t':p>=50?'warn':'g';
 const e8Pct=(a,b)=>b?Math.round(a/b*100):0;
+/* sesja zrobiona w treningu PRZED próbą – wynik próby może być zawyżony (nie wliczamy go do mapy) */
+function e8Pre(tid){const s=e8Load(),r=s.diag[tid];if(r&&r.pre!=null)return !!r.pre;const sid=e8Sid(tid),S=SUBJECTS[sid],t=e8T(tid),L=tLoad().s.filter(x=>x.subj===sid);
+  const ex=L.filter(x=>x.kind==='exam'&&x.name==='Egzamin 8 · '+t.name).reduce((m,x)=>Math.min(m,x.st||Infinity),Infinity);
+  const pre=L.some(x=>x.kind!=='exam'&&(x.ans||0)>0&&(x.st||0)<ex&&(x.name===t.name||(x.kind==='k'&&Object.values(S.lessons).some(l=>l.tid===tid&&l.name===x.name))));
+  if(r&&isFinite(ex)){r.pre=pre?1:0;e8Put(s);}return pre;}
 function e8Map(){const d=e8Load().diag;
   return ['p','m','a'].map(L=>{const S=SUBJECTS[E8_SUB[L]],by={},acc={};S.topics.forEach(t=>t.qs.forEach(q=>by[q.id]=q));
     Object.keys(S.lessons).forEach(c=>acc[c]={c,name:S.lessons[c].name,p:0,m:0});
-    let P=0,M=0;S.topics.forEach(t=>{const r=d[t.id];if(!r)return;P+=r.pts||0;M+=r.max||0;
+    let P=0,M=0;S.topics.forEach(t=>{const r=d[t.id];if(!r||e8Pre(t.id))return;P+=r.pts||0;M+=r.max||0;
       Object.entries(r.qp||{}).forEach(([id,p])=>{const q=by[id];if(!q||!q.k||!acc[q.k])return;acc[q.k].p+=p;acc[q.k].m+=qMax(q);});});
     return {L,S,areas:Object.values(acc),P,M};});}
 /* zadania „dopasuj” jak w arkuszu: lista A–F raz u góry, przy każdej części tylko litery (kolejność z arkusza CKE) */
@@ -7123,7 +7129,7 @@ function e8Home(){e8Stop();SUBJ=null;const d=e8Load().diag,n=E8_DIAG.filter(t=>d
     return h('button',{class:'e8row'+(r?' done':''),type:'button',onclick:()=>e8Go(tid)},
       h('span',{class:'e8i','aria-hidden':'true'},r?'✓':dad?'👨‍👧':'▶'),
       h('span',{class:'e8n'},h('b',{},t.name),h('small',{},t.pages||'')),
-      r?h('span',{class:'e8p c-'+e8Col(e8Pct(r.pts,r.max))},r.pts+'/'+r.max+' pkt'):null);};
+      r?h('span',{class:'e8p c-'+(e8Pre(tid)?'m':e8Col(e8Pct(r.pts,r.max)))},r.pts+'/'+r.max+' pkt'+(e8Pre(tid)?' *':'')):null);};
   const anyDone=n>0;
   screen(btn('back','← Wszystkie przedmioty',hub),
     h('header',{class:'hero'},h('div',{},h('h1',{},'🎓 Egzamin ósmoklasisty'),h('p',{},'10–12 maja 2027 · '+e8When()))),
@@ -7134,13 +7140,16 @@ function e8Home(){e8Stop();SUBJ=null;const d=e8Load().diag,n=E8_DIAG.filter(t=>d
       h('span',{class:'sc-t'},E8_NAME[nx[0]]+' · '+e8T(nx).name),h('span',{class:'sc-d'},e8T(nx).pages||''),h('span',{class:'sc-go'},'▶ Zacznij')):null,
     ...['p','m','a'].map(L=>h('section',{class:'e8sec'},h('span',{class:'label'},E8_ICO[L]+' '+(L==='p'?'Język polski':L==='m'?'Matematyka':'Język angielski')),...E8_DIAG.filter(t=>t[0]===L).map(row))),
     h('p',{class:'hint'},'👨‍👧 Z tatą = rozwiązujesz na kartce, a tata sprawdza i zaznacza punkty w telefonie.'),
+    E8_DIAG.some(t=>d[t]&&e8Pre(t))?h('p',{class:'hint'},'* Tę sesję robiłaś najpierw w treningu, więc wynik próby nie wchodzi do mapy (byłby zawyżony).'):null,
     anyDone?h('section',{class:'tcard e8map'},h('span',{class:'label'},'Mapa egzaminu'),
       h('small',{},'🟢 umiesz (75% i więcej) · 🟡 prawie (50–74%) · 🔴 do ćwiczenia (poniżej 50%) · ⚪ jeszcze nie sprawdzone'),
       ...M.map(x=>h('div',{class:'e8ms'},h('div',{class:'overall-top'},h('span',{style:'font-weight:700'},E8_NAME[x.L]),h('small',{},x.M?x.P+'/'+x.M+' pkt · '+e8Pct(x.P,x.M)+'%':'jeszcze bez sesji')),
         h('div',{class:'wchips'},x.areas.map(a=>{const p=e8Pct(a.p,a.m);return h('span',{class:'wchip e8a'+(a.m?' c-'+e8Col(p):' none')},(a.m?(p>=75?'🟢 ':p>=50?'🟡 ':'🔴 '):'⚪ ')+a.name+(a.m?' '+p+'%':''));}))))):null,
     h('section',{class:'e8sec'},h('span',{class:'label'},'Trening z wyjaśnieniami'),
-      h('small',{class:'hint'},'Te same zadania jako zwykłe rundy: od razu wiesz, czy dobrze, i dostajesz krótką lekcję.'),
-      ...['p','m','a'].map(L=>btn('e8row',E8_ICO[L]+' '+E8_NAME[L]+' – trening',()=>{useSubject(E8_SUB[L]);home();}))));}
+      h('small',{class:'hint'},'Trening danej sesji odblokowuje się po jej próbie – najpierw sprawdzamy, co umiesz, potem ćwiczysz z wyjaśnieniami.'),
+      ...['p','m','a'].map(L=>{const all=E8_DIAG.filter(t=>t[0]===L),ok=all.filter(t=>d[t]).length;
+        return ok?btn('e8row',E8_ICO[L]+' '+E8_NAME[L]+' – trening ('+ok+' z '+all.length+' sesji)',()=>{useSubject(E8_SUB[L]);home();}):
+          h('div',{class:'e8row e8lock'},'🔒 '+E8_NAME[L]+' – trening po pierwszej próbie');})));}
 function e8Result(){
   const tid=R.diag,t=TOPIC[tid],P=R.pts,M=R.max,p=e8Pct(P,M),s=e8Load(),first=!s.diag[tid];
   if(first)s.diag[tid]={d:dayKey(Date.now()),pts:P,max:M,qp:R.qp||{}};else{const r=s.diag[tid];r.again=(r.again||0)+1;r.best=Math.max(r.best||0,P);}
@@ -7160,7 +7169,8 @@ function e8Result(){
   screen(h('div',{class:'result'},starRow(stars,'big-stars'),
     h('h2',{},p>=75?'Świetny start!':p>=45?'Dobra robota!':'Sesja zrobiona – brawo za wytrwałość!'),
     h('p',{},E8_NAME[tid[0]]+' · '+t.name+': '+P+' z '+M+' pkt ('+p+'%).'),
-    h('p',{class:'rsmall'},first?'Okres próbny: '+done+' z '+E8_DIAG.length+' sesji. Wynik trafia na mapę egzaminu – to nie ocena, tylko start.':'To było kolejne podejście – na mapie zostaje wynik z pierwszego.'),
+    first&&e8Pre(tid)?h('p',{class:'rsmall'},'Tę sesję robiłaś wcześniej w treningu, więc ten wynik nie wchodzi do mapy egzaminu.'):null,
+    h('p',{class:'rsmall'},first?'Okres próbny: '+done+' z '+E8_DIAG.length+' sesji.'+(e8Pre(tid)?'':' Wynik trafia na mapę egzaminu – to nie ocena, tylko start.'):'To było kolejne podejście – na mapie zostaje wynik z pierwszego.'),
     pdInfo,
     h('span',{class:'label'},'Zadanie po zadaniu – dotknij, żeby zobaczyć wyjaśnienie'),
     h('div',{class:'e8res'},rows),
@@ -7379,7 +7389,9 @@ const SUBJECTS={
    tip:'przed kartkówką z lektury: runda „Fakty i bohaterowie”, potem 2 rundy „Zadania egzaminacyjne”, na koniec Arkusz egzaminacyjny. 90% lub więcej znaczy, że jesteś gotowa.'}
 };
 let SUBJ,TOPICS,TOPIC,ALL,BYID,LESSONS,CARDS;
-function useSubject(id){if(id==='lat')latApply();SUBJ=SUBJECTS[id];TOPICS=SUBJ.topics;TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));ALL=TOPICS.flatMap(t=>t.qs);BYID=Object.fromEntries(ALL.map(q=>[q.id,q]));LESSONS=SUBJ.lessons;CARDS=SUBJ.cards;store=loadStore(SUBJ.key);}
+function useSubject(id){if(id==='lat')latApply();SUBJ=SUBJECTS[id];TOPICS=SUBJ.topics;TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));BYID=Object.fromEntries(TOPICS.flatMap(t=>t.qs).map(q=>[q.id,q]));
+  /* v90: w Egzaminie 8 trening tylko z sesji, których próba jest już zrobiona (żeby próby były miarodajne) */
+  if(SUBJ.e8){const d=e8Load().diag;TOPICS=TOPICS.filter(t=>d[t.id]);}ALL=TOPICS.flatMap(t=>t.qs);LESSONS=SUBJ.lessons;CARDS=SUBJ.cards;store=loadStore(SUBJ.key);}
 const PRAISE=['Świetnie!','Tak jest!','Brawo!','Dokładnie tak!','Super!','Idealnie!','Masz to!'];
 
 /* ---------- storage (best effort) ---------- */
