@@ -23,13 +23,15 @@ function nowIn(tz: string) {
   return { day: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
 }
 const PD_START = "2026-12-07";
+const PD2 = "2026-12-23"; // v91: dzień zaliczony po 2 misjach z 3 (albo 30 min pracy – wtedy aplikacja zapisuje all=true)
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + (m || 0); };
 const minTxt = (n: number) => n === 1 ? "minuta" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20)) ? "minuty" : "minut";
 
 async function send(userId: string, day: string, slot: string, msg: { title: string; body: string; tag?: string }, log: string[]) {
+  const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", userId);
+  if (!subs?.length) return; // brak zapisanego telefonu – nie odhaczaj jako wysłane
   const ins = await sb.from("sent").insert({ user_id: userId, day, slot });
   if (ins.error) return; // już wysłane (klucz główny)
-  const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", userId);
   for (const s of subs || []) {
     try { await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 3600 }); log.push(`ok ${slot}`); }
     catch (e) {
@@ -57,13 +59,13 @@ async function run() {
       const { data: rk } = await sb.from("kv").select("value").eq("user_id", k.user_id).eq("key", "rozowa-kartka-v1").maybeSingle();
       let card = false;
       try { card = ((JSON.parse(rk?.value || "{}").d || []) as string[]).includes(day); } catch (_) { card = false; }
-      // plan dnia (v77, od 7.12.2026): zamiast 60 minut 3 misje; stan zapisuje aplikacja w kv plan-dnia-v1 (n = zaliczone misje, all = dzień zaliczony)
+      // plan dnia (v77, od 7.12.2026): zamiast 60 minut misje; stan zapisuje aplikacja w kv plan-dnia-v1 (n = zaliczone misje, all = dzień zaliczony)
       const plan = day >= PD_START;
-      let pn = 0, pall = false, pm = 3;
+      let pn = 0, pall = false, pm = day >= PD2 ? 2 : 3;
       if (plan) {
         const { data: pd } = await sb.from("kv").select("value").eq("user_id", k.user_id).eq("key", "plan-dnia-v1").maybeSingle();
-        try { const r = JSON.parse(pd?.value || "{}").d?.[day]; pn = r?.n || 0; pall = !!r?.all; pm = r?.m?.length || 3; } catch (_) { pn = 0; }
-        pall = pall || pn >= pm; // all=true także przy zdalnym zaliczeniu (sesja manual w czas-nauki-v1)
+        try { const r = JSON.parse(pd?.value || "{}").d?.[day]; pn = r?.n || 0; pall = !!r?.all; pm = r?.goal || (day >= PD2 ? 2 : r?.m?.length || 3); } catch (_) { pn = 0; }
+        pall = pall || pn >= pm; pn = Math.min(pn, pm); // all=true także przy zdalnym zaliczeniu (sesja manual w czas-nauki-v1)
       }
       const ok = plan ? pall : done >= goal;
       if (!dayoff && !card && !ok && min < 20 * 60) {
@@ -73,7 +75,7 @@ async function run() {
             const last = i === times.length - 1;
             const body = plan
               ? (pn === 0
-                ? (i === 0 ? "Plan dnia czeka: 3 misje z krótkich rund. Zacznij od misji 1 💪" : "Dalej 0/3 misji. Zrób chociaż jedną rundę – seria czeka 🔥")
+                ? (i === 0 ? `Plan dnia czeka: ${pm} misje z krótkich rund. Zacznij, od której chcesz 💪` : `Dalej 0/${pm} misji. Zrób chociaż jedną rundę – seria czeka 🔥`)
                 : `Plan dnia: ${pn}/${pm} misje. ${pm - pn === 1 ? "Została ostatnia misja" : "Zostały " + (pm - pn) + " misje"}${last ? ". Ostatnie przypomnienie dziś!" : "."}`)
               : done === 0
               ? (i === 0 ? "Dziś jeszcze bez nauki. Jedna runda to ok. 5 minut – zacznij od jednej 💪" : "Dalej 0 minut. Zrób chociaż jedną krótką rundę – seria czeka 🔥")
@@ -84,7 +86,7 @@ async function run() {
       }
       for (const p of parents) {
         if (ok) await send(p.user_id, day, "goal", plan
-          ? { title: "🎉 Plan dnia zrobiony", body: `${k.name} zrobiła dziś wszystkie misje (${done} ${minTxt(done)} nauki${d?.rounds ? `, ${d.rounds} rund` : ""}).`, tag: "cel" }
+          ? { title: "🎉 Plan dnia zrobiony", body: `${k.name}: plan na dziś zaliczony (${done} ${minTxt(done)} nauki${d?.rounds ? `, ${d.rounds} rund` : ""}).`, tag: "cel" }
           : { title: "🎉 Cel zrobiony", body: `${k.name} ma dziś ${done} ${minTxt(done)} nauki${d?.rounds ? ` (${d.rounds} rund)` : ""}.`, tag: "cel" }, log);
         const rt = toMin(f.report_time || "21:00");
         if (min >= rt && min < rt + 90) {
@@ -111,12 +113,29 @@ async function run() {
   return log;
 }
 
+// próbne powiadomienie: tylko do telefonów zalogowanej osoby, najwyżej raz na minutę
+async function test(req: Request) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data: { user } } = await sb.auth.getUser(jwt);
+  if (!user) return json({ ok: false, error: "Zaloguj się jeszcze raz." }, 401);
+  const { count } = await sb.from("push_subs").select("endpoint", { count: "exact", head: true }).eq("user_id", user.id);
+  if (!count) return json({ ok: false, error: "Ten telefon nie jest jeszcze zapisany. Włącz przypomnienia." }, 409);
+  const { day, min } = nowIn("Europe/Warsaw"), log: string[] = [];
+  await send(user.id, day, "test" + min, { title: "Nauka Hani", body: "Próbne powiadomienie – działa! 🎉", tag: "test" }, log);
+  if (!log.length) return json({ ok: false, error: "Przed chwilą już wysłane. Spróbuj za minutę." }, 429);
+  return log.some((x) => x.startsWith("ok")) ? json({ ok: true }) : json({ ok: false, error: "Telefon nie przyjął powiadomienia. Włącz przypomnienia jeszcze raz." }, 502);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
   const k = await vapid();
   if (url.searchParams.has("vapid")) return json({ publicKey: k.publicKey });
   webpush.setVapidDetails("https://lukassk1892.github.io/Nauka-Hani/", k.publicKey, k.privateKey);
+  if (url.searchParams.has("test")) {
+    if (req.method !== "POST") return json({ ok: false, error: "POST" }, 405);
+    try { return await test(req); } catch (_) { return json({ ok: false, error: "Nie udało się wysłać." }, 500); }
+  }
   try { return json({ ok: true, log: await run() }); }
   catch (e) { return json({ ok: false, error: String(e) }, 500); }
 });

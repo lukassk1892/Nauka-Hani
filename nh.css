@@ -70,3 +70,10 @@
 .nh-hist{margin:14px 0}
 .nh-hist .tcard{display:grid;gap:4px;margin-top:10px}
 .nh-hist .tcard b{font-size:.95rem}
+
+/* v91: pasek przypomnień */
+.nh-pushbar{display:grid;gap:8px;background:var(--warn-soft);border:2px solid var(--warn);border-radius:18px;padding:12px 14px;margin:0 0 14px}
+.nh-pushbar.on{background:var(--t-soft);border-color:var(--t)}
+.nh-pushbar .fixbtn,.nh-pushrow .fixbtn{min-height:44px;justify-self:start}
+.nh-pushrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:.9rem;color:var(--muted);margin:10px 0}
+.nh-pushrow small{flex-basis:100%}
