@@ -503,6 +503,11 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .wchip.e8a.c-t{border-color:var(--t);background:var(--t-soft);color:var(--ink)}.wchip.e8a.c-warn{border-color:var(--warn);background:var(--warn-soft);color:var(--ink)}.wchip.e8a.c-g{border-color:var(--g);background:var(--g-soft);color:var(--ink)}.wchip.e8a.none{opacity:.6}
 .e8leg{display:grid;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0 10px}.e8leg p{margin:0;font-size:.95rem}
 .e8let{display:flex;gap:8px;flex-wrap:wrap}.e8let .opt{flex:1 1 48px;min-width:48px;text-align:center;font-weight:800;padding:12px 0;margin:0}
+.e8look{display:grid;gap:10px;background:var(--a-soft);border:2px solid var(--a);border-radius:14px;padding:12px 14px;margin:8px 0 14px;font-size:.95rem}.e8look .e8lk{display:block;margin-top:2px}
+.e8page{font-size:1.08rem;line-height:1.6;margin:6px 0 14px}.e8page p{margin:0 0 12px;white-space:pre-line}
+.e8peek{margin:0 0 12px}.e8peek summary{cursor:pointer;color:var(--muted);font-weight:600}
+.e8ch{padding:10px 14px 0;font-weight:700;font-size:.95rem}.e8tabs{display:flex;gap:8px;padding:8px 14px 10px}.e8tab{flex:1;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 0;font:inherit;font-weight:800;cursor:pointer}.e8tab.sel{border-color:var(--a);background:var(--a-soft)}
+.e8txt p{white-space:pre-line}
 .e8ms{display:grid;gap:6px;margin-top:10px}
 .e8res{display:grid;gap:6px;text-align:left;margin:6px 0 14px;width:100%;justify-self:stretch}
 .e8r{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -6980,10 +6985,10 @@ const E8A_TOPICS=[
    {h:'Luka 8.2',o:['A. He glued them together to create a single large picture.','B. It was also possible to buy some of his works there.','C. He asked his friends for their used travel cards.','D. One day, when sitting on the subway, he started looking at his travel card.']},
    {h:'Luka 8.3',o:['B. It was also possible to buy some of his works there.','A. He glued them together to create a single large picture.','C. He asked his friends for their used travel cards.','D. One day, when sitting on the subway, he started looking at his travel card.']}],e:'8.1 „One day…” → „Suddenly, he knew…” · 8.2 pocięte karty → „glued them together” → „his first work” · 8.3 wystawa → „possible to buy” → „they sold out quickly”.',k:'acz'},
   {t:'parts',n:'Zadanie 9.',ctx:'events',q:'Which event… Do każdego pytania dopasuj tekst A, B albo C. Jeden tekst pasuje do dwóch pytań.',parts:[
-   {h:'9.1 …offers money prizes?',o:['B (film competition)','A (school camp)','C (board games)']},
-   {h:'9.2 …will take place indoors?',o:['C (board games)','A (school camp)','B (film competition)']},
-   {h:'9.3 …will last longer than a day?',o:['A (school camp)','B (film competition)','C (board games)']},
-   {h:'9.4 …has never taken place before?',o:['B (film competition)','A (school camp)','C (board games)']}],e:'9.1 £500 dla twórców filmów · 9.2 „in the school hall” · 9.3 „week-long school camp” · 9.4 „our first ever … film competition”.',k:'acz'},
+   {h:'9.1 …offers money prizes?',o:['B','A','C']},
+   {h:'9.2 …will take place indoors?',o:['C','A','B']},
+   {h:'9.3 …will last longer than a day?',o:['A','B','C']},
+   {h:'9.4 …has never taken place before?',o:['B','A','C']}],e:'9.1 £500 dla twórców filmów · 9.2 „in the school hall” · 9.3 „week-long school camp” · 9.4 „our first ever … film competition”.',k:'acz'},
   {t:'parts',n:'Zadanie 10.',ctx:'adam',q:'Uzupełnij e-mail Basi PO POLSKU zgodnie z tekstami 1. i 2.',parts:[
    {h:'10.1 Trzeba wysiąść obok…',ans:['zamku','zamek','zamka'],ph:'po polsku'},
    {h:'10.2 …więc spotykamy się o…',ans:['5:45','5.45','5 45','piątej czterdzieści pięć','za piętnaście szósta','5:45 rano'],ph:'godzina'},
@@ -7064,10 +7069,45 @@ function e8Aud(q){
   a.addEventListener('timeupdate',()=>{if(a.duration&&isFinite(a.duration)){fill.style.width=(a.currentTime/a.duration*100)+'%';tm.textContent=e8Time(a.currentTime)+' / '+e8Time(a.duration);}});
   return h('div',{class:'e8aud'},b,h('div',{class:'e8ctl'},back,again),h('small',{class:'hint'},'Każdy tekst jest w nagraniu dwa razy. Coś Cię rozproszyło? Cofnij o 10 sekund albo dotknij paska.'));}
 /* tekst do zadań (fragment lektury, artykuł) – rozwijany, przewijany w ramce */
-function e8Ctx(q){const T=E8_TXT[q.ctx];if(!T)return null;
-  const d=h('details',{class:'e8ctx'},h('summary',{},'📄 '+T.h),
-    h('div',{class:'e8txt'},T.p.map((p,i)=>h('p',{},T.num?h('b',{},(i+1)+'. '):null,p)),T.f?h('small',{},T.f):null));
-  if(!R||R.ctxOpen!==q.ctx){d.open=true;if(R)R.ctxOpen=q.ctx;}
+/* v89 (22.12): teksty do zadań – najpierw „czego szukasz”, potem czytanie strona po stronie (bez przewijania, „Dalej” po chwili),
+   dopiero potem pytania; przy pytaniu tekst zwinięty, fragmenty A/B/C osobno (jeden na ekranie) */
+const e8Frag=T=>T.p.map((p,i)=>{const m=String(p).match(/^(TEKST \d+\.|[A-F]\.)\s/);return {lab:m?m[1].replace(/\.$/,'').replace('TEKST','Tekst'):T.num?String(i+1):/^E-MAIL/.test(p)?'E-mail':/^Wyrazy/.test(p)?'Wyrazy':null,p};});
+function e8Pages(T){const pg=[];let cur=[],n=0;const multi=e8Frag(T).some(f=>f.lab&&!T.num);
+  T.p.forEach((p,i)=>{const len=String(p).length;
+    if(multi||len>650){if(cur.length){pg.push(cur);cur=[];n=0;}
+      if(len>650&&!multi){const ss=String(p).match(/[^.!?]+[.!?]+[”"]?\s*|[^.!?]+$/g)||[p];let ch='',k=0;ss.forEach(x=>{if(ch.length+x.length>520&&ch){pg.push([{i,p:ch.trim(),part:++k}]);ch='';}ch+=x;});if(ch)pg.push([{i,p:ch.trim(),part:++k}]);}
+      else pg.push([{i,p}]);return;}
+    if(n+len>560&&cur.length){pg.push(cur);cur=[];n=0;}cur.push({i,p});n+=len;});
+  if(cur.length)pg.push(cur);return pg;}
+function e8Read(q){R.cur=q;const T=E8_TXT[q.ctx],pages=e8Pages(T),en=/^[A-Z ’'?.,!0-9-]+$/.test(T.h)||/^Message|^Wednesday|^Three/.test(T.h);
+  const same=[q].concat(R.queue.filter(x=>x.ctx===q.ctx&&x.id!==q.id));
+  const look=h('div',{class:'e8look'},same.map(x=>h('div',{},h('b',{},(x.n||'Pytanie')+' '),x.t==='parts'?x.parts.map(pp=>h('span',{class:'e8lk'},'• '+pp.h)):h('span',{},x.q))));
+  let k=-1;const go=()=>{e8Stop();R.readCtx=R.readCtx||{};R.readCtx[q.ctx]=1;R.queue.unshift(q);nextQ();};
+  const x=btn('x','×',rsQuit);x.setAttribute('aria-label','Wróć do menu');
+  function show(){
+    const top=h('div',{class:'top'},x,h('div',{class:'bar'},h('i',{style:`width:${Math.round((k+1)/(pages.length+1)*100)}%;background:var(--a)`})),h('span',{class:'count'},k<0?'start':`${k+1}/${pages.length}`));
+    if(k<0){screen(h('div',{},top,h('div',{class:'qtype label hot'},'Najpierw pytania'),h('h2',{class:'q'},'Czego szukasz w tekście?'),
+      h('p',{class:'hint'},'Przeczytaj pytania. Potem tekst – kawałek po kawałku. Szukaj w nim odpowiedzi.'),look,
+      btn('next','Czytam tekst →',()=>{k=0;show();})));return;}
+    const P=pages[k],chars=P.reduce((s,y)=>s+String(y.p).length,0),wait=Math.max(3,Math.min(12,Math.round(chars/(en?40:55))));
+    const nb=btn('next',k<pages.length-1?'Dalej →':'Do pytań →',()=>{if(nb.disabled)return;k++;if(k>=pages.length)go();else show();});
+    nb.disabled=true;nb.classList.add('wait');nb.style.setProperty('--w',wait+'s');setTimeout(()=>{nb.disabled=false;nb.classList.remove('wait');},wait*1000);
+    const fl=P.length===1&&!T.num?e8Frag(T)[P[0].i].lab:null,lab=fl?(fl.length===1?'Fragment '+fl:fl):'Tekst';
+    screen(h('div',{},top,h('div',{class:'qtype label'},'📄 '+T.h+(fl?' · '+lab:'')),
+      h('div',{class:'e8page'},P.map(y=>h('p',{},T.num&&!y.part?h('b',{},(y.i+1)+'. '):T.num&&y.part===1?h('b',{},(y.i+1)+'. '):null,y.p))),
+      k===pages.length-1&&T.f?h('small',{class:'hint'},T.f):null,
+      h('details',{class:'e8peek'},h('summary',{},'🔎 Przypomnij pytania'),look.cloneNode(true)),
+      nb,k>0?btn('linkbtn','← poprzedni kawałek',()=>{k--;show();}):null));}
+  show();}
+function e8Ctx(q){const T=E8_TXT[q.ctx];if(!T)return null;const F=e8Frag(T),tabs=!T.num&&F.filter(f=>f.lab).length>=2;
+  if(tabs){/* fragmenty: zawsze widoczne przyciski, dotknięty fragment rozwija się pod nimi (jeden naraz) */
+    let cur=-1;const body=h('div',{class:'e8txt',hidden:''});
+    const bar=h('div',{class:'e8tabs'},F.map((f,i)=>btn('e8tab',f.lab||'Reszta',()=>{cur=cur===i?-1:i;body.hidden=cur<0;
+      bar.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('sel',j===cur));if(cur>=0)body.replaceChildren(h('p',{},F[cur].p));})));
+    return h('div',{class:'e8ctx'},h('div',{class:'e8ch'},'📄 Zajrzyj do tekstu:'),bar,body);}
+  const body=h('div',{class:'e8txt'},T.p.map((p,j)=>h('p',{},T.num?h('b',{},(j+1)+'. '):null,p)),T.f?h('small',{},T.f):null);
+  const d=h('details',{class:'e8ctx'},h('summary',{},'📄 '+T.h+' – dotknij, żeby zajrzeć do tekstu'),body);
+  if(!R||!R.readCtx||!R.readCtx[q.ctx])d.open=true;
   return d;}
 function e8Card(){const d=e8Load().diag,n=E8_DIAG.filter(t=>d[t]).length,nx=e8Next(),nd=e8Next(true);
   if(!nx&&!nd)return h('button',{class:'tool',type:'button',style:'border-color:var(--a);background:var(--a-soft)',onclick:e8Home},h('span',{class:'label'},'🎓 Egzamin ósmoklasisty · '+e8When()),h('h3',{},'Mapa egzaminu gotowa'),h('span',{},'Okres próbny zrobiony – zobacz, co już umiesz i co ćwiczymy.'));
@@ -7934,7 +7974,7 @@ function pdLines(s){return s.m.map((m,i)=>{const L=pdLabel(m);return (m.done?'�
 const RS_KEY='runda-v1';
 function rsSave(withCur){if(!R||!R.log||R.log.fin||!SUBJ||R.done>=R.total)return;
   const q=(withCur&&R.cur?[R.cur]:[]).concat(R.queue).map(x=>x.id).filter(id=>BYID[id]);if(!q.length)return;
-  const v={subj:SUBJ.id,tid:R.tid,exam:!!R.exam,sheet:!!R.sheet,q,done:R.done,total:R.total,first:R.first,mistakes:R.mistakes,pts:R.pts||0,max:R.max,qp:R.qp||null,
+  const v={subj:SUBJ.id,tid:R.tid,exam:!!R.exam,sheet:!!R.sheet,q,done:R.done,total:R.total,first:R.first,mistakes:R.mistakes,pts:R.pts||0,max:R.max,qp:R.qp||null,readCtx:R.readCtx||null,
     missed:R.missed.map(x=>x.id),seen:[...R.seen],newWeak:R.newWeak,cleared:R.cleared,twins:R.twins,logId:R.log.id,at:Date.now()};
   try{localStorage.setItem(RS_KEY,JSON.stringify(v));}catch(e){}}
 function rsLoad(){try{const v=JSON.parse(localStorage.getItem(RS_KEY));if(v&&v.subj&&SUBJECTS[v.subj]&&Array.isArray(v.q)&&v.q.length&&Date.now()-v.at<3*864e5&&v.total>v.done)return v;}catch(e){}return null;}
@@ -7945,7 +7985,7 @@ const zadTxt=n=>n===1?'zadanie':n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?'zadania'
 function rsResume(){const v=rsLoad();if(!v)return hub();useSubject(v.subj);
   const qs=v.q.map(id=>BYID[id]).filter(Boolean);if(!qs.length){rsClear();return home();}
   R={tid:v.tid,exam:v.exam,sheet:v.sheet,pts:v.pts||0,max:v.max,queue:qs.map(inst),total:v.total,done:v.done,first:v.first,mistakes:v.mistakes,streak:0,
-    missed:(v.missed||[]).map(id=>BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};if(String(v.tid).startsWith('diag:')){R.diag=v.tid.slice(5);R.qp=v.qp||{};}
+    missed:(v.missed||[]).map(id=>BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};if(String(v.tid).startsWith('diag:')){R.diag=v.tid.slice(5);R.qp=v.qp||{};}if(v.readCtx)R.readCtx=v.readCtx;
   R.total=R.done+R.queue.length;
   const L=tLoad().s.find(x=>x.id===v.logId),now=Date.now();
   if(L&&!L.fin){if(L.d!==dayKey(now)){L.d=dayKey(now);L.st=now;}L.resumed=(L.resumed||0)+1;R.log=L;R.lastT=now;R.paused=false;tPut();}
@@ -9284,7 +9324,7 @@ const qMax=q=>q.t==='open'?q.pts.length:q.t==='list'?(q.n||q.pool.length):q.t===
 const TYPES={memo:'Na pamięć',pf:'Prawda czy fałsz – oceń każde zdanie',ab:'Wybierz odpowiedź i uzasadnienie',mc:'Wybierz odpowiedź',pic:'Wybierz zdjęcie',picsym:'Wybierz rysunek',draw:'Narysuj',tf:'Prawda czy fałsz?',multi:'Zaznacz wszystkie poprawne',type:'Wpisz odpowiedź',list:'Wymień – uzupełnij każdą linijkę',parts:'Odpowiedz na każdą część polecenia',open:'Pytanie otwarte',sort:'Przyporządkuj',match:'Połącz w pary',order:'Ułóż po kolei',dna:'Zbuduj nić DNA',build:'Zbuduj wzór',wz:'Napisz wzór',eq:'Ułóż równanie'};
 function nextQ(){
   if(!R.queue.length){if(R.log&&R.fbT){fbEnd();}return result();}
-  e8Stop();const q=R.queue.shift();R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
+  e8Stop();const q=R.queue.shift();if(q.ctx&&E8_TXT[q.ctx]&&!(R.readCtx&&R.readCtx[q.ctx])&&!R.seen.has(q.id))return e8Read(q);R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
   const retry=R.seen.has(q.id);
   const bw=R.done/R.total*100,bw0=R.barW==null?bw:Math.min(R.barW,bw);R.barW=bw;
   const left=R.total-R.done,bar=h('div',{class:'bar'+(!R.exam&&left<=2&&R.total>3?' hot':'')},h('i',{style:`width:${bw0}%;background:${R.exam?'var(--ink)':SUBJ.color||'var(--warn)'}`}));
@@ -9296,7 +9336,7 @@ function nextQ(){
   const lab=R.sheet?`${R.diag&&q.n?q.n:'Zadanie '+(R.done+1)+'.'} (0–${qMax(q)} pkt)`:(retry?'Powtórka · ':'')+(q.lab||TYPES[q.sym&&q.t==='pic'?'picsym':q.t]);
   const body=h('div');
   const nudge=h('p',{class:'nudge',hidden:''},'Utknęłaś? Wybierz najlepszą odpowiedź, nawet jeśli nie masz pewności. Błąd to nic złego – zaraz zobaczysz wyjaśnienie.');
-  const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),q.ctx?e8Ctx(q):null,q.aud?e8Aud(q):null,h('h2',{class:'q'+(/\n/.test(q.q||'')?' pre':'')},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,body);
+  const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),q.aud?e8Aud(q):null,h('h2',{class:'q'+(/\n/.test(q.q||'')?' pre':'')},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.ctx?e8Ctx(q):null,q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,body);
   body.append({pf:rPF,ab:rAB,mc:rMC,pic:rPic,draw:rDraw,tf:rTF,multi:rMulti,type:rType,list:rList,parts:rParts,open:rOpen,memo:rMemo,sort:rSort,match:rMatch,order:rOrder,dna:rDNA,build:rBuild,wz:rWz,eq:rEq}[q.t](q,(err,extra)=>feedback(view,q,err,extra)));
   SCR_Q=!!(SUBJ&&SUBJ.id==='inw');screen(view);
 }
@@ -9553,7 +9593,7 @@ function rParts(q,done){
     const tt=typo.length?' Literówka (uznana): '+typo.join(' · ')+'.':'';
     done(err,(err?'Do poprawy: '+bad.map(x=>`${x.p.h} – ${x.p.o?x.p.o[0]:x.p.ans[0]}`).join(' · ')+'.':'Każda część polecenia zrobiona!')+tt);}
   upd();
-  return h('form',{class:'typed parts',onsubmit:e=>{e.preventDefault();submit();}},chips,SEL?h('div',{class:'e8leg'},SEL.map(s=>h('p',{},/^[A-F](\. | \()/.test(s.t)?s.t:s.L+'. '+s.t))):null,...rows,go);
+  return h('form',{class:'typed parts',onsubmit:e=>{e.preventDefault();submit();}},chips,SEL&&!SEL.every(x=>/^[A-F]$/.test(x.t))?h('div',{class:'e8leg'},SEL.map(s=>h('p',{},/^[A-F](\. | \()/.test(s.t)?s.t:s.L+'. '+s.t))):null,...rows,go);
 }
 /* tłumaczenie/zdanie: których słów brakuje, a które są zbędne (porównanie z najbliższym wariantem odpowiedzi, min. 3 słowa) */
 function wordDiff(input,answers){const vw=norm(input).split(' ').filter(Boolean);if(!vw.length)return null;let best=null;
