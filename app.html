@@ -3275,7 +3275,9 @@ function rWz(q,done){
   inp.addEventListener('input',()=>{const v=fCanon(inp.value);prev.textContent=v?cf(v):' ';});
   const go=btn('check','Sprawdź',submit);
   function submit(){const v=fCanon(inp.value);if(!v||go.disabled)return;go.disabled=true;inp.readOnly=true;
-    const ok=v===q.ans;if(blind())return done(ok?0:1);inp.classList.add(ok?'ok':'bad');
+    const ok=v===q.ans;if(blind())return done(ok?0:1);
+    if(!ok&&try2(q,1,v.toLowerCase()===q.ans.toLowerCase()?'Pierwiastki się zgadzają. Uważaj na wielkie i małe litery.':v.replace(/[()]/g,'')===q.ans.replace(/[()]/g,'')?'Prawie dobrze. Zastanów się nad nawiasem.':'Sprawdź, z czego składa się ten związek, i wartościowości.')){inp.readOnly=false;inp.classList.add('redo');inp.focus({preventScroll:true});return;}
+    inp.classList.remove('redo');inp.classList.add(ok?'ok':'bad');
     let m=null;if(!ok){m=v.toLowerCase()===q.ans.toLowerCase()?`Uważaj na wielkie i małe litery! Poprawnie: ${cf(q.ans)}.`:
       v.replace(/[()]/g,'')===q.ans.replace(/[()]/g,'')?`Zapomniałaś o nawiasie. Poprawnie: ${cf(q.ans)}.`:`Poprawnie: ${cf(q.ans)}.`;}
     done(ok?0:1,m);}
@@ -7553,7 +7555,9 @@ const FX_CSS=`
 .q.stick{position:sticky;z-index:4;background:var(--bg);font-size:1.12rem;padding:2px 0 8px;margin:0;max-height:26vh;max-height:26dvh;overflow:auto}
 .fb.dock.low{max-height:54vh;max-height:54dvh;padding-top:12px}.fb.dock.low .fbc{gap:6px}.fb.dock.low .fbi{width:32px;height:32px;font-size:1.1rem}.fb.dock.low .remember{margin:2px 0;padding:8px 12px}.fb.dock.low .next{margin-top:8px}
 .fb.dock.low .lesson{border-top:0;padding:0}.fb.dock.low .lesson summary{min-height:44px;display:flex;align-items:center;font-size:.95rem}.fb.dock.low .lesson summary::before{content:'▸';margin-right:8px}.fb.dock.low .lesson[open] summary::before{content:'▾'}
-.onlytwo .opt.dim,.onfb .check{display:none}
+.onlytwo .opt.dim,.onfb .check,.onfb .hintb{display:none}
+.hintb{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--warn-soft);border:1px solid var(--warn);font-size:1rem;line-height:1.4}.hintb b{display:block;color:var(--warn-t)}.hintb .hm{display:block;font-size:1.2rem;font-weight:700;letter-spacing:.06em;margin-top:4px;overflow-wrap:anywhere}.hintb .lesson{border-top:0;padding:0;margin:4px 0 0}.hintb summary{min-height:44px;display:flex;align-items:center}
+.opt.out{text-decoration:line-through;opacity:.55}.popt.out{opacity:.35}.typed input.redo{border-color:var(--warn);background:var(--warn-soft)}
 .confetti.under{z-index:0}.result{position:relative;z-index:1}
 .startc.pdcta{margin:0;padding:14px;box-shadow:none}.pdcta .pd-dots{justify-content:flex-start;max-width:none;margin-top:4px}.pdcta .pd-dots i{background:rgba(255,255,255,.35)}.pdcta .pd-dots i.on{background:#fff}
 .tool.e8calm{grid-template-columns:40px 1fr auto;gap:12px;align-items:center;margin-block:0 14px}.tool.e8calm>span{display:grid;gap:2px;min-width:0}.tool.e8calm .e8d{font-size:.88rem;color:var(--muted)}.tool.e8calm .e8i{font-size:1.9rem;line-height:1}.tool.e8calm .e8go{font-weight:700;color:var(--a);font-size:1.3rem}
@@ -7802,7 +7806,7 @@ function qSpan(){const now=Date.now();return Math.max(0,now-(R.qT||now)-(R.qHid|
 function fAdd(ms,lim){const L=R.log;L.work=(L.work||0)+Math.min(ms,lim);if(ms>lim){L.slow=(L.slow||0)+1;L.slowMs=(L.slowMs||0)+ms-lim;}}
 function qShown(q){if(R.fbT){fbEnd();}R.qT=Date.now();R.qHid=0;
   const tok=R.tok=(R.tok||0)+1;setTimeout(()=>{if(R&&R.tok===tok&&!R.fbT&&R.cur===q){const n=document.querySelector('.nudge');if(n)n.hidden=false;}},qLim(q));}
-function qAnswered(q){const ms=qSpan(),L=R.log;L.qn=(L.qn||0)+1;fAdd(ms,qLim(q));if(q.t!=='tf'&&q.t!=='open'&&ms<FAST*1000)L.fast=(L.fast||0)+1;L.qMax=Math.max(L.qMax||0,ms);R.tok++;R.fbT=1;R.qT=Date.now();R.qHid=0;}
+function qAnswered(q){const ms=qSpan(),L=R.log;L.qn=(L.qn||0)+1;fAdd(ms,qLim(q));if(q.t!=='tf'&&q.t!=='open'&&ms<FAST*1000&&!R.f1)L.fast=(L.fast||0)+1;L.qMax=Math.max(L.qMax||0,ms);R.tok++;R.fbT=1;R.qT=Date.now();R.qHid=0;}
 function fbEnd(){const ms=qSpan(),L=R.log;fAdd(ms,FB_LIM*1000);
   if(R.fbBad){const m=Math.min(ms,FB_LIM*1000);L.fbN=(L.fbN||0)+1;L.fbMs=(L.fbMs||0)+m;if(m<FB_SHORT*1000)L.fbShort=(L.fbShort||0)+1;}R.fbT=0;R.fbBad=0;}
 function qQuit(){if(!R||!R.log||R.log.fin)return;const q=R.cur;if(R.fbT){fbEnd();}else if(q)fAdd(qSpan(),qLim(q));R.tok=(R.tok||0)+1;}
@@ -8047,7 +8051,7 @@ const RS_KEY='runda-v1';
 function rsSave(withCur){if(!R||!R.log||R.log.fin||!SUBJ||R.done>=R.total)return;
   const q=(withCur&&R.cur?[R.cur]:[]).concat(R.queue).filter(x=>x._s||BYID[x.id]).map(qk);if(!q.length)return;
   const v={subj:SUBJ.id,tid:R.tid,mix:!!R.mix,part:R.part||0,exam:!!R.exam,sheet:!!R.sheet,q,done:R.done,total:R.total,first:R.first,mistakes:R.mistakes,pts:R.pts||0,max:R.max,qp:R.qp||null,readCtx:R.readCtx||null,
-    missed:R.missed.map(qk),seen:[...R.seen],newWeak:R.newWeak,cleared:R.cleared,twins:R.twins,logId:R.log.id,at:Date.now()};
+    missed:R.missed.map(qk),seen:[...R.seen],newWeak:R.newWeak,cleared:R.cleared,twins:R.twins,rk:R.rk?{extra:R.rk.extra,cap:R.rk.cap,resc:R.rk.resc,bad:R.rk.bad,rep:[...R.rk.rep],hs:[...R.rk.hs],easy:[...R.rk.easy]}:null,logId:R.log.id,at:Date.now()};
   try{localStorage.setItem(RS_KEY,JSON.stringify(v));}catch(e){}}
 function rsLoad(){try{const v=JSON.parse(localStorage.getItem(RS_KEY));if(v&&v.subj&&SUBJECTS[v.subj]&&Array.isArray(v.q)&&v.q.length&&Date.now()-v.at<3*864e5&&v.total>v.done)return v;}catch(e){}return null;}
 function rsClear(){try{if(localStorage.getItem(RS_KEY)&&localStorage.getItem(RS_KEY)!=='{}')localStorage.setItem(RS_KEY,'{}');}catch(e){}}
@@ -8058,7 +8062,7 @@ function rsResume(){const v=rsLoad();if(!v)return hub();useSubject(v.subj);
   const mq=id=>{const[s,i]=String(id).split('|');return SUBJECTS[s]?mixQ(s,i):null;};
   const qs=v.q.map(id=>v.mix?mq(id):BYID[id]).filter(Boolean);if(!qs.length){rsClear();return hub();}
   R={tid:v.tid,mix:!!v.mix,part:v.part||0,exam:v.exam,sheet:v.sheet,pts:v.pts||0,max:v.max,queue:v.mix?qs:qs.map(inst),total:v.total,done:v.done,first:v.first,mistakes:v.mistakes,streak:0,
-    missed:(v.missed||[]).map(id=>v.mix?mq(id):BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};if(String(v.tid).startsWith('diag:')){R.diag=v.tid.slice(5);R.qp=v.qp||{};}if(v.readCtx)R.readCtx=v.readCtx;
+    missed:(v.missed||[]).map(id=>v.mix?mq(id):BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};if(String(v.tid).startsWith('diag:')){R.diag=v.tid.slice(5);R.qp=v.qp||{};}if(v.readCtx)R.readCtx=v.readCtx;rkInit(v.rk);
   R.total=R.done+R.queue.length;
   const L=tLoad().s.find(x=>x.id===v.logId),now=Date.now();
   if(L&&!L.fin){if(L.d!==dayKey(now)){L.d=dayKey(now);L.st=now;}L.resumed=(L.resumed||0)+1;R.log=L;R.lastT=now;R.paused=false;tPut();}
@@ -9391,7 +9395,7 @@ function startRound(tid,go){
   if(!pool.length)return home();
   store.tick=(store.tick||0)+1;
   store.last=pool.map(q=>q.id);save();
-  R={tid,exam,sheet,pts:0,max:pool.reduce((s,q)=>s+qMax(q),0),queue:pool.map(inst),total:pool.length,done:0,first:0,mistakes:0,streak:0,missed:[],seen:new Set(),newWeak:[],cleared:[],twins:0};if(part)R.part=part;if(diag){R.diag=tid.slice(5);R.qp={};}
+  R={tid,exam,sheet,pts:0,max:pool.reduce((s,q)=>s+qMax(q),0),queue:pool.map(inst),total:pool.length,done:0,first:0,mistakes:0,streak:0,missed:[],seen:new Set(),newWeak:[],cleared:[],twins:0};if(part)R.part=part;if(diag){R.diag=tid.slice(5);R.qp={};}rkInit();
   tStart();
   nextQ();
 }
@@ -9406,6 +9410,10 @@ function mixPick(){const td=dayKey(Date.now()),due=[],old=[],fresh=[];
   mixOld().forEach(id=>{const S=SUBJECTS[id],st=loadStore(S.key),w=MIX_PRIO.includes(S.subject)?0:1;
     S.topics.forEach(t=>t.qs.forEach(q=>{if(MIX_OFF.includes(q.t)||q.say||q.ctx||q.aud)return;const x=st.h[q.id],o={s:id,id:q.id,f:S.subject,w,d:x&&x.d||''};
       if(!x){if(!w)fresh.push(o);}else if(o.d===td)return;else if(x.rv?x.rv.d<=td:!x.ok)due.push(o);else old.push(o);}));});
+  /* v93: błędy z bieżących przedmiotów, których termin powrotu minął – najwyżej 3 z 6 */
+  const oldS=new Set(mixOld()),cur=[];Object.keys(SUBJECTS).forEach(id=>{const S=SUBJECTS[id];if(oldS.has(id)||S.e8||S.hidden||id==='inw'||!hasQs(S))return;const st=loadStore(S.key),w=MIX_PRIO.includes(S.subject)?0:1;
+    S.topics.forEach(t=>t.qs.forEach(q=>{if(MIX_OFF.includes(q.t)||q.say||q.ctx||q.aud)return;const x=st.h[q.id];if(x&&!x.ok&&x.rv&&x.rv.d<=td&&x.d!==td)cur.push({s:id,id:q.id,f:S.subject,w,d:x.d||''});}));});
+  due.push(...shuffle(cur).slice(0,3));
   const sel=[],cnt={};let pr=0;
   const take=(l,cap)=>l.forEach(o=>{if(sel.length>=MIX_N||sel.includes(o)||(cap&&((cnt[o.f]||0)>=2||(o.w===0?pr>=4:sel.length-pr>=2))))return;sel.push(o);cnt[o.f]=(cnt[o.f]||0)+1;if(!o.w)pr++;});
   const D=shuffle(due),O=shuffle(old).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
@@ -9414,13 +9422,56 @@ function mixQ(s,id){useSubject(s);const q=BYID[id];return q?Object.assign({},ins
 function startMix(){const sel=mixPick();if(sel.length<3)return hub();
   [...new Set(sel.map(o=>o.s))].forEach(s=>{useSubject(s);store.tick=(store.tick||0)+1;save();});
   const qs=sel.map(o=>mixQ(o.s,o.id)).filter(Boolean);
-  R={tid:'mix',mix:true,exam:false,sheet:false,pts:0,max:qs.length,queue:qs,total:qs.length,done:0,first:0,mistakes:0,streak:0,missed:[],seen:new Set(),newWeak:[],cleared:[],twins:0};
+  R={tid:'mix',mix:true,exam:false,sheet:false,pts:0,max:qs.length,queue:qs,total:qs.length,done:0,first:0,mistakes:0,streak:0,missed:[],seen:new Set(),newWeak:[],cleared:[],twins:0};rkInit();
   tStart();nextQ();}
 const qMax=q=>q.t==='open'?q.pts.length:q.t==='list'?(q.n||q.pool.length):q.t==='parts'?q.parts.length:1;
 const TYPES={memo:'Na pamięć',pf:'Prawda czy fałsz – oceń każde zdanie',ab:'Wybierz odpowiedź i uzasadnienie',mc:'Wybierz odpowiedź',pic:'Wybierz zdjęcie',picsym:'Wybierz rysunek',draw:'Narysuj',tf:'Prawda czy fałsz?',multi:'Zaznacz wszystkie poprawne',type:'Wpisz odpowiedź',list:'Wymień – uzupełnij każdą linijkę',parts:'Odpowiedz na każdą część polecenia',open:'Pytanie otwarte',sort:'Przyporządkuj',match:'Połącz w pary',order:'Ułóż po kolei',dna:'Zbuduj nić DNA',build:'Zbuduj wzór',wz:'Napisz wzór',eq:'Ułóż równanie'};
+/* ---------- RATUNEK W TRUDNEJ RUNDZIE + DRUGA PRÓBA (v93, 23.12.2026, przegląd badań o ADHD) ----------
+   Runda (nie próbna) ma stały limit: tyle zadań, ile na starcie, plus cap (8→10, 6→8, 5→6). Każda odpowiedź przesuwa pasek: zawsze R.done+R.queue.length===R.total.
+   Błąd: zadanie wraca na końcu tylko, gdy jest wolne miejsce ponad plan (extra<cap); podobne zadanie (twin) wchodzi ZAMIAST ostatniego nowego.
+   Dwa błędy z rzędu: zadanie, które Hania już umie (easy, nie liczy się do wyniku), potem trudne jeszcze raz z podpowiedzią (hs).
+   Druga próba: try2() zapisuje pierwszą odpowiedź jako błąd (score1), pokazuje podpowiedź i nie zdradza odpowiedzi. W blind() nigdy. Wynik rundy = R.first/rN(). */
+function rkInit(v){if(R.exam)return;const n=R.total;R.rk=v?{extra:v.extra||0,cap:v.cap||0,resc:v.resc||0,bad:v.bad||0,rep:new Set(v.rep),hs:new Set(v.hs),easy:new Set(v.easy)}
+  :{extra:0,cap:Math.max(1,Math.round(n/4)),resc:0,bad:0,rep:new Set(),hs:new Set(),easy:new Set()};}
+const rN=()=>R.exam?R.total:Math.max(1,[...R.seen].filter(k=>!R.rk.easy.has(k)).length);
+const rkAgain=q=>!q.isGen?q:q._s?mixQ(q._s,q.id):inst(BYID[q.id]);
+const rkNew=()=>R.queue.filter(x=>!R.seen.has(qk(x))&&x.t!=='memo'&&!x.say&&!x.ctx&&!R.rk.easy.has(qk(x)));
+function rkDrop(){const l=rkNew(),x=l[l.length-1];if(!x)return false;R.queue.splice(R.queue.indexOf(x),1);if(!x._s&&store.last){store.last=store.last.filter(i=>i!==x.id);save();}return true;}
+function rkExtra(){if(R.rk.extra>=R.rk.cap)return false;R.rk.extra++;R.total++;return true;}
+function rkEasy(q){const inQ=new Set(R.queue.map(qk)),key=x=>q._s?q._s+'|'+x.id:x.id;
+  const c=ALL.filter(x=>['mc','tf','type','pic'].includes(x.t)&&!x.say&&!x.ctx&&!x.aud&&x.id!==q.id&&store.h[x.id]&&store.h[x.id].ok&&!inQ.has(key(x))&&!R.seen.has(key(x)));
+  const pick=[c.filter(x=>isM(store.h[x.id])&&x.tid===q.tid),c.filter(x=>isM(store.h[x.id])),c].find(l=>l.length);if(!pick)return null;
+  const x=pick[Math.floor(Math.random()*pick.length)];return q._s?mixQ(q._s,x.id):inst(x);}
+/* po błędzie: co dalej w rundzie. Zwraca {twin}, {rescue}, {back} */
+function rkPlan(q){const K=R.rk,key=qk(q),easy=K.easy.has(key),can=!easy&&!K.rep.has(key);
+  if(K.bad>=2&&K.resc<2){K.bad=0;K.resc++;const e=rkEasy(q);let r=null;
+    if(e&&(rkExtra()||rkDrop())){K.easy.add(qk(e));R.queue.unshift(e);r='easy';}
+    if(can&&(rkExtra()||rkDrop())){K.rep.add(key);K.hs.add(key);R.queue.splice(Math.min(1,R.queue.length),0,rkAgain(q));r=r?'both':'hard';}
+    return {rescue:r};}
+  let back=false,twin=null;
+  if(can&&rkExtra()){K.rep.add(key);R.queue.push(rkAgain(q));back=true;}
+  if(!easy&&q.k&&R.twins<2&&!R.mix){const inQ=new Set(R.queue.map(x=>x.id)),c=ALL.filter(x=>x.k===q.k&&x.id!==q.id&&!inQ.has(x.id)&&!R.seen.has(x.id));
+    if(c.length){if(rkNew().length>1&&rkDrop()){twin=inst(pickFrom(c,1)[0]);R.queue.unshift(twin);R.twins++;}}
+    else if(back&&q.isGen){twin=R.queue.pop();R.queue.unshift(twin);R.twins++;}}
+  return {twin,back};}
+function hintShow(kids){const b=document.querySelector('#app .hintb');if(!b)return;b.replaceChildren(h('b',{},'💡 Podpowiedź'),...[].concat(kids));b.hidden=false;const n=document.querySelector('.nudge');if(n)n.hidden=true;
+  const r=b.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)b.scrollIntoView({block:'center'});}
+/* pierwsza odpowiedź była zła: zapisz ją jako błąd i daj drugą próbę (raz na zadanie na ekranie) */
+function try2(q,err,kids){if(blind()||!R.rk||R.t2===q)return false;R.t2=q;const first=score1(q,err);R.mistakes++;R.streak=0;if(first)R.missed.push(q);
+  if(R.log&&!R.log.fin&&qSpan()<FAST*1000){R.log.fast=(R.log.fast||0)+1;R.f1=1;}
+  R.rk.hs.add(qk(q));if(R.log&&!R.log.fin)rsSave(true);sPart();hintShow(kids);
+  /* po chwili można zatwierdzić także bez zmiany („nie wiem”); przerwa chroni przed podwójnym dotknięciem */
+  setTimeout(()=>{const c=document.querySelector('#app .check');if(c&&R&&R.t2===q&&R.cur===q&&!document.querySelector('#app .fb'))c.disabled=false;},700);return true;}
+const hintMask=a=>String(a).trim().split(/\s+/).map(w=>{const n=(w.match(/[\p{L}\d]/gu)||[]).length;let k=0;return w.replace(/[\p{L}\d]/gu,c=>k++===0&&n>2&&!/\d/.test(c)?c:'•');}).join(' ');
+function hintNum(s){const m=mathN(s).match(/^(-?\d*\.?\d*)(?:√(\d+\.?\d*))?(?:\/(\d+))?(?:[a-zł°%/³²]{0,8})$/);if(!m||(!m[1]&&!m[2])||m[1]==='.')return NaN;return (m[1]===''?1:m[1]==='-'?-1:+m[1])*(m[2]?Math.sqrt(+m[2]):1)/(m[3]?+m[3]:1);}
+/* podpowiedź do „wpisz”: liczba → większa/mniejsza; słowo → pierwsze litery i długość. v=null: przed pierwszą próbą */
+function hintType(q,v,form){const a=q.ans[0],n=hintNum(a);
+  if(q.rt||!isNaN(n)){if(v==null)return null;const u=hintNum(v);if(isNaN(n)||isNaN(u))return 'Policz to jeszcze raz, krok po kroku.';
+    return Math.abs(u-n)<1e-6?'Wartość się zgadza. Sprawdź zapis i jednostkę.':u<n?'Dobra odpowiedź to większa liczba. Sprawdź jeszcze raz.':'Dobra odpowiedź to mniejsza liczba. Sprawdź jeszcze raz.';}
+  return [form?'Jesteś blisko. Sprawdź końcówkę i każdą literę.':'Tak zaczyna się odpowiedź. Każda kropka to jedna litera.',h('span',{class:'hm'},hintMask(a))];}
 function nextQ(){
   if(!R.queue.length){if(R.log&&R.fbT){fbEnd();}return result();}
-  e8Stop();const q=R.queue.shift();if(q._s&&(!SUBJ||SUBJ.id!==q._s))useSubject(q._s);if(q.ctx&&E8_TXT[q.ctx]&&!(R.readCtx&&R.readCtx[q.ctx])&&!R.seen.has(q.id))return e8Read(q);R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
+  e8Stop();R.t2=null;R.f1=0;const q=R.queue.shift();if(q._s&&(!SUBJ||SUBJ.id!==q._s))useSubject(q._s);if(q.ctx&&E8_TXT[q.ctx]&&!(R.readCtx&&R.readCtx[q.ctx])&&!R.seen.has(q.id))return e8Read(q);R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
   const retry=R.seen.has(qk(q));
   const bw=R.done/R.total*100,bw0=R.barW==null?bw:Math.min(R.barW,bw);R.barW=bw;
   const left=R.total-R.done,bar=h('div',{class:'bar'+(!R.exam&&left<=2&&R.total>3?' hot':'')},h('i',{style:`width:${bw0}%;background:${R.exam?'var(--ink)':SUBJ.color||'var(--warn)'}`}));
@@ -9429,12 +9480,13 @@ function nextQ(){
     h('div',{},bar,!R.exam&&left===1&&R.total>3?h('span',{class:'streak'},'Ostatnie zadanie do gwiazdki! ⭐'):R.streak>=3&&!R.exam?h('span',{class:'streak'},`Seria: ${R.streak} z rzędu!`):null),
     h('div',{class:'cntw'},sndBtn(),h('span',{class:'count'},`${Math.min(R.done+1,R.total)}/${R.total}`)));
   if(bw0!==bw)requestAnimationFrame(()=>requestAnimationFrame(()=>{const bi=bar.firstChild;if(bi)bi.style.width=bw+'%';}));
-  const lab=R.sheet?`${R.diag&&q.n?q.n:'Zadanie '+(R.done+1)+'.'} (0–${qMax(q)} pkt)`:(q._s?pdShort(SUBJ)+' · ':'')+(retry?(q._s?'jeszcze raz · ':'Powtórka · '):'')+(q.lab||TYPES[q.sym&&q.t==='pic'?'picsym':q.t]);
+  const lab=R.sheet?`${R.diag&&q.n?q.n:'Zadanie '+(R.done+1)+'.'} (0–${qMax(q)} pkt)`:(q._s?pdShort(SUBJ)+' · ':'')+(R.rk&&R.rk.easy.has(qk(q))?'To już umiesz · ':retry?(q._s?'jeszcze raz · ':'Powtórka · '):'')+(q.lab||TYPES[q.sym&&q.t==='pic'?'picsym':q.t]);
   const body=h('div');
   const nudge=h('p',{class:'nudge',hidden:''},'Utknęłaś? Wybierz najlepszą odpowiedź, nawet jeśli nie masz pewności. Błąd to nic złego – zaraz zobaczysz wyjaśnienie.');
-  const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),q.aud?e8Aud(q):null,h('h2',{class:'q'+(/\n/.test(q.q||'')?' pre':'')},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.ctx?e8Ctx(q):null,q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,body);
+  const view=h('div',{},top,h('div',{class:'qtype label'+(q.lab&&!R.sheet?' hot':'')},lab),q.aud?e8Aud(q):null,h('h2',{class:'q'+(/\n/.test(q.q||'')?' pre':'')},dictWrap(q.t==='tf'?'„'+q.q+'”':q.q,q)),dictHint(q),q.ctx?e8Ctx(q):null,q.img?h('img',{class:'qimg',src:q.img,alt:'Zdjęcie do pytania'}):null,nudge,h('div',{class:'hintb',role:'status',hidden:''}),body);
   body.append({pf:rPF,ab:rAB,mc:rMC,pic:rPic,draw:rDraw,tf:rTF,multi:rMulti,type:rType,list:rList,parts:rParts,open:rOpen,memo:rMemo,sort:rSort,match:rMatch,order:rOrder,dna:rDNA,build:rBuild,wz:rWz,eq:rEq}[q.t](q,(err,extra)=>feedback(view,q,err,extra)));
   SCR_Q=!!(SUBJ&&SUBJ.id==='inw');screen(view);
+  if(R.rk&&R.rk.hs.has(qk(q))){const f=body.firstChild&&body.firstChild.hint,t=f&&f();if(t)hintShow(t);else if(q.k&&LESSONS[q.k])hintShow(h('details',{class:'lesson more'},h('summary',{},'Zajrzyj do krótkiej lekcji'),lessonBody(q.k)));}
 }
 function answerText(q){
   if(q.t==='pf'||q.t==='ab')return corrText(q).replace(/^Poprawnie: /,'');
@@ -9472,47 +9524,41 @@ function corrText(q){
   if(q.t==='draw')return 'Wzór: '+q.pts.join(', ');
   if(q.t==='sort')return q.cats.map((c,i)=>c+': '+q.items.filter(x=>x[1]===i).map(x=>x[0]).join(', ')).join(' · ');
   return '';}
+/* zapis pierwszej odpowiedzi (postęp, słabe punkty, czas). Zwraca true, jeśli to była pierwsza odpowiedź w tej rundzie */
+function score1(q,errors){
+  const key=qk(q),first=!R.seen.has(key),ok=errors===0;R.seen.add(key);if(!first)return false;
+  if(R.log&&!(R.rk&&R.rk.easy.has(key))){R.log.ans++;if(ok)R.log.ok++;}
+  if(R.sheet){const gp=qMax(q)>1||q.t==='open'?Math.max(0,qMax(q)-errors):ok?1:0;R.pts+=gp;if(R.diag)R.qp[q.id]=gp;}
+  store.h[q.id]=hNext(store.h[q.id],ok,store.tick);
+  if(q.k){const s=store.k[q.k]||(store.k[q.k]={weak:false,ok:[]});
+    if(ok){if(s.weak&&store.tick!==s.bad&&!s.ok.includes(store.tick)){s.ok.push(store.tick);if(s.ok.length>=2){s.weak=false;s.ok=[];if(!R.cleared.includes(q.k))R.cleared.push(q.k);}}}
+    else{if(!s.weak&&!R.newWeak.includes(q.k))R.newWeak.push(q.k);s.weak=true;s.ok=[];s.bad=store.tick;}}
+  save();return true;}
 function feedback(view,q,errors,extra){
   if(INW_LOCK){INW_LOCK=false;iwSync();}
-  const first=!R.seen.has(qk(q));R.seen.add(qk(q));
-  const ok=errors===0;
-  if(first&&R.log){R.log.ans++;if(ok)R.log.ok++;}
-  if(first&&R.sheet){const gp=qMax(q)>1||q.t==='open'?Math.max(0,qMax(q)-errors):ok?1:0;R.pts+=gp;if(R.diag)R.qp[q.id]=gp;}
+  const ok=errors===0,two=R.t2===q,first=score1(q,errors);
   if(R.log&&!R.log.fin)qAnswered(q);
   tTick();
-  if(first){store.h[q.id]=hNext(store.h[q.id],ok,store.tick);
-    if(q.k){const s=store.k[q.k]||(store.k[q.k]={weak:false,ok:[]});
-      if(ok){if(s.weak&&store.tick!==s.bad&&!s.ok.includes(store.tick)){s.ok.push(store.tick);if(s.ok.length>=2){s.weak=false;s.ok=[];if(!R.cleared.includes(q.k))R.cleared.push(q.k);}}}
-      else{if(!s.weak&&!R.newWeak.includes(q.k))R.newWeak.push(q.k);s.weak=true;s.ok=[];s.bad=store.tick;}}
-    save();}
-  let twin=null;
-  if(ok){R.done++;R.streak++;if(first)R.first++;}
-  else{R.mistakes++;R.streak=0;if(first)R.missed.push(q);
-    if(R.exam)R.done++;
-    else{
-      R.queue.push(!q.isGen?q:q._s?mixQ(q._s,q.id):inst(BYID[q.id]));
-      if(q.k&&R.twins<4&&!R.mix){
-        const inQ=new Set(R.queue.map(x=>x.id));
-        const cands=ALL.filter(x=>x.k===q.k&&x.id!==q.id&&!inQ.has(x.id)&&!R.seen.has(x.id));
-        const pk=cands.length?pickFrom(cands,1)[0]:(q.isGen?BYID[q.id]:null);
-        if(pk){twin=inst(pk);R.queue.unshift(twin);R.total++;R.twins++;}
-      }
-    }}
+  let twin=null,plan={};R.done++;
+  if(!R.exam)R.rk.hs.delete(qk(q));
+  if(ok){if(!two){R.streak++;if(first&&!(R.rk&&R.rk.easy.has(qk(q))))R.first++;}if(R.rk)R.rk.bad=0;}
+  else{R.streak=0;if(!two){R.mistakes++;if(first)R.missed.push(q);}
+    if(!R.exam){R.rk.bad++;plan=rkPlan(q);twin=plan.twin||null;}}
   let part=false;
   {const n=(q.t==='list'?{length:qMax(q)}:q.t==='parts'?q.parts:null||q.st||q.g||q.pts||q.items||q.pairs||(q.t==='multi'?q.o:null)||[]).length;part=!ok&&!['mc','pic','tf','type'].includes(q.t)&&(errors===1||(n>0&&errors<=n/3));
-   if(R.exam)sSaved();else if(ok){sGood(R.streak);if([3,5,8,12,16,20].includes(R.streak))setTimeout(()=>comboPop(R.streak),250);}else if(part)sPart();else sBad();}
+   if(R.exam)sSaved();else if(ok){sGood(Math.max(1,R.streak));if([3,5,8,12,16,20].includes(R.streak))setTimeout(()=>comboPop(R.streak),250);}else if(part)sPart();else sBad();}
   let fb;
   if(R.exam){
     fb=h('div',{class:'fb plain dock',role:'status'},h('div',{class:'fbh'},h('span',{class:'fbi','aria-hidden':'true'},'✎'),h('h3',{},'Zapisane')),h('small',{},'Wynik i wyjaśnienia zobaczysz na końcu.'),btn('next',R.queue.length?'Dalej →':'Zobacz wynik',nextQ));
   }else{
-    const title=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:part?'Prawie!':(errors>1?'Tu jeszcze trzeba popracować':'Nie tym razem');
+    const title=ok&&two?'Udało się za drugim razem!':ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:part?'Prawie!':(errors>1?'Tu jeszcze trzeba popracować':'Nie tym razem');
     fb=h('div',{class:'fb dock low '+(ok?'good':part?'meh':'bad'),role:'status'},h('div',{class:'fbc'},
       h('div',{class:'fbh'},h('span',{class:'fbi','aria-hidden':'true'},ok?'✓':part?'½':'✗'),h('h3',{},title)),
       extra?h('p',{},extra):null,
       ok&&q.e?h('p',{},q.e):null,
       !ok?h('div',{class:'remember'},h('b',{},'Zapamiętaj'),corrText(q)&&!(q.t==='multi'&&extra)?h('p',{class:'ans'},corrText(q)):null,q.e?h('p',{},q.e):null):null,
       (!ok&&q.k)?h('details',{class:'lesson more'},h('summary',{},'Pokaż całą lekcję'),lessonBody(q.k)):null,
-      !ok&&!twin?h('small',{},'To zadanie wróci na końcu rundy.'):null),
+      !ok&&!twin?h('small',{},plan.rescue==='easy'||plan.rescue==='both'?'Teraz coś, co już umiesz.'+(plan.rescue==='both'?' Potem wrócisz do tego zadania z podpowiedzią.':''):plan.rescue==='hard'?'To zadanie zaraz wróci, z podpowiedzią.':plan.back?'To zadanie wróci na końcu rundy.':'To zadanie wróci w innej rundzie albo w powtórce.'):null),
       btn('next',twin?'Sprawdź się – podobne zadanie →':R.queue.length?'Dalej →':'Zobacz wynik',nextQ));
     if(!ok){if(R.log)R.fbBad=1;const nb=fb.querySelector('.next');nb.disabled=true;nb.classList.add('wait');nb.style.setProperty('--w',FB_WAIT+'s');
       setTimeout(()=>{nb.disabled=false;nb.classList.remove('wait');if(document.activeElement===document.body||!document.activeElement)nb.focus({preventScroll:true});},FB_WAIT*1000);}
@@ -9542,15 +9588,19 @@ function rMC(q,done,fixed){
   const nrm=t=>String(t).trim().toLowerCase().replace(/\s+/g,' ');
   let opts=q.o.map((t,i)=>({t,i}));if(!fixed){opts=opts.filter((o,k)=>opts.findIndex(x=>nrm(x.t)===nrm(o.t))===k);shuffle(opts);}
   const correct=fixed?q.a:0,isOk=o=>o.i===correct||(!fixed&&nrm(o.t)===nrm(q.o[0]));
+  const out=new Set(),live=()=>opts.filter(x=>!out.has(x)),strike=()=>{const w=live().filter(x=>!isOk(x));if(live().length<3||!w.length)return false;const x=w[Math.floor(Math.random()*w.length)];out.add(x);x.b.disabled=true;x.b.classList.add('out');return true;};
+  wrap.hint=()=>!fixed&&strike()?'Jedna zła odpowiedź jest już skreślona.':null;
   opts.forEach(o=>{
     const b=btn('opt'+(q.mono?' seq':''),o.t,()=>{
-      if(wrap.dataset.lock)return;wrap.dataset.lock='1';
-      const ok=isOk(o);if(blind()){b.classList.add('sel');return blindEnd(wrap,ok?0:1,done);}
+      if(wrap.dataset.lock||out.has(o))return;
+      const ok=isOk(o);
+      if(!ok&&!fixed&&!blind()&&live().length>2&&R.t2!==q){out.add(o);b.disabled=true;b.classList.add('bad','shake','out');strike();const n=live().length;try2(q,1,`Ta odpowiedź odpada. ${n<5?'Zostały':'Zostało'} ${n}. Przeczytaj pytanie jeszcze raz i wybierz.`);return;}
+      wrap.dataset.lock='1';if(blind()){b.classList.add('sel');return blindEnd(wrap,ok?0:1,done);}
       [...wrap.children].forEach((c,k)=>{c.disabled=true;if(isOk(opts[k]))c.classList.add('ok');else if(c!==b)c.classList.add('dim');});
       if(!ok)b.classList.add('bad','shake');
       done(ok?0:1);
     });
-    wrap.append(b);
+    o.b=b;wrap.append(b);
   });
   return wrap;
 }
@@ -9558,11 +9608,14 @@ function rMC(q,done,fixed){
 function rPic(q,done){
   const wrap=h('div',{class:'picopts'+(q.sym?' sym':'')});
   const opts=shuffle(q.o.map((o,i)=>({src:o[0],n:o[1],i})));
+  const out=new Set(),live=()=>opts.filter(x=>!out.has(x)),strike=()=>{const w=live().filter(x=>x.i!==0);if(live().length<3||!w.length)return false;const x=w[Math.floor(Math.random()*w.length)];out.add(x);x.b.disabled=true;x.b.classList.add('out');return true;};
+  wrap.hint=()=>strike()?'Jedno złe zdjęcie jest już przygaszone.':null;
   opts.forEach(o=>{
     const cap=h('span',{class:'pcap'},'?');
     const b=btn('popt',[h('img',{src:o.src,alt:'zdjęcie '+(opts.indexOf(o)+1)}),cap],()=>{
-      if(wrap.dataset.lock)return;wrap.dataset.lock='1';
-      const ok=o.i===0;if(blind()){b.classList.add('sel');return blindEnd(wrap,ok?0:1,done);}
+      if(wrap.dataset.lock||out.has(o))return;const ok=o.i===0;
+      if(!ok&&!blind()&&live().length>2&&R.t2!==q){out.add(o);b.disabled=true;b.classList.add('bad','shake','out');strike();try2(q,1,`To nie to. ${live().length<5?'Zostały':'Zostało'} ${live().length}. Przyjrzyj się i wybierz jeszcze raz.`);return;}
+      wrap.dataset.lock='1';opts.forEach(x=>x.b.classList.remove('out'));if(blind()){b.classList.add('sel');return blindEnd(wrap,ok?0:1,done);}
       opts.forEach(x=>{x.b.disabled=true;x.cap.textContent=(x.i===0?'✓ ':x===o?'✗ ':'')+x.n;x.b.classList.add(x.i===0?'ok':x===o?'bad':'dim');});
       if(!ok)b.classList.add('shake');
       done(ok?0:1);
@@ -9575,7 +9628,8 @@ function rPF(q,done){
   const rows=q.st.map((s,i)=>({s,i,v:null}));
   const check=btn('check','Sprawdź',()=>{
     if(check.disabled)return;check.disabled=true;const bad=[];
-    if(blind())return blindEnd(wrap,rows.filter(r=>r.v!==r.s[1]).length,done);
+    const nb=rows.filter(r=>r.v!==r.s[1]).length;if(blind())return blindEnd(wrap,nb,done);
+    if(nb&&rows.length>1&&try2(q,nb,`Dobre oceny: ${rows.length-nb} z ${rows.length}. Przeczytaj zdania jeszcze raz i popraw.`))return;
     rows.forEach(r=>{const good=r.v===r.s[1];r.bs.forEach(b=>b.disabled=true);
       r.el.classList.add(good?'ok':'bad');
       r.el.append(h('span',{class:'mtag2 '+(good?'t-ok':'t-bad')},good?'✓ dobrze':'✗ to zdanie jest '+(r.s[1]?'PRAWDZIWE (P)':'FAŁSZYWE (F)')));
@@ -9596,7 +9650,8 @@ function rAB(q,done){
     return {bs,el:h('div',{class:'opts'},g.h?h('span',{class:'label'},g.h):null,bs)};});
   const check=btn('check','Sprawdź',()=>{
     if(check.disabled)return;check.disabled=true;let err=0;
-    if(blind())return blindEnd(check.parentNode,q.g.filter((g,gi)=>pick[gi]!==g.c).length,done);
+    const nb=q.g.filter((g,gi)=>pick[gi]!==g.c).length;if(blind())return blindEnd(check.parentNode,nb,done);
+    if(nb&&try2(q,nb,nb<q.g.length?'Jedna część jest dobra, a druga nie. Popraw i sprawdź.':'To jeszcze nie to. Przeczytaj pytanie jeszcze raz i popraw.'))return;
     q.g.forEach((g,gi)=>{groups[gi].bs.forEach((b,i)=>{b.disabled=true;b.classList.remove('sel');
       if(i===g.c){b.classList.add(pick[gi]===i?'ok':'miss');b.append(h('span',{class:'mtag2 t-ok'},pick[gi]===i?'✓ dobrze':'! to jest poprawna odpowiedź'));}
       else if(i===pick[gi]){b.classList.add('bad');b.append(h('span',{class:'mtag2 t-bad'},'✗ błędny wybór'));err++;}
@@ -9613,7 +9668,9 @@ function rMulti(q,done){
   const wrap=h('div',{class:'opts'});
   const check=btn('check','Sprawdź',()=>{
     if(check.disabled)return;check.disabled=true;let err=0;
-    if(blind())return blindEnd(wrap,opts.filter(o=>o.on!==q.c.includes(o.i)).length,done);
+    const nb=opts.filter(o=>o.on!==q.c.includes(o.i)).length;if(blind())return blindEnd(wrap,nb,done);
+    if(nb){const ov=opts.filter(o=>o.on&&!q.c.includes(o.i)).length,ms=opts.filter(o=>!o.on&&q.c.includes(o.i)).length;
+      if(try2(q,nb,'Zaznaczone dobrze: '+opts.filter(o=>o.on&&q.c.includes(o.i)).length+'.'+(ov?' Zaznaczone niepotrzebnie: '+ov+'.':'')+(ms?' Brakuje jeszcze: '+ms+'.':'')+' Popraw i sprawdź.'))return;}
     const extra=[],missed=[],anyErr=opts.some(o=>o.on!==q.c.includes(o.i));
     opts.forEach(o=>{const good=q.c.includes(o.i),box=o.b.querySelector('.box'),tag=(c,t)=>o.b.append(h('span',{class:'mtag2 '+c},t));o.b.disabled=true;o.b.classList.remove('sel');
       if(o.on&&good){o.b.classList.add('ok');if(anyErr)tag('t-ok','✓ dobrze zaznaczone');}
@@ -9643,14 +9700,15 @@ function rType(q,done){
     const na=s=>s.toLowerCase().normalize('NFC').replace(/[^a-z0-9áéíóúüñ ]/g,'').replace(/\s+/g,' ').trim();
     const good=m.a||q.ans[0],accMiss=ok&&SUBJ&&SUBJ.acc&&!q.ans.some(a=>na(a)===na(inp.value));
     if(blind())return done(ok?0:1);
-    inp.classList.add(ok?'ok':'bad');
+    if(!ok&&try2(q,1,hintType(q,inp.value,m.form||exOnly))){inp.readOnly=false;inp.classList.add('redo');inp.focus({preventScroll:true});inp.select();return;}
+    inp.classList.remove('redo');inp.classList.add(ok?'ok':'bad');
     done(ok?0:1,ok?(exact?(accMiss?`Dobrze, ale pilnuj akcentów i ñ – poprawnie: „${good}”.`:null)
         :(strict?`Uznaję, ale to literówka – na sprawdzianie liczy się każda litera${SUBJ&&SUBJ.acc?' i akcent':''}. Poprawnie: „${good}”.`:`Dobrze! Mała literówka – poprawnie: „${good}”.`))
       :exOnly?`Tu liczy się dokładna pisownia – to jest właśnie to, czego się uczysz. Poprawnie: „${q.ans[0]}”.`:(m.form?`To już nie literówka – zmienia się słowo albo jego forma (np. końcówka). Poprawnie: „${q.ans[0]}”.`:`Poprawna odpowiedź: „${q.ans[0]}”.`)+(q.nm?'':(w=>w?' '+w:'')(wordDiff(inp.value,q.ans))));
   }
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
   setTimeout(()=>inp.focus({preventScroll:true}),50);
-  return h('form',{class:'typed',onsubmit:e=>{e.preventDefault();submit();}},q.rt?rtBox(inp):inp,go);
+  const form=h('form',{class:'typed',onsubmit:e=>{e.preventDefault();submit();}},q.rt?rtBox(inp):inp,go);form.hint=()=>hintType(q,null);return form;
 }
 
 /* ---------- v80 (8.12.2026): zadania z analizy błędów Hani – „wymień N”, polecenie z kilkoma częściami, brakujące słowa ---------- */
@@ -9668,6 +9726,9 @@ function rList(q,done){
   function upd(){const k=inps.filter(x=>norm(x.value)).length;go.disabled=k<n;cnt.classList.toggle('full',k===n);
     cnt.replaceChildren(h('b',{},k+'/'+n),' wpisane',k<n?h('span',{},' – nie zostawiaj pustej linijki'):h('span',{class:'okk'},' ✓ komplet'));}
   function submit(){if(go.disabled)return;go.disabled=true;const used=new Set();let err=0;
+    if(!blind()&&R.t2!==q){const u=new Set(),bad=inps.filter(x=>{const i=q.pool.findIndex((vs,j)=>!u.has(j)&&lsHit(x.value,vs));if(i>=0)u.add(i);return i<0;});
+      if(bad.length&&try2(q,bad.length,`Dobre linijki: ${n-bad.length} z ${n}. Popraw ${bad.length===1?'zaznaczoną':'zaznaczone'}.`)){bad.forEach(x=>x.classList.add('redo'));bad[0].focus({preventScroll:true});return;}}
+    inps.forEach(x=>x.classList.remove('redo'));
     inps.forEach(inp=>{inp.readOnly=true;const v=inp.value;const i=q.pool.findIndex((vs,j)=>!used.has(j)&&lsHit(v,vs));
       if(i>=0){used.add(i);if(!blind())inp.classList.add('ok');return;}
       err++;if(blind())return;inp.classList.add('bad');const dup=q.pool.some((vs,j)=>used.has(j)&&lsHit(v,vs));
@@ -9697,7 +9758,10 @@ function rParts(q,done){
       inp.addEventListener('input',()=>{x.v=norm(inp.value)?inp.value:'';upd();});
       inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=P.find(y=>!y.v&&!y.p.o);if(nx)nx.el.focus();else submit();}});x.el=inp;}
     return h('div',{class:'qpr'},h('div',{class:'qpl'},(i+1)+'. '+x.p.h),x.p.rt?rtBox(x.el):x.el);});
+  const okP=x=>x.p.o?x.v==='0':x.p.rt?x.p.ans.some(a=>mathN(a)===mathN(x.v)):typoMatch(x.v,x.p.ans,x.p.strict||q.strict||(SUBJ&&SUBJ.strict)).ok;
   function submit(){if(go.disabled)return;go.disabled=true;let err=0;const bad=[],typo=[];
+    if(!blind()&&R.t2!==q){const w=P.filter(x=>!okP(x));if(w.length&&try2(q,w.length,'Do poprawy: '+w.map(x=>x.p.h).join(', ')+'.')){w.forEach(x=>{if(!x.p.o)x.el.classList.add('redo');});return;}}
+    P.forEach(x=>x.el.classList.remove('redo'));
     P.forEach(x=>{let ok;
       if(x.p.o){ok=x.v==='0';x.opts.forEach(o=>{o.b.disabled=true;if(blind())return;o.b.classList.remove('sel');o.b.classList.add(o.j===0?'ok':String(o.j)===x.v?'bad':'dim');});}
       else{x.el.readOnly=true;const m=x.p.rt?{ok:x.p.ans.some(a=>mathN(a)===mathN(x.v)),exact:true}:typoMatch(x.v,x.p.ans,x.p.strict||q.strict||(SUBJ&&SUBJ.strict));ok=m.ok;if(!blind())x.el.classList.add(ok?'ok':'bad');if(ok&&!m.exact)typo.push(`${x.p.h} – „${m.a}”`);}
@@ -9865,20 +9929,20 @@ function result(){
   }
   save();
   let gwin=false,gmini=null,g0p=null,pdBtn=null,pdSame=false;
-  if(R.log&&!R.log.fin&&pdOn()){const b=pdState();tTick();R.log.fin=true;R.log.n=R.total;R.log.stars=stars;tPut();
+  if(R.log&&!R.log.fin&&pdOn()){const b=pdState();tTick();R.log.fin=true;R.log.n=rN();R.log.stars=stars;tPut();
     const s=pdState();pdSync(s);const g=gInfo(),a=s.asg[R.log.id],m=a?s.m[a.i]:null;gwin=!(b.all||b.man)&&(s.all||s.man);
     gmini=gwin?h('div',{class:'goalmini win'},h('b',{},'🏆 Plan dnia zrobiony!'),h('span',{},g.streak>1?`🔥 Seria: ${g.streak} dni z rzędu.`:'Pierwszy dzień serii – jutro nowy plan!'),h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},'📲 Wyślij tacie: zrobione!')):
       a&&a.ok?h('div',{class:'goalmini'+(m.done?' win':'')},h('b',{},m.done?(m.t==='pick'&&s.goal?'🎁 Bonus zaliczony!':`✅ Misja ${a.i+1} zaliczona!`):m.t==='pick'&&s.goal?'✅ Runda zaliczona do bonusu':`✅ Runda zaliczona do misji ${a.i+1}`),h('span',{},`${pdLabel(m).k}: ${m.cnt} z ${m.need} ${rundTxt(m.need)}`),pdDots(m)):
       a?h('div',{class:'goalmini'},h('b',{},`Wynik ${a.p}% – do misji potrzeba ${PD_PASS}%`),h('span',{},'Ta runda się nie liczy. Spróbuj jeszcze raz – dasz radę!')):
       h('div',{class:'goalmini'},h('b',{},`Plan dnia: ${pdCnt(s)} z ${pdGoal(s)} misji`),h('span',{},s.all?'Plan zrobiony – ta runda to bonus.':'Ta runda nie należy do dzisiejszych misji.'));
     const nx=pdNext(s);if(nx>=0&&!s.all)pdSame=!!(a&&nx===a.i),pdBtn=btn('next',a&&nx===a.i?(a.ok?'Dalej: runda '+(s.m[nx].cnt+1)+' z '+s.m[nx].need:'Spróbuj jeszcze raz: misja '+(nx+1)):'Dalej: misja '+(nx+1),()=>pdGoIdx(nx));}
-  else if(R.log&&!R.log.fin){const g0=gInfo().todayMs-(R.log.act||0);g0p=Math.min(100,Math.round(Math.max(0,g0)/GOAL_MS*100));tTick();R.log.fin=true;R.log.n=R.total;R.log.stars=stars;tPut();
+  else if(R.log&&!R.log.fin){const g0=gInfo().todayMs-(R.log.act||0);g0p=Math.min(100,Math.round(Math.max(0,g0)/GOAL_MS*100));tTick();R.log.fin=true;R.log.n=rN();R.log.stars=stars;tPut();
     const g=gInfo();gwin=g0<GOAL_MS&&g.done;
     gmini=gwin?h('div',{class:'goalmini win'},h('b',{},`🎉 Cel dnia zdobyty: ${g.min} min!`),h('span',{},g.streak>1?`🔥 Seria: ${g.streak} dni z rzędu.`:'Pierwszy dzień serii – jutro znowu 60 minut!'),h('a',{class:'share',href:gWa(),target:'_blank',rel:'noopener'},'📲 Wyślij tacie: zrobione!')):
       h('div',{class:'goalmini'},h('div',{class:'overall-top'},h('span',{},'Cel na dziś'),h('b',{style:'font-size:1rem'},g.done?`${g.min} / ${GOAL_MIN} min ✓`:`${g.min} / ${GOAL_MIN} min`)),
         h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,Math.round(g.todayMs/GOAL_MS*100))}%`})),g.done?null:h('small',{},`Zostało ${g.left} min.`));}
   const rmin=R.log?Math.round((R.log.act||0)/60000):0;
-  const tiles=R.exam?null:h('div',{class:'rtiles'},h('div',{class:'rtile t1'},h('b',{'data-to':R.first,'data-post':'/'+R.total},'0/'+R.total),h('span',{},'bezbłędnie za 1. razem')),pdOn()?h('div',{class:'rtile t2'},h('b',{'data-to':Math.round(R.first/R.total*100),'data-post':'%'},'0%'),h('span',{},'wynik rundy')):h('div',{class:'rtile t2'},h('b',{'data-to':rmin,'data-pre':'+'},'+0'),h('span',{},'min nauki')));
+  const tiles=R.exam?null:h('div',{class:'rtiles'},h('div',{class:'rtile t1'},h('b',{'data-to':R.first,'data-post':'/'+rN()},'0/'+rN()),h('span',{},'bezbłędnie za 1. razem')),pdOn()?h('div',{class:'rtile t2'},h('b',{'data-to':Math.round(R.first/rN()*100),'data-post':'%'},'0%'),h('span',{},'wynik rundy')):h('div',{class:'rtile t2'},h('b',{'data-to':rmin,'data-pre':'+'},'+0'),h('span',{},'min nauki')));
   if(gmini&&g0p!=null){const bi=gmini.querySelector('.bar i');if(bi){const w=bi.style.width;bi.style.width=g0p+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>bi.style.width=w));}}
   const kids=[starRow(stars,'big-stars'),h('h2',{},head),tiles,h('p',{class:R.exam?'':'rsmall'},R.exam?line:line),extra,gmini,R.exam?h('div',{class:'habit'},h('b',{},'Na prawdziwym sprawdzianie: '),'2 minuty na koniec – puste linijki, każda część polecenia, policz „wymień trzy”.'):null];
   if(R.cleared.length&&!R.mix)kids.push(h('span',{class:'label'},'Opanowane słabe punkty'),h('div',{class:'wchips'},R.cleared.map(c=>h('span',{class:'wchip good'},'✓ '+LESSONS[c].name))));
