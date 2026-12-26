@@ -524,6 +524,13 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:600;pa
 .e8r{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .e8r summary{cursor:pointer;list-style:none}.e8r summary::-webkit-details-marker{display:none}
 .e8rh{display:flex;justify-content:space-between;gap:8px}
+.e8sh{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px}.e8sh summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;list-style:none}.e8sh summary::-webkit-details-marker{display:none}.e8sh summary small{color:var(--muted);white-space:nowrap}.e8sh summary small::after{content:' ▾'}.e8sh .e8sec{margin:0 0 12px}
+.e8ls{display:grid;gap:8px;margin-top:8px}.e8l{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;border-radius:10px;padding:8px 10px;background:var(--bg)}.e8l small{display:block;color:var(--muted);font-size:.85rem;margin-bottom:2px}.e8l span,.e8l b{overflow-wrap:anywhere}
+.e8li{font-weight:800;text-align:center}.e8l.ok{background:var(--t-soft)}.e8l.ok .e8li{color:var(--t-t)}.e8l.bad{background:var(--g-soft)}.e8l.bad .e8li{color:var(--g-t)}.e8y,.e8c2{display:block}.e8l em{color:var(--muted);font-size:.85rem}
+.e8th{display:block;width:84px;height:84px;object-fit:contain;background:#fff;border-radius:10px;margin-top:6px}.e8why{margin-top:8px}.e8r .e8why>summary{min-height:44px;display:flex;align-items:center;color:var(--muted);font-weight:700}.e8why .e8aud{margin-top:10px}.e8r .e8why .wchip{margin-right:8px;min-height:44px}
+.mzh{margin:6px 0 10px}.mzl{margin:0 0 14px;padding-left:24px;display:grid;gap:4px;font-weight:700}.mzw{display:grid;gap:4px;background:var(--a-soft);border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:left}.mzw .mzd{color:var(--muted);font-size:.9rem}
+.mzq{font-size:1.1rem;line-height:1.5;white-space:pre-line}.mzsteps{display:grid;gap:8px;margin:14px 0}.mzs{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}.mzs.off{opacity:.65}.mzs.ok{background:var(--t-soft);border-color:transparent}.mzs.now{border:2px solid var(--a)}.mzs.sol{grid-template-columns:1fr}.mzs p{margin:4px 0 0}.mzn{font-weight:800;text-align:center}
+.mzb{display:grid;gap:8px;margin-top:12px}.mzhint{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin-top:10px}.mzr{white-space:pre-line;line-height:1.7;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
 .e8r p{margin:8px 0 0;font-size:.92rem}.e8r .e8q{color:var(--muted)}.e8r .wchip{margin-top:8px}
 </style>
 
@@ -6055,7 +6062,7 @@ function rDraw(q,done){
   const selfCheck=note=>{
     const marks=q.pts.map(p=>({p,on:false}));
     const list=h('div',{class:'opts'},marks.map(m=>{const b=btn('opt','',()=>{if(b.disabled)return;sTap();m.on=!m.on;b.classList.toggle('sel',m.on);b.querySelector('.box').textContent=m.on?'✓':'';});b.append(h('span',{class:'box'},''),m.p);m.b=b;return b;}));
-    const fin=btn('check','Gotowe',()=>{fin.disabled=true;let err=0;marks.forEach(m=>{m.b.disabled=true;m.b.classList.add(m.on?'ok':'miss');if(!m.on)err++;});
+    const fin=btn('check','Gotowe',()=>{fin.disabled=true;let err=0;if(blind())R.ua=marks.map(m=>[m.p,m.on?1:0]);marks.forEach(m=>{m.b.disabled=true;m.b.classList.add(m.on?'ok':'miss');if(!m.on)err++;});
       done(err,err?'Narysuj ten symbol jeszcze raz w zeszycie, patrząc na wzór.':'Symbol narysowany dobrze!');});
     wrap.append(h('p',{class:'hint'},note),list,fin);};
   const check=btn('check','Sprawdź',async()=>{
@@ -7025,37 +7032,481 @@ const E8A_TOPICS=[
   {t:'open',n:'Zadanie 14.',dad:1,q:'Przygotowałaś album ze zdjęciami w prezencie dla cioci. W e-mailu do kolegi z Anglii (Oliver): 1) uzasadnij, dlaczego album to dobry prezent dla cioci, 2) wyjaśnij, kto i w jaki sposób pomógł Ci go przygotować, 3) opisz jedno ze zdjęć z albumu. Pisz po angielsku, 50–120 słów, podpisz się XYZ. Początek: „Hi Oliver, Guess what! I’ve made a photo album for my aunt.”',pts:['Punkt 1: dlaczego album to dobry prezent – z uzasadnieniem','Punkt 2: KTO pomógł i W JAKI SPOSÓB','Punkt 3: opis jednego zdjęcia','50–120 słów, zdania połączone (and, because, so, then)','Różne słowa i konstrukcje, nie te same w kółko','Mało błędów – wszystko da się zrozumieć'],e:'Wzór: Hi Oliver, Guess what! I’ve made a photo album for my aunt. She loves old family photos, so I think it’s a perfect present – she can look at it every day. My mum helped me a lot. She found the photos in our boxes and showed me how to put them in the album. My favourite photo shows my aunt and me on the beach when I was five. We are building a big sandcastle and laughing. Do you like making presents? Write soon! XYZ',k:'apis'}
  ]}
 ];
+/* ---------- EGZAMIN 8: nowe arkusze z angielskiego (v94, 26.12.2026) ----------
+   Hania zna już odpowiedzi z maja 2026 na pamięć. a251 = CKE maj 2025, a252 = czerwiec 2025 (termin dodatkowy), a261 = próbny styczeń 2026.
+   Każdy arkusz = 6 sesji: a słuchanie 1, b słuchanie 2–4, c reakcje 5–6, d czytanie 7–10, e gramatyka 11–13, f e-mail. Czerwiec 2026 jest ODŁOŻONY na wiosnę (pełny arkusz) – nie używać. */
+Object.assign(E8_TXT,{
+ sarah:{h:'SARAH’S BLOG',p:['Last month I took part in a cooking competition at my school! We had to send in a recipe for our favourite after-school snack. The recipes didn’t have to be original: they could be our family recipes or something we had found in a cookbook. I decided to send in a recipe for a toasted sandwich. It’s a snack I saw on a TV cooking programme.','The judges liked it and I was invited to make it in the school cafeteria last Friday. I didn’t get into the top three, but I had a lot of fun. And now the really great thing: Tom Burns, the celebrity chef, was one of the judges and he talked to me during the event. He said he really liked my sandwich!']},
+ perso:{h:'ADVERTISEMENT',p:['No matter what you are going to celebrate, we’ll help you make it unforgettable. For example, it’s your brother’s birthday and you don’t know what to get him. Why don’t you buy a personalised present?','We have lots of things to choose from. The most popular are flash drives and power banks. But we also offer mugs, bags, calendars, etc. Just select a product and we will add your photo or text. A few clicks and it’s done!']},
+ jimnote:{h:'NOTE FROM MUM',p:['Jim, I won’t be able to drive Amy to her friend’s birthday party at the Kids’ Club. Please take her to the party on your way to football practice. She has to be there at 5 p.m. Don’t forget to take the money I’ve left you for a taxi – it’s on the kitchen table. I know I can count on you! Mum']},
+ holly:{h:'HOLLY’S WORLD, EPISODE 13',p:['Holly discovers that Calico, her grandma’s café, is going out of business because a new shopping centre has opened nearby and customers just don’t come to Calico anymore. The café was a special place because it brought people from the village together. To help her grandma, Holly decides to organize a singing competition at the café. Will customers choose the café or the shopping centre?']},
+ chimney:{h:'DISCOVERY IN A CHIMNEY',p:['While renovating a house in Surrey, a builder made an interesting discovery in an unused chimney (komin). (8.1) _____ In it, a 7-year-old boy called Tom asked Santa Claus to bring him a few coloured pencils and a woollen hat. The builder was surprised at how little the boy had asked for, especially compared to what kids today want for Christmas. (8.2) _____','Tom – now an old man – read his own letter on the internet and phoned the builder. During their conversation, it turned out that young Tom had never got the presents. So the builder decided to make Tom’s childhood dream come true. He gave the old man a huge box of coloured pencils and a nice woollen hat. When Tom saw the presents, he was really happy.','(8.3) _____ “But I’ll keep the hat,” he said smiling. “It will remind me that dreams can come true.”']},
+ ships:{h:'MUSEUM SHIPS',p:['A. The Mary Rose was King Henry VIII’s famous flagship, named after his sister Mary. In 1545, during the war against France, it sank near the English coast. The ship lay underwater for over 400 years. In October 1982, a special machine lifted the Mary Rose out of the sea. The event was watched live on television by 60 million people worldwide. The ship and all the objects found in it can be admired in the Mary Rose Museum located in Portsmouth.','B. The Cutty Sark, the fastest sailing ship of its time, has been visited by thousands of tourists since it was opened to the public in 1954. In 2007 the deck was damaged by fire, but fortunately most of the ship’s original structure was saved. On board you will meet people dressed up as characters from the ship’s past and hear their fascinating stories about the everyday activities of the ship’s crew during their long journeys.','C. The Golden Hinde was the ship on which Sir Francis Drake sailed around the world between 1577 and 1580. It was originally known as the Pelican, but Drake renamed it. When it returned to Britain, the ship was put on public display in London. It remained there for 70 years until it was destroyed by wind, rain and water. In 1973 another Golden Hinde was built using traditional methods. It looks just like the one Drake sailed on. Through various practical activities on board, visitors can experience the life of a 16th-century sailor.']},
+ railway:{h:'Tekst 1. i Tekst 2.',p:['TEKST 1. EXCELLENT THEATRE EXPERIENCE!\nKing’s Cross Theatre, London\nThis is a wonderful adaptation of Edith Nesbit’s classic novel The Railway Children, performed on a stage built in an unused part of a real railway station.\nAt the beginning of the play we meet Bobbie, Peter and Phyllis in their comfortable London house. When their father suddenly disappears, they have to move to the country to live in a much smaller house near a railway station. Their mother writes stories to earn money for the family. The children spend a lot of their free time at the station, where they discover new and exciting things about trains. However, the mystery remains − where is their father? To find out, come and see the play!\nThere are amazing special effects, and in the last scene a real old steam train comes onto the stage!','TEKST 2. Mike, 16 March, 2.34 p.m.\nI decided to go and see The Railway Children with my cousin. The tickets were quite expensive, but it was worth it. The real steam train was an absolute hit! After the play we were able to get inside it! Then we visited a bookshop in the main hall of the train station, which offered books at half price.','E-MAIL ANI (do uzupełnienia po polsku): Cześć Marku! Zarezerwowałam właśnie bilety na przedstawienie […]. Jest ono niezwykłe, bo scena teatralna znajduje się w nieużywanej części (10.1) ______. Sztuka jest adaptacją znanej książki. Główni bohaterowie to trójka dzieci, które muszą opuścić swój dom w mieście i zamieszkać na wsi, po tym jak nagle (10.2) ______. Warto obejrzeć tę sztukę, żeby poznać rozwiązanie tej tajemnicy. Jedna z osób napisała też, że po przedstawieniu można było (10.3) ______ ze zniżką. Ania']},
+ furry:{h:'A FURRY CHAMPION',p:['Meet Paris, the cutest dog goalkeeper in the world. She’s a 12-year-old Beagle with a special talent for football. She’s really good at catching footballs with her front paws. In fact, last year she broke the Guinness World Record for the (11.1) _____ number of footballs caught by a dog in one minute.','Her owner says that Paris practises for 15 minutes (11.2) _____ afternoon. She doesn’t train longer than that, as her owner doesn’t want her to get bored. Can your dog do similar tricks? If so, (11.3) _____ us know in the comments below!','Wyrazy w ramce: at · every · fastest · give · largest · let']},
+ quill:{h:'QUILLING – ART FOR EVERYONE',p:['If you want to give someone a unique present, try quilling. This is a way of (12.1) _____ lovely “pictures” from coloured strips of paper which you stick to a paper board. Quilling is quite cheap. It’s enough to have strips of paper in various colours, scissors, glue and two metal tools for holding the strips of paper and giving (12.2) _____ the shapes you want.','All these things can be bought in an ordinary stationery shop, where you buy your exercise books and pens for school. Quilling may be difficult (12.3) _____, but with a little practice, you can become a real artist.']},
+ lost:{h:'LAST CALL FOR LOST & FOUND',p:['Dear Students! Please come and get your jackets, T-shirts, backpacks and lunchboxes from the secretary’s office. Any items remaining after Thursday, 15 June, will be given away to a charity shop.']},
+ modart:{h:'ONLINE TEST',p:['This is the test on everything you’ve learnt in the set of video lessons about Modern Art. Turn on your speakers and click on the button below to start – you will go directly to task 1. Before taking the test you may go back to the previous page to select lessons you want to watch again. The test takes about 30 minutes to complete. Good luck!']},
+ annmail:{h:'Message · From: Ann · To: Gina · Subject: I’m back!',p:['Hi Gina, I’m back home. The student exchange was great. I’m glad I listened to your advice and decided to go to Italy. The students and teachers really made me feel at home. Also, the weather in Italy is much better than in England.','The food cooked by my host family was delicious, but I kept dreaming about my mum’s shepherd’s pie. She made it for me yesterday! Yummy!!! See you at school tomorrow, Ann']},
+ cheese:{h:'CHEESE AND MUSIC',p:['What kind of music do you think cheese likes? The answer is hip-hop! A traditional cheese producer from Holland put nine blocks of cheese into separate rooms and played recordings of a different kind of music in each room for eight months.','Then professional cheese tasters were invited to try a piece of each block of cheese. They said the cheese that “had listened” to hip-hop music tasted the best. The cheese producer now believes that sound waves can change the taste of cheese.']},
+ bear:{h:'A DOG CALLED BEAR',p:['There are different kinds of superheroes. Some of them even have tails! On October 11, 2021, a dog called Bear received the “Animal of the Year” Award for his work between November 2019 and April 2020. (8.1) _____ They were in danger because of fires which destroyed forests in the south west of Australia.','Bear is a five-year old Australian Koolie dog. (8.2) _____ That is why they started looking for a place where he would be happy. One day they took him to the Koala Conservation Centre. The people who worked there immediately knew that Bear would be a perfect rescue dog. He could smell koalas from a long distance. (8.3) _____ This friendliness to koalas made him an ideal candidate for training.','The brave dog found and saved more than 100 koalas in the fire-damaged Australian forests.']},
+ kings:{h:'BRITISH MONARCHS AND THEIR HOBBIES',p:['A. Henry VII loved playing tennis. He had six tennis courts built across the country. He played the game regularly. In his later years, when he couldn’t play anymore, he continued to watch tennis matches. Because of the king’s interest, it became a sport which was loved by the whole royal family. For example, his son, Henry VIII, played tennis from childhood. The British Royal Family’s interest in tennis has continued to the present day.','B. George V’s main passion was stamp collecting. The most unusual thing about George’s hobby was how many stamps he managed to collect during his lifetime: the collection is made up of 328 albums containing nearly 20,000 pages of stamps. The king’s enthusiasm for stamp collecting wasn’t shared by many of his relatives, but his son George VI developed his father’s collection. It is now known as the Royal Philatelic Collection and is kept at St James’s Palace in London. The stamps are often put on display at international stamp exhibitions.','C. Edward VIII was a great fan of flying. He was the first member of the royal family to fly himself to a public event and have his own pilot’s license. When Edward was still a prince, his father, King George V, tried to stop him from flying because he was afraid that Edward would die in an accident. But Edward loved flying so much that he refused to give up his hobby.']},
+ mugs:{h:'Tekst 1. i Tekst 2.',p:['TEKST 1. Ready to enjoy your warm drinks more than ever?\nCreate personalised mugs with a special message and a favourite photo. Our mugs come in three different colours: blue, red and yellow. There’s also a colour-changing option: a black mug which changes into a red one with golden hearts inside when warm liquid is poured in.\nTo start creating your mug, explore the options offered by our design creator. Once you’ve found a design you like, make it yours by adding your photos and other graphic elements. If you don’t have time or ideas, you can just choose one of our ready-made designs and tell us what you want us to write on the mug. We’ll do the rest and create a present that will always look great!','TEKST 2. Personalised mug − User Reviews (4.9/5)\nJessica: I’ve just bought another personalised mug. The final product is exactly what I wanted. The online design creator is easy to use. This is the sixth time I have bought one of these. The quality is great and they are packed so well that they never arrive broken. You can also wash them in a dishwasher and they still look as good as new. I definitely recommend them.','E-MAIL KASI (do uzupełnienia po polsku): Cześć Zuziu! Wpadłam na pomysł, co kupić Kamili na urodziny. […] mają też całe czarne kubki, które po wlaniu gorącego napoju zmieniają kolor na czerwony i pojawiają się (10.1) ______. Super, prawda? […] Ale jak nie chcesz tego robić, możesz użyć gotowego wzoru i tylko dodać do niego (10.2) ______. Kreator jest prosty w użyciu, i co ważne, czytałam w opinii jednego z użytkowników, że kubki się nie niszczą, nawet jeśli (10.3) ______. Kasia']},
+ flam:{h:'WHY DO FLAMINGOS STAND ON ONE LEG?',p:['No, they are not practising yoga! The birds stand like that for (11.1) _____ hours each day, especially when sleeping or enjoying a midday rest. But why do flamingos do that? Even for experts, this hasn’t been an easy question to answer. One explanation now seems the most probable. Many scientists believe that the (11.2) _____ why flamingos do this is simple: they don’t want to get tired.','Believe it or not, flamingos use less energy on one leg (11.3) _____ they do on two. This is because their legs have a special “mechanism” which helps their muscles rest while standing on one leg. That is a bit hard to imagine for a human, isn’t it?','Wyrazy w ramce: any · as · reason · result · several · than']},
+ flippy:{h:'CAN FAST FOOD BE EVEN FASTER?',p:['A group of scientists have created a robot called Flippy. It works at a fast food restaurant in California, (12.1) _____ it prepares French fries. The robot was tested for a few months in laboratory conditions. The results of the experiment were so positive that Flippy started work in a real restaurant.','Flippy is (12.2) _____ by cameras and a special computer program. The robot can do three tasks: it takes French fries out of the freezer, puts them into hot oil and finally places them into a tray. Flippy does it much faster than a human worker. The robot will definitely speed up service but not all fast food restaurant workers like the idea. They are simply afraid (12.3) _____ losing their jobs.']},
+ wallet:{h:'NOTE FROM JOE',p:['Hi Guys! I lost my red wallet at school yesterday. There isn’t anything valuable in it, but I’d really like to get it back because my dad bought it for me in China. Please call me if you find it. Joe']},
+ marat:{h:'MANCHESTER MARATHON',p:['Every year the Manchester Marathon attracts runners from all over the world. To make it a success again this year, we need your help. You will be responsible for meeting and greeting runners when they arrive in Manchester, calling an ambulance if someone needs medical help, handing out water, and giving out medals for finishing the marathon.','To sign up, please click here to complete our short online registration form.']},
+ kevin:{h:'Message · From: Adam · To: Tom',p:['Hi Tom! Kevin says he doesn’t have football training this week, so he’s free on Tuesday evening. Do you think we could all meet up and go to the cinema? I’ve heard the new Marvel film is great. I can get us the tickets. Let me know what you think. Adam']},
+ voice:{h:'THE VOICE SINGING SCHOOL',p:['Here at The Voice Singing School, we love creating rockstars! Are you an experienced singer? Have you won top places in singing competitions? Are you wondering what the next step in your career should be? We’ve got a great job for you, in which you can share your experience with young singers and make their dreams come true!','At our school you will give lessons to our students, help them improve their skills and prepare them for live performances on stage. If you think you are the right candidate, come to our open day on Friday, June 15, 6 p.m.']},
+ emu:{h:'AN UNUSUAL VISITOR',p:['In the town of Loose, England, Maureen Roberts was having lunch with her daughter at home. She got a phone call from her neighbour, who said that a giant bird was walking near Maureen’s house. Maureen thought that her neighbour was joking. (8.1) _____ But as soon as she had sat down again, she heard the doorbell.','Maureen had a camera at the front door which was connected to her smartphone. When she got up and looked at her phone, she couldn’t believe her eyes. (8.2) _____ Surprised, Maureen went to the door and opened it carefully. There really was an emu standing in front of her. She closed the door immediately and called the police.','They sent a patrol car to Maureen’s house. They made sure the emu was safe and started looking for the owners. (8.3) _____ The bird’s name was Rodney and the family kept him as a pet. As soon as they found out where Rodney was, they came to pick him up and take him back home.']},
+ projects:{h:'Three projects (A–C)',p:['A. BROOKS LIBRARIES. We are looking for friendly teens for our New York library project in July and August. Do you like reading? Are you sociable and reliable? This project is for you! You’ll help readers find the books they need. You will also read to preschool kids during our book reading events, and deliver books to older people who have trouble getting to the library.','B. SOUP KITCHEN. Are you an adult who wants to join our team? Come to our centre in Oak Street and help us serve free food to people in need. We are open all year long, so you can join us whenever you like. Don’t be surprised if a well-known singer or actor says hi to you in our kitchen because many celebrities support our project.','C. WILDLIFE CARE. Are you ready to help the environment? Some famous people give money to support our organization, but you can help in person. At the moment, we are building a team for a 9-month environmental project in the UK to clean beaches and look after sea animals. It doesn’t matter how old you are. Teenagers, the elderly and children with their parents are all welcome. This project is ideal for you if you want to meet friendly people and learn about the underwater world. Let’s do something good for our planet!']},
+ water:{h:'Tekst 1. i Tekst 2.',p:['TEKST 1. From: Mark · To: Tomasz · Subject: Our project\nHi Tomek, I’ve found some really interesting information which we can use for our school project about water. Doctors advise people to drink at least eight glasses of water a day. And it’s especially important to drink when we are studying because our brains need water to function well.\nI also have a special bottle which makes drinking the right amount of water really easy. The bottle changes colour if you haven’t had a drink for 90 minutes. We can show it to our class and present the information about how important water is for our body. And then we’ll show everyone how to play the board game you suggested! Mark','TEKST 2. WATER FOR ALL! A BRAND NEW BOARD GAME\nRoll the dice and move your ship around the board. If you land on a question mark, take a card and answer the question. The correct answer is on the back of the card. All the questions are about ideas for saving water while doing everyday activities. The winner is not the person who finishes first, but the person who answers the most questions correctly!','KARTA OCENY PROJEKTU (do uzupełnienia po polsku): Tomku, bardzo ciekawe ujęcie tematu. Podobała mi się zwłaszcza prezentacja butelki, która (10.1) ______, jeśli nie piło się wody przez co najmniej 90 minut. Cieszę się, że przypomniałeś o konieczności picia wody zwłaszcza podczas (10.2) ______. Świetnym zakończeniem było zaproszenie uczniów do zagrania w grę planszową. Podobało mi się, że pytania dotyczyły pomysłów na (10.3) ______, bo to bardzo ważne w życiu codziennym.']},
+ selfcar:{h:'A CAR WITH NO DRIVER',p:['A police officer in California stopped a car which was moving too slowly and causing a traffic jam. He was very surprised when he saw there was no driver inside. It turned out that the local car factory was testing its (11.1) _____ invention: a self-driving car.','It was going at 40 kilometres per hour in a place where most cars go at 60 kilometres per hour, so the officer contacted the engineers to (11.2) _____ them that their vehicle was moving too slowly. The engineers who programmed the car wrote about the incident in a blog post and joked: “Moving too slowly? Human drivers almost (11.3) _____ get stopped for that.”','Wyrazy w ramce: ever · latest · most · never · say · tell']},
+ skate:{h:'SOME LITTLE-KNOWN FACTS ABOUT ICE SKATING',p:['Did you know that skating is a very old way of quickly getting (12.1) _____ place to place. A new study suggests that skates (12.2) _____ as a means of transport in northern Europe as early as 5,000 years ago.','At that time, people in Finland came up with the idea of tying animal bones to their feet. As a result, they could move across frozen lakes instead of (12.3) _____ around them. On these skates it was possible to travel up to 20 kilometres a day at speeds of 4 or 5 kilometres an hour.']}
+});
+/* dopasowywanie: wspólna lista opcji, klucz = numery poprawnych opcji dla kolejnych części */
+const e8Mt=(heads,opts,key)=>heads.map((h,i)=>({h,all:opts,o:[opts[key[i]],...opts.filter((_,j)=>j!==key[i])]}));
+const E8_W4=['Wypowiedź 1','Wypowiedź 2','Wypowiedź 3','Wypowiedź 4'],E8_L3=['Luka 8.1','Luka 8.2','Luka 8.3'],E8_ABC=['A','B','C'];
+const e8Mail=(q,who,first,pts,wzor)=>({t:'open',n:'Zadanie 14.',dad:1,q:q+' Pisz po angielsku, 50–120 słów, podpisz się XYZ. Początek: „Hi '+who+', '+first+'”',pts:[...pts,'50–120 słów, zdania połączone (and, because, so, then)','Różne słowa i konstrukcje, nie te same w kółko','Mało błędów – wszystko da się zrozumieć'],e:'Wzór: Hi '+who+', '+first+' '+wzor,k:'apis'});
+E8A_TOPICS.push(
+ {id:'a251a',base:'A',mark:'1',name:'Słuchanie: zadanie 1',pages:'5 krótkich nagrań · ok. 10 min · słuchawki!',qs:[
+  {t:'pic',n:'Zadanie 1.1.',aud:'e8/a251-1-1.mp3',q:'What was in the parcel?',o:[['e8/a251-11a.png','trainers'],['e8/a251-11b.png','headphones'],['e8/a251-11c.png','a T-shirt']],e:'„I’ll open the parcel and try the trainers on.” Słuchawki Sam ma na uszach, a koszulkę już ma.',k:'asl'},
+  {t:'pic',n:'Zadanie 1.2.',aud:'e8/a251-1-2.mp3',q:'How is Jack going to get to school tomorrow?',o:[['e8/a251-12c.png','by car'],['e8/a251-12a.png','by bike'],['e8/a251-12b.png','by bus']],e:'Rower jest zepsuty, do autobusu daleko i pada. „I’ll drive you then.”',k:'asl'},
+  {t:'pic',n:'Zadanie 1.3.',aud:'e8/a251-1-3.mp3',q:'Where is the girl calling from?',o:[['e8/a251-13c.png','from a fruit shop'],['e8/a251-13a.png','from a doctor’s surgery'],['e8/a251-13b.png','from a library']],e:'„Now I’m waiting to buy some fruit” – stoi w kolejce. Biblioteka i lekarz dopiero będą.',k:'asl'},
+  {t:'mc',n:'Zadanie 1.4.',aud:'e8/a251-1-4.mp3',q:'The girl…',o:['asks James to agree to something.','offers James some help.','invites James to a party.'],e:'„Can I bring him with me?” – pyta, czy James się zgodzi. To James zaprosił ją.',k:'asl'},
+  {t:'mc',n:'Zadanie 1.5.',aud:'e8/a251-1-5.mp3',q:'What is the boy talking about?',o:['a play he saw at the theatre','a film somebody recommended to him','a book he read for school'],e:'„the actors were just a few metres from me”, „the stage” – to teatr. Książkę dopiero przeczyta.',k:'asl'}
+ ]},
+ {id:'a251b',base:'T',mark:'2',name:'Słuchanie: zadania 2–4',pages:'3 nagrania · ok. 15 min · słuchawki!',qs:[
+  {t:'parts',n:'Zadanie 2.',aud:'e8/a251-2.mp3',q:'Usłyszysz dwukrotnie cztery wypowiedzi o wizycie w zoo. Do każdej dopasuj zdanie. Jedno zdanie nie pasuje do żadnej.',parts:e8Mt(E8_W4,['While visiting the zoo, I did a written task.','I really enjoyed a film shown at the zoo.','I was surprised by what an animal was doing.','I couldn’t see something I was interested in.','I was scared by a noise when I was looking at some animals.'],[3,4,0,2]),e:'1 „the feeding was over!” · 2 „a very loud sound… I was really afraid” · 3 „fill in the gaps on the sheets” · 4 małpka z misiem: „I had no idea monkeys can play like that!”',k:'asl'},
+  {t:'parts',n:'Zadanie 3.',aud:'e8/a251-3.mp3',q:'Usłyszysz dwukrotnie cztery wypowiedzi o czytaniu książek. Do każdej dobierz właściwą reakcję. Jedna reakcja nie pasuje.',parts:e8Mt(E8_W4,['You may be right, but I prefer historical novels.','You’re welcome. I’m glad you liked it.','Oh, really? I need to congratulate him then.','Oh, thank you. It was easier than I expected.','Why don’t you take a detective story with you?'],[4,0,3,1]),e:'1 „Could you recommend something…?” → Why don’t you take… · 2 „I think fantasy books are great” → I prefer… · 3 „Congratulations…” → thank you · 4 „Thank you for the novel” → You’re welcome.',k:'arek'},
+  {t:'parts',n:'Zadanie 4.',aud:'e8/a251-4.mp3',strict:true,q:'Usłyszysz dwukrotnie rozmowę o wyjeździe na mecz piłki nożnej. Uzupełnij notatkę po angielsku.',parts:[
+   {h:'The boy’s dad wants to park the car next to …',ans:['the cinema','cinema','a cinema'],ph:'wpisz'},
+   {h:'After the match, they are going to have … for lunch',ans:['pancakes','some pancakes','pancakes at the snack bar','pancake','a pancake','pan cakes'],ph:'wpisz'},
+   {h:'A ticket for someone under 16 costs … pounds',ans:['five','5','£5','5£','five pounds','5 pounds','only five'],ph:'wpisz'}],e:'„a place in the car park next to the cinema” (przy stadionie tylko dla drużyny) · „pancakes would be great” (hot dogów Emma nie lubi) · „only £5 if you are under 16”.',k:'asl'}
+ ]},
+ {id:'a251c',base:'C',mark:'3',name:'Reakcje: zadania 5–6',pages:'ok. 8 min',qs:[
+  {t:'mc',n:'Zadanie 5.1.',q:'Kolega chce pójść do kina na film, który Ci się nie podobał. Jak mu to odradzisz?',o:['Don’t waste your time on it.','You aren’t allowed to watch it.','I can’t go and see it with you.'],e:'Don’t waste your time – nie trać czasu. „You aren’t allowed” = nie wolno ci.',k:'arek'},
+  {t:'mc',n:'Zadanie 5.2.',q:'Chcesz poczęstować koleżankę tortem. Co powiesz?',o:['Help yourself.','Thanks a lot.','The same to you.'],e:'Help yourself = Poczęstuj się.',k:'arek'},
+  {t:'mc',n:'Zadanie 5.3.',q:'Rozmawiasz z przyjaciółmi o koncercie, na którym niedawno byliście. Jak wyrazisz swoją opinię o nim?',o:['I really enjoyed it.','That would be great.','It’s nice to hear about it.'],e:'Koncert już był, więc czas przeszły: enjoyed.',k:'arek'},
+  {t:'mc',n:'Zadanie 5.4.',q:'Podczas dyskusji z kolegą chcesz przyznać mu rację. Co powiesz?',o:['You’re right.','You can’t be serious.','You should agree with me.'],e:'You’re right = Masz rację.',k:'arek'},
+  {t:'parts',n:'Zadanie 6.',strict:true,q:'Uzupełnij dialogi po angielsku. Użyj wyrazu z nawiasu bez zmiany formy. Maksymalnie 3 wyrazy w luce (razem z podanym).',parts:[
+   {h:'X: Where is Tom from? Y: He … (born) in Spain, but he lives in London.',ans:['was born'],ph:'max 3 wyrazy'},
+   {h:'X: Brian, … (borrow) your scooter this afternoon? Y: Sure, but don’t let anyone else use it!',ans:['can I borrow','could I borrow','may I borrow','can we borrow','could we borrow'],ph:'max 3 wyrazy'}],e:'He WAS born – zawsze „was/were born” · Prośba: Can/Could/May I borrow…? (pożyczyć OD kogoś = borrow).',k:'arek'}
+ ]},
+ {id:'a251d',base:'G',mark:'4',name:'Czytanie: zadania 7–10',pages:'ok. 15 min',qs:[
+  {t:'mc',n:'Zadanie 7.1.',ctx:'sarah',q:'In the cooking competition, Sarah…',o:['met a famous person.','won the first prize.','made a snack from her family cookbook.'],e:'„Tom Burns, the celebrity chef… talked to me.” Nie była w pierwszej trójce, a przepis znała z telewizji.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.2.',ctx:'perso',q:'This advertisement is for someone who wants to…',o:['give someone a special gift.','learn how to make a gadget.','find a place to organize a birthday party.'],e:'„Why don’t you buy a personalised present?” – chodzi o wyjątkowy prezent.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.3.',ctx:'jimnote',q:'Mum wrote the note to…',o:['give Jim some instructions.','encourage Jim to go to training.','thank Jim for his help.'],e:'„Please take her…”, „Don’t forget to take the money” – to polecenia, co ma zrobić.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.4.',ctx:'holly',q:'Episode 13 of Holly’s World is about…',o:['Holly’s idea how to make her grandma’s café popular again.','an event organized at the shopping centre.','Holly’s work as a waitress in Calico.'],e:'Konkurs śpiewu jest W KAWIARNI, żeby wrócili klienci.',k:'acz'},
+  {t:'parts',n:'Zadanie 8.',ctx:'chimney',q:'Wybierz zdanie, które pasuje do każdej luki (8.1–8.3). Jedno zdanie (A–D) nie pasuje.',parts:e8Mt(E8_L3,['A. To show how much times have changed, he posted a photo of the letter online.','B. He decided to give his new pencils to a boy from a poor family he knew.','C. The old man never met the builder, but decided to write a letter to him.','D. It was a dirty old envelope which contained a 70-year-old letter.'],[3,0,1]),e:'8.1 „discovery” → list → „In it, … Tom asked” · 8.2 zdjęcie listu w sieci → Tom „read his own letter on the internet” · 8.3 oddał kredki → „But I’ll keep the hat”.',k:'acz'},
+  {t:'parts',n:'Zadanie 9.',ctx:'ships',q:'Do każdego zdania dopasuj opis statku A, B albo C. Jeden opis pasuje do dwóch zdań.',parts:e8Mt(['9.1 On this ship, people in historical costumes talk about life at sea.','9.2 This ship’s name was changed.','9.3 This ship was raised from the bottom of the sea.','9.4 A copy was made of this ship.'],E8_ABC,[1,2,0,2]),e:'9.1 „people dressed up as characters… stories” · 9.2 „Drake renamed it” · 9.3 „lifted… out of the sea” · 9.4 „another Golden Hinde was built”.',k:'acz'},
+  {t:'parts',n:'Zadanie 10.',ctx:'railway',q:'Uzupełnij e-mail Ani PO POLSKU zgodnie z tekstami 1. i 2.',parts:[
+   {h:'10.1 …scena znajduje się w nieużywanej części…',ans:['stacji kolejowej','dworca kolejowego','dworca','prawdziwej stacji kolejowej','prawdziwego dworca kolejowego','londyńskiej stacji kolejowej','stacji pociągów','stacji pociągowej','stacji','stacja kolejowa','dworzec kolejowy'],ph:'po polsku'},
+   {h:'10.2 …po tym jak nagle…',ans:['znika ich ojciec','zniknął ich ojciec','znika ich tata','zniknął ich tata','ich ojciec zniknął','ich tata zniknął','ich ojciec znika','ich tata znika','ojciec zniknął','tata zniknął','zniknął ojciec','zniknął tata','znika ojciec','znika tata','znika im ojciec','ojciec zaginął','tata zaginął','zaginął ich ojciec','zaginął ich tata'],ph:'po polsku'},
+   {h:'10.3 …po przedstawieniu można było … ze zniżką',ans:['kupić książki','kupić książkę','kupować książki','zakupić książki','nabyć książki','dostać książki','kupić książki w księgarni','kupić książki za pół ceny','kupić książki 50% taniej'],ph:'po polsku'}],e:'„an unused part of a real railway station” · „their father suddenly disappears” · „a bookshop… offered books at half price”.',k:'acz'}
+ ]},
+ {id:'a251e',base:'A',mark:'5',name:'Gramatyka i słownictwo: 11–13',pages:'ok. 10 min',qs:[
+  {t:'parts',n:'Zadanie 11.',ctx:'furry',q:'Wybierz wyraz z ramki do każdej luki (11.1–11.3). Trzy wyrazy nie pasują.',parts:e8Mt(['11.1 …World Record for the … number of footballs caught by a dog','11.2 Paris practises for 15 minutes … afternoon','11.3 If so, … us know in the comments below!'],['at','every','fastest','give','largest','let'],[4,1,5]),e:'the largest number – największa liczba · every afternoon – każdego popołudnia · let us know – daj nam znać.',k:'agr'},
+  {t:'parts',n:'Zadanie 12.',ctx:'quill',q:'Wybierz poprawne uzupełnienie luk 12.1–12.3.',parts:[
+   {h:'12.1 This is a way of … lovely “pictures” from coloured strips of paper',o:['creating','created','create']},
+   {h:'12.2 …tools for holding the strips of paper and giving … the shapes you want',o:['them','they','their']},
+   {h:'12.3 Quilling may be difficult …, but with a little practice…',o:['at first','at all','at last']}],e:'a way OF + -ing · giving THEM (dopełnienie: komu? czemu?) · at first – na początku, at last – wreszcie, at all – wcale.',k:'agr'},
+  {t:'parts',n:'Zadanie 13.',strict:true,q:'Przetłumacz na angielski fragmenty w nawiasach. Maksymalnie 3 wyrazy w luce. Liczy się pełna poprawność.',parts:[
+   {h:'Where … (widziałeś) Tom yesterday?',ans:['did you see'],ph:'max 3 wyrazy'},
+   {h:'I often use … (rower mojego brata) to go to the supermarket.',ans:['my brother’s bike','my brother\'s bike','my brother’s bicycle','my brother\'s bicycle'],ph:'max 3 wyrazy'},
+   {h:'Excuse me, these trousers are not … (wystarczająco długie) for me.',ans:['long enough'],ph:'max 3 wyrazy'}],e:'yesterday → pytanie w Past Simple: DID you SEE · czyj? → brother’S bike · enough stoi PO przymiotniku: long enough.',k:'agr'}
+ ]},
+ {id:'a251f',base:'C',mark:'6',name:'E-mail (z tatą)',pages:'ok. 15 min · piszesz na kartce',qs:[
+  e8Mail('Właśnie wróciłaś z zagranicznej wycieczki szkolnej. W e-mailu do kolegi poznanego za granicą (Jack): 1) wyjaśnij, dlaczego uważasz wycieczkę za udaną, 2) napisz, jaki problem Twoja grupa miała w drodze powrotnej, 3) zaproś kolegę do siebie i zaproponuj, jak spędzicie wolny czas.','Jack','I had a great time during my school trip abroad.',['Punkt 1: dlaczego wycieczka była udana – z uzasadnieniem','Punkt 2: jaki był problem w drodze powrotnej','Punkt 3: zaproszenie ORAZ pomysł, co będziecie robić'],'I think it was great because I met a lot of nice people and we visited three beautiful castles. Unfortunately, we had a problem on the way home. Our bus broke down, so we had to wait four hours for another one. Would you like to visit me in July? We can go swimming in the lake and I will show you my favourite places in the city. Write soon! XYZ')
+ ]},
+ {id:'a252a',base:'A',mark:'1',name:'Słuchanie: zadanie 1',pages:'5 krótkich nagrań · ok. 10 min · słuchawki!',qs:[
+  {t:'pic',n:'Zadanie 1.1.',aud:'e8/a252-1-1.mp3',q:'What is the girl going to do now?',o:[['e8/a252-11b.png','listen to music'],['e8/a252-11a.png','eat a sandwich'],['e8/a252-11c.png','read a book']],e:'„I want to listen to my favourite playlist.” Kanapki nie chce, a książkę daje koledze.',k:'asl'},
+  {t:'pic',n:'Zadanie 1.2.',aud:'e8/a252-1-2.mp3',q:'In which sport did Tim Robin win a gold medal?',o:[['e8/a252-12c.png','running'],['e8/a252-12a.png','the long jump'],['e8/a252-12b.png','swimming']],e:'„won gold in the men’s one hundred metre race” – bieg. W skoku w dal było srebro.',k:'asl'},
+  {t:'pic',n:'Zadanie 1.3.',aud:'e8/a252-1-3.mp3',q:'Where are the people talking?',o:[['e8/a252-13a.png','in an art classroom'],['e8/a252-13b.png','at a market'],['e8/a252-13c.png','in an art gallery']],e:'„take out your paints, brushes and paper” – lekcja plastyki. Galeria była tydzień temu, na targu nauczyciel kupił owoce.',k:'asl'},
+  {t:'mc',n:'Zadanie 1.4.',aud:'e8/a252-1-4.mp3',q:'The man…',o:['gives advice on how to take a good picture of a pet.','explains how to train a dog to stand still for a picture.','recommends the best smartphone for taking pictures.'],e:'„Why not sit down or even lie on the ground?” – rady, jak zrobić dobre zdjęcie.',k:'asl'},
+  {t:'mc',n:'Zadanie 1.5.',aud:'e8/a252-1-5.mp3',q:'The girl is talking about a problem with…',o:['getting back home.','buying snacks for a trip.','contacting a family member.'],e:'„could you come and pick me up?” – zakupy ma, problemem jest powrót do domu.',k:'asl'}
+ ]},
+ {id:'a252b',base:'T',mark:'2',name:'Słuchanie: zadania 2–4',pages:'3 nagrania · ok. 15 min · słuchawki!',qs:[
+  {t:'parts',n:'Zadanie 2.',aud:'e8/a252-2.mp3',q:'Usłyszysz dwukrotnie cztery wypowiedzi o słuchaniu muzyki. Do każdej dopasuj zdanie. Jedno zdanie nie pasuje do żadnej.',parts:e8Mt(E8_W4,['I disliked how someone behaved while my music was playing.','I sing the words of the song aloud to show how I feel.','My mum and dad don’t like the sort of music I enjoy.','A song was the starting point for a discussion with my parents.','I played loud music to keep a conversation secret.'],[3,0,4,2]),e:'1 „we had a really good talk about my problem” · 2 kolega gadał: „It made me feel angry” · 3 „we didn’t want her to hear us” · 4 „My parents are not fans of rap music”.',k:'asl'},
+  {t:'parts',n:'Zadanie 3.',aud:'e8/a252-3.mp3',q:'Usłyszysz dwukrotnie cztery wypowiedzi o zmianie miejsca zamieszkania. Do każdej dobierz właściwą reakcję. Jedna reakcja nie pasuje.',parts:e8Mt(E8_W4,['The one on the left is great.','Put them under the window.','Well, my old one was much bigger.','Sure, how about this afternoon?','It’s the one on the corner of the street.'],[3,2,4,1]),e:'1 „Could you come and help me…?” → Sure · 2 „Do you like your new room?” → my old one was bigger · 3 „Which house is yours?” → It’s the one on the corner · 4 „What do you want me to do with these boxes?” → Put them…',k:'arek'},
+  {t:'parts',n:'Zadanie 4.',aud:'e8/a252-4.mp3',strict:true,q:'Usłyszysz dwukrotnie wywiad o niezwykłej podróży. Uzupełnij notatkę po angielsku: FROM MEXICO TO CANADA ON FOOT.',parts:[
+   {h:'Before his journey, Andy worked as a …',ans:['teacher','high school teacher','teacher at a high school','teacher at high school','teacher in high school','teacher of high school','a teacher','school teacher'],ph:'wpisz'},
+   {h:'As part of his preparation for the trip, Andy went … three times a week',ans:['to the gym','to a gym','to gym','at the gym','in the gym'],ph:'wpisz'},
+   {h:'Andy described his journey in a magazine article and he … in it',ans:['used some of his selfies','used his selfies','used selfies','put some of his selfies','put his selfies','posted some of his selfies','used some selfies','used his own selfies','used the selfies he took','used the photos of himself','used his photos','used some of his photos','put selfies'],ph:'wpisz'}],e:'„after 20 years of teaching at a high school” → teacher · „I worked out at the gym three times a week” (pływał 2 razy) · „I used some of my selfies” → he used HIS selfies.',k:'asl'}
+ ]},
+ {id:'a252c',base:'C',mark:'3',name:'Reakcje: zadania 5–6',pages:'ok. 8 min',qs:[
+  {t:'mc',n:'Zadanie 5.1.',q:'Jesteś w restauracji. Jak zamówisz coś do picia?',o:['Could I have some water, please?','Should I order something to drink?','Can I get you a glass of juice?'],e:'Zamawiasz dla siebie: Could I have…? „Can I get YOU…” – proponujesz komuś.',k:'arek'},
+  {t:'mc',n:'Zadanie 5.2.',q:'Chcesz zaproponować koleżance wspólne zrobienie ciasta. Co powiesz?',o:['Why don’t we make a cake?','Can you get me a piece of cake?','Will you help yourself to some cake?'],e:'Propozycja „zróbmy razem”: Why don’t WE…?',k:'arek'},
+  {t:'mc',n:'Zadanie 5.3.',q:'Prosisz koleżankę, żeby pozdrowiła od Ciebie swoją siostrę. Co powiesz?',o:['Say hello to your sister from me.','Give your sister my congratulations.','Thank your sister for her wishes.'],e:'Say hello to… from me = Pozdrów… ode mnie. Congratulations = gratulacje.',k:'arek'},
+  {t:'mc',n:'Zadanie 5.4.',q:'Kuzynka chce pożyczyć Twój plecak. Jak się na to zgodzisz?',o:['Go ahead, I’m not using it.','I’m glad I can borrow it from you.','That’s right, it’s really useful.'],e:'Go ahead = Śmiało, proszę bardzo.',k:'arek'},
+  {t:'parts',n:'Zadanie 6.',strict:true,q:'Uzupełnij dialog po angielsku. Użyj wyrazu z nawiasu bez zmiany formy. Maksymalnie 4 wyrazy w luce (razem z podanym).',parts:[
+   {h:'Ian: Kevin has invited me to his birthday party on Saturday. … (want) go there with me? Sarah: Oh, I’m sorry I can’t.',ans:['Do you want to','Don’t you want to'],ph:'max 4 wyrazy'},
+   {h:'Ian: Let’s meet at 2:30 then. Sarah: No, that’s … (too) for me. I have lessons until 3:00 o’clock.',ans:['too early','too soon'],ph:'max 4 wyrazy'}],e:'Do you want TO go…? – nie zgub „to” · too early – za wcześnie (lekcje są do 3:00).',k:'arek'}
+ ]},
+ {id:'a252d',base:'G',mark:'4',name:'Czytanie: zadania 7–10',pages:'ok. 15 min',qs:[
+  {t:'mc',n:'Zadanie 7.1.',ctx:'lost',q:'The text is about items which students should…',o:['collect from school.','get for school.','give to charity.'],e:'„come and get your jackets… from the secretary’s office” – odebrać ze szkoły.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.2.',ctx:'modart',q:'This text can be seen…',o:['at the end of an internet course.','on the homepage of a website about movies.','at the beginning of an online meeting.'],e:'„the test on everything you’ve learnt in the set of video lessons” – test na koniec kursu.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.3.',ctx:'annmail',q:'The author of this text…',o:['gives her opinion about an experience.','recommends making her favourite dish.','explains how to organize a trip.'],e:'„The student exchange was great…” – ocenia wymianę, na której była.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.4.',ctx:'cheese',q:'The story is about…',o:['an experiment carried out on cheese.','a competition for the best cheese in Holland.','a hip-hop artist who produces cheese.'],e:'9 serów, 9 pokoi, różna muzyka, potem degustacja – to eksperyment.',k:'acz'},
+  {t:'parts',n:'Zadanie 8.',ctx:'bear',q:'Wybierz zdanie, które pasuje do każdej luki (8.1–8.3). Jedno zdanie (A–D) nie pasuje.',parts:e8Mt(E8_L3,['A. He never attacked them and all he wanted to do was play with them!','B. When he was a puppy, his owners found he was too energetic for their small flat.','C. He was taken to a safe place and later released back into the wild.','D. During that time he managed to save the lives of many koalas.'],[3,1,0]),e:'8.1 „During that time” = XI 2019–IV 2020, „They were in danger” = koale · 8.2 za mały dom → szukali miejsca · 8.3 „This friendliness to koalas”.',k:'acz'},
+  {t:'parts',n:'Zadanie 9.',ctx:'kings',q:'Do każdego zdania dopasuj tekst o królu A, B albo C. Jeden tekst pasuje do dwóch zdań.',parts:e8Mt(['9.1 This monarch stopped practising his hobby when he was older.','9.2 This monarch’s hobby made his father worried.','9.3 This monarch made his hobby popular among his relatives.','9.4 The result of this monarch’s hobby is shown to the public.'],E8_ABC,[0,2,0,1]),e:'9.1 „In his later years, when he couldn’t play anymore” · 9.2 „he was afraid that Edward would die” · 9.3 „loved by the whole royal family” · 9.4 „put on display at… exhibitions”.',k:'acz'},
+  {t:'parts',n:'Zadanie 10.',ctx:'mugs',q:'Uzupełnij e-mail Kasi PO POLSKU zgodnie z tekstami 1. i 2.',parts:[
+   {h:'10.1 …zmieniają kolor na czerwony i pojawiają się…',ans:['złote serca','złote serduszka','złote serca wewnątrz','złote serca w środku','złote serduszka w środku','złote serduszka wewnątrz','złote serca we wnętrzu','w środku złote serca','w środku złote serduszka'],ph:'po polsku'},
+   {h:'10.2 …możesz użyć gotowego wzoru i tylko dodać do niego…',ans:['napis','swój napis','własny napis','swój tekst','własny tekst','tekst','jakiś napis','co chcesz mieć napisane','wiadomość','swoją wiadomość'],ph:'po polsku'},
+   {h:'10.3 …kubki się nie niszczą, nawet jeśli…',ans:['myjesz je w zmywarce','umyjesz je w zmywarce','myje się je w zmywarce','są myte w zmywarce','zmywasz je w zmywarce','zmywa się je w zmywarce','umyje się je w zmywarce','myjemy je w zmywarce','umyjemy je w zmywarce','będziesz myć je w zmywarce','będziesz je myć w zmywarce','myte są w zmywarce','używasz zmywarki','włożysz je do zmywarki','wkładasz je do zmywarki','umyjesz w zmywarce','myjesz w zmywarce'],ph:'po polsku'}],e:'„golden hearts inside” · „tell us what you want us to write on the mug” → napis · „wash them in a dishwasher and they still look as good as new”.',k:'acz'}
+ ]},
+ {id:'a252e',base:'A',mark:'5',name:'Gramatyka i słownictwo: 11–13',pages:'ok. 10 min',qs:[
+  {t:'parts',n:'Zadanie 11.',ctx:'flam',q:'Wybierz wyraz z ramki do każdej luki (11.1–11.3). Trzy wyrazy nie pasują.',parts:e8Mt(['11.1 The birds stand like that for … hours each day','11.2 Many scientists believe that the … why flamingos do this is simple','11.3 …flamingos use less energy on one leg … they do on two'],['any','as','reason','result','several','than'],[4,2,5]),e:'several hours – kilka godzin · the reason why – powód, dla którego · less … THAN – mniej niż.',k:'agr'},
+  {t:'parts',n:'Zadanie 12.',ctx:'flippy',q:'Wybierz poprawne uzupełnienie luk 12.1–12.3.',parts:[
+   {h:'12.1 It works at a fast food restaurant in California, … it prepares French fries',o:['where','why','which']},
+   {h:'12.2 Flippy is … by cameras and a special computer program',o:['controlled','controls','controlling']},
+   {h:'12.3 They are simply afraid … losing their jobs',o:['of','with','to']}],e:'where – miejsce (restauracja) · strona bierna: is controlled BY · afraid OF.',k:'agr'},
+  {t:'parts',n:'Zadanie 13.',strict:true,q:'Uzupełnij drugie zdanie tak, żeby znaczyło to samo. Użyj wyrazu z nawiasu bez zmiany formy. Maksymalnie 4 wyrazy w luce. Liczy się pełna poprawność.',parts:[
+   {h:'Slow down, it’s not necessary for us to hurry. = Slow down, we … (HAVE) hurry.',ans:['don’t have to','don\'t have to','do not have to','have no need to'],ph:'max 4 wyrazy'},
+   {h:'My sister is called Sandra. = My … (NAME) is Sandra.',ans:['sister’s name','sister\'s name'],ph:'max 4 wyrazy'},
+   {h:'My best friend, Mark, is good at swimming. = My best friend, Mark, can … (WELL).',ans:['swim well','swim very well','swim really well','swim pretty well','swim so well'],ph:'max 4 wyrazy'}],e:'not necessary = DON’T HAVE TO (nie musimy) · imię czyje? sister’S name · be good at swimming = can SWIM WELL (well po czasowniku).',k:'agr'}
+ ]},
+ {id:'a252f',base:'C',mark:'6',name:'E-mail (z tatą)',pages:'ok. 15 min · piszesz na kartce',qs:[
+  e8Mail('Do Twojej klasy dołączył nowy uczeń. W e-mailu do koleżanki z Wielkiej Brytanii (Olivia): 1) opisz, jak powitaliście tego ucznia w Waszej klasie, 2) napisz, jaki problem w szkole napotkał nowy kolega i jak pomogliście mu go rozwiązać, 3) poinformuj, jakie macie wspólne plany na najbliższy weekend.','Olivia','Guess what! We have a new student in our class.',['Punkt 1: jak powitaliście nowego ucznia','Punkt 2: jaki miał problem ORAZ jak pomogliście','Punkt 3: wspólne plany na weekend'],'His name is Leo and he comes from Italy. On his first day we made a big poster and brought some cakes, so he felt very happy. At first he had a problem because he didn’t understand our maths teacher. My friend and I helped him with his homework every afternoon and now he is much better. This weekend we are going to the cinema together and then we will eat pizza. Have you got any new students in your class? XYZ')
+ ]},
+ {id:'a261a',base:'A',mark:'1',name:'Słuchanie: zadanie 1',pages:'5 krótkich nagrań · ok. 10 min · słuchawki!',qs:[
+  {t:'pic',n:'Zadanie 1.1.',aud:'e8/a261-1-1.mp3',q:'What sport does the girl like most?',o:[['e8/a261-11a.png','swimming'],['e8/a261-11b.png','running'],['e8/a261-11c.png','climbing']],e:'„I do a lot of swimming, so that would be my first choice.” Bieganie – boring, wspinaczka – too tiring.',k:'asl'},
+  {t:'pic',n:'Zadanie 1.2.',aud:'e8/a261-1-2.mp3',q:'Where did the girl’s parents go on their first date?',o:[['e8/a261-12b.png','to the cinema'],['e8/a261-12a.png','to a rock concert'],['e8/a261-12c.png','to a restaurant']],e:'„I took your mum to see the film on our first date.” Koncert i restauracja – to były oświadczyny.',k:'asl'},
+  {t:'pic',n:'Zadanie 1.3.',aud:'e8/a261-1-3.mp3',q:'Where are the people talking?',o:[['e8/a261-13a.png','in a supermarket'],['e8/a261-13b.png','in a car'],['e8/a261-13c.png','at a swimming pool']],e:'„get me the sugar from the top shelf… on special offer” – sklep. Basen był rano, auto wcześniej.',k:'asl'},
+  {t:'mc',n:'Zadanie 1.4.',aud:'e8/a261-1-4.mp3',q:'During the conversation, the boy…',o:['offers the girl some help.','asks the girl for help.','thanks the girl for her help.'],e:'„Do you want me to give you a hand with it?” – proponuje pomoc.',k:'asl'},
+  {t:'mc',n:'Zadanie 1.5.',aud:'e8/a261-1-5.mp3',q:'Which is the best title for the news story?',o:['Come and help our young actors!','Congratulations to the winners!','An enjoyable picnic during a trip!'],e:'Piknik ma zebrać pieniądze na wyjazd uczniów na konkurs teatralny. Jeszcze nic nie wygrali.',k:'asl'}
+ ]},
+ {id:'a261b',base:'T',mark:'2',name:'Słuchanie: zadania 2–4',pages:'3 nagrania · ok. 15 min · słuchawki!',qs:[
+  {t:'parts',n:'Zadanie 2.',aud:'e8/a261-2.mp3',q:'Usłyszysz dwukrotnie cztery wypowiedzi nastolatków o pechowych wydarzeniach. Do każdej dopasuj zdanie. Jedno nie pasuje. The speaker…',parts:e8Mt(E8_W4,['forgot to save his/her work, but didn’t lose it.','damaged his/her electronic device.','lost data because of a problem with his/her computer.','helped someone to save his/her photos.','used something that didn’t belong to him/her.'],[4,2,0,1]),e:'1 „it was my sister’s memory stick” · 2 komputer się wyłączył, „my answers were not there anymore” · 3 „AUTOSAVE was on so it was still there” · 4 „I dropped my phone… The screen broke”.',k:'asl'},
+  {t:'parts',n:'Zadanie 3.',aud:'e8/a261-3.mp3',q:'Usłyszysz dwukrotnie cztery wypowiedzi o wydarzeniach kulturalnych. Do każdej dobierz właściwą reakcję. Jedna reakcja nie pasuje.',parts:e8Mt(E8_W4,['You’re right. It was a waste of time.','I acted in a school play.','A year ago. It was amazing.','I’d love to. When?','Not yet, I’ll buy them tomorrow.'],[2,4,0,3]),e:'1 „When did you last go…?” → A year ago · 2 „Have you got the tickets?” → Not yet · 3 „nothing special” → You’re right · 4 „Why don’t we go…?” → I’d love to.',k:'arek'},
+  {t:'parts',n:'Zadanie 4.',aud:'e8/a261-4.mp3',strict:true,q:'Usłyszysz dwukrotnie komunikat przewodnika w Dublinie. Uzupełnij notatkę po angielsku.',parts:[
+   {h:'The students are going to spend … days in Dublin',ans:['two','2','two days','2 days'],ph:'wpisz'},
+   {h:'The first place the group is going to visit at Trinity College is …',ans:['the Old Library','Old Library','an Old Library'],ph:'wpisz'},
+   {h:'The students will be able to … in College Park',ans:['have a rest','rest','relax','take a rest','have a break','take a break'],ph:'wpisz'}],e:'„On both days of your stay” (both = oba, dwa) · „we will start in the Old Library” · „you can have a rest in College Park”.',k:'asl'}
+ ]},
+ {id:'a261c',base:'C',mark:'3',name:'Reakcje: zadania 5–6',pages:'ok. 8 min',qs:[
+  {t:'mc',n:'Zadanie 5.1.',q:'Chcesz poprosić wujka, żeby odebrał Cię z dworca. Co powiesz?',o:['Can you pick me up from the station?','Can you come to the station with me?','Can you give me a lift to the station?'],e:'pick sb up FROM – odebrać kogoś z… · give a lift TO – podwieźć do…',k:'arek'},
+  {t:'mc',n:'Zadanie 5.2.',q:'Kolega informuje Cię, że nie będzie mógł być na Twoich urodzinach. Jak wyrazisz swoje rozczarowanie?',o:['What a pity you can’t come!','Don’t worry, I’ll be there!','Sorry for not coming.'],e:'What a pity! = Jaka szkoda!',k:'arek'},
+  {t:'mc',n:'Zadanie 5.3.',q:'Kolega chce wybrać się na wycieczkę w góry mimo złej pogody. Jak mu to odradzisz?',o:['You definitely shouldn’t go climbing.','You don’t mind rain, do you?','I don’t want to go climbing with you.'],e:'Rada, żeby czegoś nie robić: You shouldn’t…',k:'arek'},
+  {t:'mc',n:'Zadanie 5.4.',q:'Sąsiadka potrzebuje pomocy z przyniesieniem zakupów. Jak jej zaproponujesz pomoc?',o:['Let me help you with those bags.','I can’t help you with your bags.','I need some help with these bags.'],e:'Let me help you = Pozwól, że pomogę.',k:'arek'},
+  {t:'parts',n:'Zadanie 6.',strict:true,q:'Uzupełnij rozmowę po angielsku. Użyj wyrazu z nawiasu bez zmiany formy. Maksymalnie 3 wyrazy w luce (razem z podanym).',parts:[
+   {h:'X: Have you brought the book about British history? Y: Sorry, Kate. … (afraid) I’ve left it at school.',ans:['I’m afraid','I\'m afraid','I am afraid','I’m afraid that','I\'m afraid that'],ph:'max 3 wyrazy'},
+   {h:'X: So what … (going) to do now? Y: My friend Carrie has the same book. I’ll go and ask her to lend it to us, OK?',ans:['are we going','are you going','am I going'],ph:'max 3 wyrazy'}],e:'I’m afraid – obawiam się, że… · Pytanie z „be going to”: what ARE WE going to do?',k:'arek'}
+ ]},
+ {id:'a261d',base:'G',mark:'4',name:'Czytanie: zadania 7–10',pages:'ok. 15 min',qs:[
+  {t:'mc',n:'Zadanie 7.1.',ctx:'wallet',q:'Joe wants his wallet back because…',o:['his father gave it to him.','he bought it in China as a souvenir.','it has a lot of money in it.'],e:'„my dad bought it for me in China”. Nie ma w nim nic cennego.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.2.',ctx:'marat',q:'This text is for…',o:['volunteers.','runners.','ambulance staff.'],e:'„we need your help” – witanie biegaczy, woda, medale: to praca wolontariuszy.',k:'acz'},
+  {t:'mc',n:'Zadanie 7.3.',ctx:'kevin',q:'Adam is writing the message to…',o:['suggest going out together.','recommend a film he has seen.','ask his friend for a favour.'],e:'„we could all meet up and go to the cinema?” Filmu jeszcze nie widział („I’ve heard…”).',k:'acz'},
+  {t:'mc',n:'Zadanie 7.4.',ctx:'voice',q:'The best title for this advertisement is…',o:['WHY NOT BECOME A SINGING TEACHER.','TAKE PART IN OUR SINGING COMPETITION.','IMPROVE YOUR SINGING SKILLS.'],e:'„We’ve got a great job for you… you will give lessons to our students”.',k:'acz'},
+  {t:'parts',n:'Zadanie 8.',ctx:'emu',q:'Wybierz zdanie, które pasuje do każdej luki (8.1–8.3). Jedno zdanie (A–D) nie pasuje.',parts:e8Mt(E8_L3,['A. It turned out that the bird belonged to a family that lived nearby.','B. The bird managed to open it somehow and got inside.','C. She put her phone back on the shelf and returned to the table.','D. She saw the head of an emu looking directly at the camera.'],[2,3,0]),e:'8.1 wróciła do stołu → „as soon as she had sat down again” · 8.2 „couldn’t believe her eyes” → głowa emu · 8.3 szukali właścicieli → „the family kept him as a pet”.',k:'acz'},
+  {t:'parts',n:'Zadanie 9.',ctx:'projects',q:'Do każdego zdania dopasuj opis projektu A, B albo C. Jeden opis pasuje do dwóch zdań.',parts:e8Mt(['9.1 People of any age are invited to join the project.','9.2 You can take part in this project only in the summer.','9.3 There is a chance of meeting famous people in this project.','9.4 In this project, you will do something for very young children.'],E8_ABC,[2,0,1,0]),e:'9.1 „It doesn’t matter how old you are” · 9.2 „in July and August” · 9.3 „a well-known singer or actor says hi to you” · 9.4 „read to preschool kids”.',k:'acz'},
+  {t:'parts',n:'Zadanie 10.',ctx:'water',q:'Uzupełnij kartę oceny projektu PO POLSKU zgodnie z tekstami 1. i 2.',parts:[
+   {h:'10.1 …prezentacja butelki, która…',ans:['zmienia kolor','zmienia swój kolor','zmieni kolor','zmieniła kolor','zmienia barwę'],ph:'po polsku'},
+   {h:'10.2 …o konieczności picia wody zwłaszcza podczas…',ans:['nauki','uczenia się','uczenia','procesu nauki','przygotowywania się do lekcji','studiowania'],ph:'po polsku'},
+   {h:'10.3 …pytania dotyczyły pomysłów na…',ans:['oszczędzanie wody','oszczędzenie wody','oszczędność wody','zużycie mniejszej ilości wody','niemarnowanie wody','zaoszczędzenie wody','jak oszczędzać wodę'],ph:'po polsku'}],e:'„The bottle changes colour” · „especially important to drink when we are studying” · „ideas for saving water” (save = tu: oszczędzać).',k:'acz'}
+ ]},
+ {id:'a261e',base:'A',mark:'5',name:'Gramatyka i słownictwo: 11–13',pages:'ok. 10 min',qs:[
+  {t:'parts',n:'Zadanie 11.',ctx:'selfcar',q:'Wybierz wyraz z ramki do każdej luki (11.1–11.3). Trzy wyrazy nie pasują.',parts:e8Mt(['11.1 …the local car factory was testing its … invention: a self-driving car','11.2 …the officer contacted the engineers to … them that their vehicle was moving too slowly','11.3 Human drivers almost … get stopped for that'],['ever','latest','most','never','say','tell'],[1,5,3]),e:'latest – najnowszy · TELL them (say nie łączy się z osobą) · almost never – prawie nigdy.',k:'agr'},
+  {t:'parts',n:'Zadanie 12.',ctx:'skate',q:'Wybierz poprawne uzupełnienie luk 12.1–12.3.',parts:[
+   {h:'12.1 …a very old way of quickly getting … place to place',o:['from','with','off']},
+   {h:'12.2 …skates … as a means of transport in northern Europe',o:['were used','used','were using']},
+   {h:'12.3 …they could move across frozen lakes instead of … around them',o:['walking','walk','to walk']}],e:'FROM place TO place – z miejsca na miejsce · strona bierna: were used · instead OF + -ing.',k:'agr'},
+  {t:'parts',n:'Zadanie 13.',strict:true,q:'Przetłumacz na angielski fragmenty w nawiasach. Maksymalnie 4 wyrazy w luce. Liczy się pełna poprawność.',parts:[
+   {h:'During the holidays I’m going to stay with my grandparents … (przez trzy tygodnie).',ans:['for three weeks','for 3 weeks'],ph:'max 4 wyrazy'},
+   {h:'I’m sure they … (skończą) the project next Friday.',ans:['will finish','will complete','are going to finish','’ll finish'],ph:'max 4 wyrazy'},
+   {h:'We … (nie musimy) get up early this week because it is the winter break.',ans:['don’t have to','don\'t have to','do not have to','don’t need to','don\'t need to','do not need to','needn’t','needn\'t','have no need to'],ph:'max 4 wyrazy'}],e:'jak długo? → FOR three weeks · przyszłość po „I’m sure” → WILL finish · nie musimy = DON’T HAVE TO (mustn’t = nie wolno!).',k:'agr'}
+ ]},
+ {id:'a261f',base:'C',mark:'6',name:'E-mail (z tatą)',pages:'ok. 15 min · piszesz na kartce',qs:[
+  e8Mail('Od kilku lat trenujesz w klubie sportowym swoją ulubioną dyscyplinę. Niestety musisz odejść z drużyny. W e-mailu do kolegi z Londynu (Mike): 1) wyjaśnij, dlaczego nie możesz już trenować w tym klubie, 2) opisz reakcję Twoich kolegów na wiadomość o tym, że już nie będziesz z nimi trenować, 3) napisz, jak zamierzasz kontynuować znajomość z kolegami z klubu.','Mike','You won’t believe it, but I’m leaving my sports club after several years of training.',['Punkt 1: dlaczego musisz odejść z klubu','Punkt 2: jak zareagowali koledzy','Punkt 3: jak będziecie utrzymywać kontakt'],'I have to stop because we are moving to another city and it is too far to travel every day. When I told my friends about it, they were very sad and one girl even started to cry. They gave me a T-shirt with all our names. We don’t want to lose touch, so we are going to chat online every week. I will also visit them during the summer holidays. What sport do you do now? XYZ')
+ ]}
+);
+/* ---------- EGZAMIN 8: błędy w nowych zdaniach (v94) ----------
+   Temat atw NIE jest sesją ani treningiem – startTw() wybiera z niego zadania do tego, co Hania zrobiła źle w sesjach angielskich.
+   [źródło (id zadania albo id:część), pytanie, odpowiedzi, wyjaśnienie]; pierwsza odpowiedź poprawna; „=” na początku = wpisywanie (wszystkie wersje poprawne).
+   Nowe wiersze TYLKO na końcu listy (id atw-N zależy od kolejności). */
+const TW=[
+/* maj 2026 */
+['a26a-0','Kate: „Let’s do the shopping first and then go to the park.” Where are they going first?',['to the shop','to the park','home'],'first – najpierw, then – potem.'],
+['a26a-1','„The website didn’t work, so I went to their office.” How did Tom buy the ticket?',['in person','online','by phone'],'Poszedł do biura, czyli osobiście (in person). Strona nie działała.'],
+['a26a-2','„Our plane was late, but now I’m unpacking my suitcase.” Where is the girl?',['in a hotel room','at the airport','on the plane'],'Rozpakowuje walizkę, więc już dojechała do pokoju.'],
+['a26a-3','„Why don’t you call her and say sorry?” What is Dad doing?',['He is giving advice.','He is asking for help.','He is saying sorry.'],'Why don’t you…? = Może byś… – to rada, propozycja.'],
+['a26a-4','„Get into pairs and look at the map on page 12.” Who is speaking?',['a teacher','a tourist','a bus driver'],'Dobierzcie się w pary, strona 12 – to polecenie na lekcji.'],
+['a26b-0','Która wypowiedź znaczy: „Zmieniła plany, żeby mi pomóc”?',['She cancelled her trip and came to fix my bike.','She helped me plan my trip.','She asked me to change the plans for her birthday.'],'cancelled her trip – odwołała wyjazd, czyli zmieniła plany.'],
+['a26b-1:0','A: Have you done your homework? B: …',['Not yet. I’ll do it after dinner.','In two hours, after the next lesson.','Yes, I’d love to.'],'Have you done…? → Not yet = Jeszcze nie.'],
+['a26b-1:1','A: When does the match start? B: …',['In half an hour.','For two hours.','Not yet.'],'When…? → In half an hour = za pół godziny. For = przez.'],
+['a26b-1:2','A: It’s so cold in here! B: …',['I’ll close the window, then.','I’ll turn it down, then.','It’s much warmer than I thought.'],'I’ll… then = W takim razie zamknę okno.'],
+['a26b-1:3','A: How about going skating on Sunday? B: …',['Great idea! What time?','I went there twice last winter.','In the ice rink.'],'How about + -ing? to propozycja → Great idea!'],
+['a26b-2:0','„Tickets were £30, but now you pay only £20.” Ile kosztuje bilet TERAZ? Wpisz liczbę słownie po angielsku.',['=twenty','=20','=twenty pounds'],'but now… = ale teraz. Słuchaj do końca zdania.'],
+['a26b-2:1','Wpisz po angielsku: „w poniedziałki”.',['=on Mondays'],'Dni tygodnia: on + wielka litera, -s = w każdy poniedziałek.'],
+['a26b-2:2','„Bring your own drinks. We provide sandwiches.” What does the school offer?',['sandwiches','drinks','both'],'provide – zapewniać. Napoje trzeba przynieść swoje.'],
+['a26c-0','Potrzebujesz pomocy przy niesieniu pudła. Co powiesz?',['Could you help me with this box?','Do you need any help with that box?','Shall I carry this box for you?'],'Prośba: Could you…? Pozostałe to oferowanie pomocy.'],
+['a26c-0','Nie rozumiesz zadania. Jak poprosisz koleżankę o wyjaśnienie?',['Can you explain this to me?','Shall I explain this to you?','Do you understand this?'],'Can you… to me? – prosisz o pomoc dla siebie.'],
+['a26c-1','Babcia pyta, jak było na urodzinach. Co odpowiesz?',['It was a lot of fun.','Have a lot of fun there!','I’ll have fun.'],'Impreza już była → czas przeszły: It was…'],
+['a26c-1','Mama pyta, czy podobał Ci się film. Co odpowiesz?',['It was more boring than I thought.','Let’s watch it.','I think I’m going to like it a lot.'],'Opinia o czymś, co już było: It was…'],
+['a26c-2','W kinie obok Ciebie jest puste krzesło. Jak zapytasz, czy jest wolne?',['Is this seat free?','Are you free?','Can you find me a seat?'],'Is this seat free / taken? – wolne / zajęte.'],
+['a26c-2','Chcesz otworzyć okno w autobusie. Jak zapytasz o pozwolenie?',['Do you mind if I open the window?','Would you like me to open the window?','Is the window open?'],'Do you mind if I…? = Czy nie masz nic przeciwko, że…'],
+['a26c-3','Brat chce pożyczyć Twoje słuchawki, ale ich potrzebujesz. Jak odmówisz?',['I’m afraid I need them now.','Here you are.','I’ll borrow them from you later.'],'I’m afraid… – uprzejma odmowa.'],
+['a26c-3','Koleżanka zaprasza Cię na spacer, a Ty nie masz czasu. Co powiesz?',['I’d love to, but I’m busy.','I’m busy walking in the park.','Yes, why not?'],'I’d love to, but… – miła odmowa z powodem.'],
+['a26c-4:0','Uzupełnij: Excuse me, … (far) is it to the station? It’s about 2 km. (2 wyrazy)',['=how far'],'Odległość: How far is it to…?'],
+['a26c-4:0','A: … does it take to get there? B: About ten minutes.',['How long','How far','How often'],'Czas trwania → How long.'],
+['a26c-4:1','Uzupełnij: What … (think) of this song? It’s great! (3 wyrazy)',['=do you think'],'Pytanie w Present Simple: do you think.'],
+['a26c-4:1','Uzupełnij: What music … (like)? I love rock. (3 wyrazy)',['=do you like'],'Pytanie w Present Simple: do + you + like.'],
+['a26d-0','„The film is 55 minutes long.” The film…',['lasts less than an hour.','starts in an hour.','lasts more than an hour.'],'last – trwać, less than – mniej niż.'],
+['a26d-1','„Do you need money for new boots? We can help young players.” Who is it for?',['players who need money','people who sell boots','players who have won money'],'Szukaj, KOMU autor chce pomóc.'],
+['a26d-2','„So I’ve decided to stay at home, because the tickets are too expensive.” The writer is…',['explaining a decision.','recommending a trip.','asking for money.'],'decided… because – wyjaśnia decyzję.'],
+['a26d-3','Które słowo znaczy „za granicą”?',['abroad','around','aboard'],'abroad – za granicą. aboard – na pokładzie.'],
+['a26d-4:0','She was looking at old photos. … she had an idea.',['Suddenly,','Cheaply,','Usually,'],'Suddenly – nagle.'],
+['a26d-4:1','„He glued the pieces together.” Co zrobił?',['Skleił kawałki.','Pociął kawałki.','Zgubił kawałki.'],'glue together – skleić.'],
+['a26d-4:2','„All the paintings sold out quickly.” What happened?',['People bought all of them.','Nobody bought them.','They were damaged.'],'sold out – wyprzedane.'],
+['a26d-5','„The concert will take place in the school hall.” The concert is…',['indoors','outdoors','online'],'take place – odbyć się; indoors – w budynku.'],
+['a26d-5','„This is our first ever talent show.” The show…',['has never taken place before.','takes place in the school every year.','is the best one.'],'first ever – pierwszy w historii.'],
+['a26d-6','„Get off at the stop next to the bridge.” Przetłumacz: get off.',['wysiąść','wsiąść','skręcić'],'get off – wysiąść, get on – wsiąść.'],
+['a26d-6','„My parents gave me a balloon flight.” Co to za prezent?',['lot balonem','kolorowe balony','lot samolotem'],'flight – lot.'],
+['a26e-0:0','Hurry up! We must … on the bus. It’s leaving!',['get','take','go'],'get on the bus – wsiąść do autobusu.'],
+['a26e-0:0','We should … off at the next stop.',['get','take','make'],'get off – wysiąść.'],
+['a26e-0:1','I love July and August, … are the hottest months.',['which','where','who'],'which – które (o rzeczach, miesiącach).'],
+['a26e-0:1','This is the book … I got for my birthday.',['which','who','where'],'which – o rzeczach, who – o ludziach, where – o miejscu.'],
+['a26e-0:2','Do you know the girl … the green hat?',['wearing','wears','wear'],'the girl wearing… = dziewczyna w (nosząca)…'],
+['a26e-0:2','There were a lot of people … in the street.',['dancing','dance','dances'],'people dancing – ludzie tańczący.'],
+['a26e-1:0','I took an umbrella … it was raining.',['because','so','but'],'because – ponieważ (powód).'],
+['a26e-1:0','It was raining, … I took an umbrella.',['so','because','but'],'so – więc (skutek).'],
+['a26e-1:1','You can learn new words by … songs.',['listening to','listen to','to listen'],'by + czynność z -ing.'],
+['a26e-1:1','Uzupełnij: She finished the letter by … (write) her name. (1 wyraz)',['=writing'],'by + -ing: writing (znika „e”).'],
+['a26e-1:2','… the cake into the oven and wait 30 minutes.',['Put','Take','Give'],'put into – włożyć do.'],
+['a26e-1:2','Don’t forget to … the milk back into the fridge.',['put','give','do'],'put back – odłożyć na miejsce.'],
+['a26e-2:0','Uzupełnij: My sister … (want / become) a vet. (3 wyrazy)',['=wants to become'],'My sister = she → wants; want + TO.'],
+['a26e-2:0','Uzupełnij: Now Adam … (want / go) home. (3 wyrazy)',['=wants to go'],'Adam = he → wants; want + TO + go.'],
+['a26e-2:1','Uzupełnij: Kate is very … (good / draw) animals. (3 wyrazy)',['=good at drawing'],'good AT + -ing.'],
+['a26e-2:1','Uzupełnij: I’m really … (bad / sing). (3 wyrazy)',['=bad at singing'],'bad AT + -ing.'],
+['a26e-2:2','Uzupełnij: I … (see / she) at school yesterday. (2 wyrazy)',['=saw her'],'yesterday → saw; po czasowniku: her, nie she.'],
+['a26e-2:2','Uzupełnij: We first … (meet / they) two years ago. (2 wyrazy)',['=met them'],'two years ago → met; po czasowniku: them, nie they.'],
+/* maj 2025 */
+['a251a-0','„I’ve already got a T-shirt like this, so I’ll try the shoes on.” What is he going to try on?',['shoes','a T-shirt','both'],'try on – przymierzyć. „Already got” – to już ma.'],
+['a251a-1','„My bike is broken and it’s raining.” – „I’ll drive you then.” How will Ann travel?',['by car','by bike','on foot'],'I’ll drive you – zawiozę cię (autem).'],
+['a251a-2','„I’m standing in a queue to buy some bread. Then I’ll go to the library.” Where is she now?',['at a baker’s','at a library','at home'],'Teraz stoi w kolejce po chleb. Then – to dopiero później.'],
+['a251a-3','„Can I bring my cousin with me?” The girl is…',['asking if something is OK.','offering help.','refusing an invitation to a party.'],'Can I…? – pyta o zgodę.'],
+['a251a-4','„The actors were great and we sat close to the stage.” Where was he?',['at the theatre','at the cinema','at a library'],'stage – scena, więc teatr.'],
+['a251b-0','Które zdanie znaczy „Przestraszył mnie hałas”?',['I was scared by a noise.','I was making a noise.','I scared the animals.'],'was scared BY – zostałem przestraszony przez.'],
+['a251b-1:0','A: Could you recommend a good film? B: …',['Why don’t you watch the new comedy?','You’re welcome, I’m glad you liked it.','Yes, I watched it.'],'recommend – polecić → propozycja: Why don’t you…?'],
+['a251b-1:1','A: I think cats are the best pets. B: …',['You may be right, but I prefer dogs.','Congratulations! You did a great job!','You’re welcome.'],'Na opinię odpowiadasz opinią: I prefer… – wolę.'],
+['a251b-1:2','A: Congratulations on your exam! B: …',['Thank you. It was easier than I expected.','You’re welcome. I’m glad I could help you.','The same to you.'],'Na gratulacje: Thank you.'],
+['a251b-1:3','A: Thanks for the book. It was great! B: …',['You’re welcome. I’m glad you liked it.','Thank you very much. That’s very kind.','Yes, please.'],'Na podziękowanie: You’re welcome.'],
+['a251b-2:0','Wpisz po angielsku: „obok szkoły” (3 wyrazy).',['=next to school','=next to the school'],'next to – obok. Pamiętaj o „to”.'],
+['a251b-2:1','„I don’t like hot dogs. Pancakes would be great.” What will they eat? (1 wyraz)',['=pancakes'],'pancakes – naleśniki. Dwie litery „a”, na końcu -s.'],
+['a251b-2:2','„It’s £9, but only £6 if you are under 16.” Ann is 14. How much is her ticket? Wpisz słownie.',['=six','=6','=six pounds'],'under 16 – poniżej 16 lat.'],
+['a251c-0','Kolega chce kupić grę, która jest nudna. Jak mu to odradzisz?',['Don’t waste your money on it.','You mustn’t play it in the classroom.','I can’t buy it.'],'Don’t waste money/time on… – nie trać pieniędzy/czasu na…'],
+['a251c-0','Koleżanka chce iść sama nocą przez las. Co jej poradzisz?',['You shouldn’t go there alone.','You didn’t go there alone last night.','I’d like to go there.'],'Rada, żeby czegoś nie robić: You shouldn’t…'],
+['a251c-1','Częstujesz gości ciastkami. Co powiesz?',['Help yourselves!','Can you help me?','The same to you!'],'Help yourself (do jednej osoby) / yourselves (do kilku).'],
+['a251c-1','Ktoś mówi: „Help yourself to some juice.” Co to znaczy?',['Poczęstuj się sokiem.','Pomóż mi z sokiem.','Kup sobie sok.'],'Help yourself – poczęstuj się.'],
+['a251c-2','Rozmawiacie o wczorajszym meczu. Jak powiesz, że Ci się podobał?',['I really enjoyed it.','I’d really like to enjoy it.','Enjoy it!'],'Wczoraj → enjoyed (czas przeszły).'],
+['a251c-2','Wybierz: The trip last week … great.',['was','is','will be'],'last week → was.'],
+['a251c-3','Zgadzasz się z koleżanką. Co powiesz?',['I think so too.','I don’t think so.','Are you sure?'],'I think so too – też tak myślę.'],
+['a251c-3','Które zdanie znaczy „Nie masz racji”?',['You’re wrong.','You’re right.','You’re welcome.'],'right – mieć rację, wrong – nie mieć racji.'],
+['a251c-4:0','Uzupełnij: My grandma … (born) in 1950. (2 wyrazy)',['=was born'],'urodził(a) się = WAS born.'],
+['a251c-4:0','Uzupełnij: Where … (you) born? (2 wyrazy)',['=were you'],'Where were you born? – gdzie się urodziłaś?'],
+['a251c-4:1','Uzupełnij: … (borrow) your pen, please? Mine is broken. (3 wyrazy)',['=can I borrow','=could I borrow','=may I borrow'],'Can/Could/May I borrow…? – czy mogę pożyczyć (od ciebie)?'],
+['a251c-4:1','Can you … me some money? I’ll give it back tomorrow.',['lend','borrow','take'],'lend – pożyczyć KOMUŚ, borrow – pożyczyć OD kogoś.'],
+['a251d-0','„I didn’t win, but I talked to a celebrity.” The girl…',['met a famous person.','won a prize in a competition.','became famous.'],'celebrity – ktoś sławny.'],
+['a251d-1','Które słowo znaczy „prezent”?',['gift','guest','goal'],'gift = present. guest – gość, goal – cel, gol.'],
+['a251d-2','„Please feed the cat and don’t forget to lock the door.” Mum is…',['giving instructions.','saying thank you.','apologising.'],'Please… Don’t forget… – to polecenia.'],
+['a251d-3','„The café is going out of business.” Co się dzieje?',['Kawiarnia upada.','Kawiarnia się otwiera.','Kawiarnia się przenosi.'],'go out of business – zbankrutować, upaść.'],
+['a251d-4','„I sold my skis, but I’ll … the boots.”',['keep','give','lose'],'keep – zatrzymać, zachować. „But” zapowiada przeciwieństwo.'],
+['a251d-5:0','„People dressed up as knights tell stories.” Kto opowiada historie?',['ludzie przebrani za rycerzy','prawdziwi rycerze z dawnych czasów','ludzie od ubrań'],'dressed up as – przebrany za.'],
+['a251d-5:1','„They renamed the street.” What did they change?',['its name','its place','its colour'],'rename – zmienić nazwę.'],
+['a251d-5:2','„The treasure was lifted out of the sea.” Co zrobiono ze skarbem?',['Wyciągnięto go z morza.','Wrzucono go do morza.','Szukano go w morzu.'],'lift out of – podnieść, wyciągnąć z.'],
+['a251d-5:3','„Another ship was built. It looks just like the first one.” The new ship is…',['a copy.','older.','a wreck.'],'looks just like – wygląda dokładnie jak.'],
+['a251d-6:0','Przetłumacz: „an unused railway station”.',['nieużywana stacja kolejowa','zepsuty pociąg na stacji kolejowej','stacja metra'],'un- = nie: used → unused.'],
+['a251d-6:1','„My keys have disappeared!” Co się stało z kluczami?',['zniknęły','znalazły się','zepsuły się'],'dis- odwraca znaczenie: appear – pojawić się, disappear – zniknąć.'],
+['a251d-6:2','„The shop offers shoes at half price.” Ile zapłacisz za buty za 200 zł?',['100 zł','150 zł','200 zł'],'half price – pół ceny.'],
+['a251e-0:0','This is … city in our country. It has two million people.',['the largest','large','the larger'],'Najwyższy stopień: the + -est.'],
+['a251e-0:0','Uzupełnij: He is the … (fast) runner in our class. (1 wyraz)',['=fastest'],'Najszybszy: the fastest.'],
+['a251e-0:1','I have a shower … morning.',['every','all','at'],'every morning – każdego ranka (bez „in”).'],
+['a251e-0:1','We go to the seaside … summer.',['every','at','each of'],'every summer – każdego lata.'],
+['a251e-0:2','Please … me know when you are ready.',['let','give','say'],'let me know – daj mi znać.'],
+['a251e-0:2','My parents don’t … me stay up late.',['let','allow','say'],'let sb do sth – pozwalać komuś (bez „to”).'],
+['a251e-1:0','Swimming is a good way of … fit.',['keeping','keep','kept'],'way OF + -ing.'],
+['a251e-1:0','Uzupełnij: I’m tired of … (wait) for him. (1 wyraz)',['=waiting'],'Po przyimku (of) zawsze -ing.'],
+['a251e-1:1','My cousins are here. I’ll show … my room.',['them','they','their'],'komu? → them.'],
+['a251e-1:1','Uzupełnij: Tom is nice. I like … (he). (1 wyraz)',['=him'],'Po czasowniku: him, nie he.'],
+['a251e-1:2','… I didn’t like her, but now we are best friends.',['At first','At last','At all'],'at first – na początku.'],
+['a251e-1:2','We waited two hours. … the bus came!',['At last','At first','At all'],'at last – wreszcie.'],
+['a251e-2:0','Uzupełnij: What … (jadłaś) for breakfast yesterday? (3 wyrazy)',['=did you eat','=did you have'],'yesterday → did + you + forma podstawowa.'],
+['a251e-2:0','Uzupełnij: When … (kupiłeś) this bike? Last week. (3 wyrazy)',['=did you buy'],'did you BUY – po did forma podstawowa, nie bought.'],
+['a251e-2:1','Uzupełnij: This is … (pokój mojej siostry). (3 wyrazy)',['=my sister’s room'],'Czyj? → sister’S room.'],
+['a251e-2:1','Uzupełnij: I can’t find … (telefon mojej mamy). (3 wyrazy)',['=my mum’s phone','=my mother’s phone','=my mom’s phone'],'Czyj? → mum’S phone.'],
+['a251e-2:2','Uzupełnij: I can’t reach it. I’m not … (wystarczająco wysoki). (2 wyrazy)',['=tall enough'],'enough PO przymiotniku: tall enough.'],
+['a251e-2:2','The water isn’t … to swim.',['warm enough','enough warm','too warm enough'],'enough stoi po przymiotniku.'],
+/* czerwiec 2025 */
+['a252a-0','„No sandwiches for me, thanks. I just want to listen to some music.” What is Tom going to do?',['listen to music','eat a sandwich','make a sandwich'],'Kanapki nie chce, chce tylko słuchać muzyki.'],
+['a252a-1','„She won silver in the long jump and gold in the 100-metre race.” In which sport did she win gold?',['running','the long jump','swimming'],'race – wyścig, bieg. Słuchaj, co stoi obok „gold”.'],
+['a252a-2','„Take out your paints and brushes, please.” Where are they?',['in an art classroom','in an art gallery in the city','in a shop'],'paints, brushes – farby, pędzle: lekcja plastyki.'],
+['a252a-3','„Why not take the photo early in the morning? The light is better.” The man is…',['giving advice.','asking for a photo.','selling a camera.'],'Why not…? = Może by… – rada.'],
+['a252a-4','„I’ve missed the last bus. Could you pick me up?” What is her problem?',['She can’t get home.','She has lost her phone.','She doesn’t like buses.'],'miss the bus – spóźnić się na autobus, pick up – odebrać.'],
+['a252b-0','„My parents hate rap, but I love it.” Co to znaczy?',['Rodzice nie lubią muzyki, którą ona lubi.','Rodzice też lubią rap.','Ona nie lubi muzyki, której słuchają rodzice.'],'hate – nienawidzić.'],
+['a252b-1:0','A: Could you help me with my homework? B: …',['Sure, how about after lunch?','I like it a lot, thank you very much.','It’s on the table.'],'Prośba o pomoc → Sure, …'],
+['a252b-1:1','A: Do you like your new school? B: …',['Well, my old one was better.','It’s the one on the corner of the street.','Yes, I can.'],'one zastępuje „school”: my old one – moja stara (szkoła).'],
+['a252b-1:2','A: Which bag is yours? B: …',['The one next to the door.','Yes, it is.','Two bags.'],'Which…? – który → The one… – ten, który…'],
+['a252b-1:3','A: What should I do with these plates? B: …',['Put them in the kitchen, please.','They’re very nice, where did you buy them?','I did it yesterday.'],'What should I do with…? → polecenie: Put them…'],
+['a252b-2:0','„He taught maths at a school for ten years.” What was his job? (1 wyraz)',['=teacher','=a teacher'],'teach – taught – taught (uczyć) → teacher.'],
+['a252b-2:1','Uzupełnij: I work out … the gym twice a week. (1 wyraz)',['=at','=in'],'at the gym – na siłowni, go TO the gym – iść na siłownię.'],
+['a252b-2:2','Anna mówi: „I used my photos.” Uzupełnij: Anna used … photos. (1 wyraz)',['=her'],'my → her, gdy piszesz o niej.'],
+['a252c-0','Jesteś w kawiarni. Jak zamówisz herbatę?',['Could I have a cup of tea, please?','Would you like some tea?','Can I make you a nice cup of green tea?'],'Zamawiasz dla siebie: Could I have…?'],
+['a252c-0','Jak poprosisz w restauracji o rachunek?',['Can I have the bill, please?','Can I pay you a bill?','Do you have any bills at your restaurant?'],'the bill – rachunek. Can I have…, please?'],
+['a252c-1','Proponujesz koledze wspólne wyjście na basen. Co powiesz?',['Why don’t we go swimming?','Why did you go swimming?','Do you often go swimming?'],'Why don’t WE…? – może byśmy…'],
+['a252c-1','Uzupełnij: How about … (watch) a film tonight? (1 wyraz)',['=watching'],'How about + -ing.'],
+['a252c-2','Prosisz kolegę, żeby pozdrowił swoich rodziców. Co powiesz?',['Say hello to your parents from me.','Say goodbye to your parents.','Thank your parents for the invitation.'],'Say hello to … from me.'],
+['a252c-2','Koleżanka wygrała konkurs. Co jej powiesz?',['Congratulations!','Good luck tomorrow!','Never mind.'],'Congratulations – gratulacje. Good luck – powodzenia (przed!).'],
+['a252c-3','Brat pyta, czy może wziąć Twój długopis. Zgadzasz się. Co powiesz?',['Go ahead.','Come on.','Not at the moment.'],'Go ahead – śmiało, proszę.'],
+['a252c-3','A: Do you mind if I sit here? B (zgadzasz się): …',['No, not at all.','Yes, I do.','No, you can’t.'],'Do you mind…? = Czy przeszkadza ci…? Zgoda to „No, not at all”.'],
+['a252c-4:0','Uzupełnij: … (want) come with us? We’re going to the zoo. (4 wyrazy)',['=do you want to'],'Do you want TO + czasownik.'],
+['a252c-4:0','Uzupełnij: He doesn’t want … (go) to bed. (2 wyrazy)',['=to go'],'want TO go.'],
+['a252c-4:1','Uzupełnij: I can’t drink this tea. It’s … (too / gorąca). (2 wyrazy)',['=too hot'],'too + przymiotnik = za bardzo.'],
+['a252c-4:1','The shop opens at 9. It’s only 8:00. We are …',['too early.','too late.','on time.'],'too early – za wcześnie.'],
+['a252d-0','„Please collect your coat from the office.” Co masz zrobić?',['odebrać kurtkę','oddać kurtkę','kupić kurtkę'],'collect – tu: odebrać.'],
+['a252d-1','„This is the test on everything you’ve learnt.” The test is…',['at the end of a course.','at the beginning of a course.','before the first lesson.'],'you’ve learnt – już się nauczyłaś, więc koniec.'],
+['a252d-2','„The camp was fantastic and the people were so friendly.” The writer…',['gives an opinion.','gives instructions.','asks for advice.'],'was fantastic – to ocena, opinia.'],
+['a252d-3','„Scientists carried out an experiment on plants.” Co zrobili?',['przeprowadzili eksperyment','odwołali eksperyment','wynieśli rośliny'],'carry out – przeprowadzić.'],
+['a252d-4','„The dog was too energetic for their … flat, so they looked for a house with a garden.”',['small','quiet','new'],'too energetic… so they looked for – szukali większego miejsca.'],
+['a252d-5:0','„In his later years, he couldn’t ski anymore.” What does it mean?',['He stopped skiing when he was old.','He started skiing when he was very old.','He never skied.'],'not… anymore – już nie.'],
+['a252d-5:1','„Her mum was afraid that she would fall.” Her mum was…',['worried','angry','proud'],'afraid that… – bała się, więc worried (zmartwiona).'],
+['a252d-5:2','„Chess became popular in his whole family.” Who liked chess?',['all his relatives','only his son','nobody'],'relatives – krewni (fałszywy przyjaciel, nie „relacje”).'],
+['a252d-5:3','„The photos are on display in the museum.” What can visitors do?',['see the photos','buy the photos','take photos'],'on display – wystawione do oglądania.'],
+['a252d-6:0','Przetłumacz: „a box with silver stars inside”.',['pudełko ze srebrnymi gwiazdkami w środku','srebrne pudełko z jedną gwiazdką na wierzchu','pudełko w srebrnym środku'],'inside – w środku.'],
+['a252d-6:1','„Tell us what you want us to write on the T-shirt.” O co pytają?',['jaki ma być napis','jaki ma być kolor','ile koszulek chcesz'],'what you want us to write – co mamy napisać.'],
+['a252d-6:2','Gdzie umyjesz kubek? „You can wash it in a dishwasher.”',['w zmywarce','w pralce','w zlewie'],'dishwasher – zmywarka, washing machine – pralka.'],
+['a252e-0:0','I waited for … hours.',['several','any','much'],'several – kilka (z liczbą mnogą).'],
+['a252e-0:0','There are … books on my desk, maybe five.',['several','a little','much'],'several books – kilka książek.'],
+['a252e-0:1','What’s the … why you are late?',['reason','result','rule'],'the reason why – powód, dla którego.'],
+['a252e-0:1','He didn’t study. As a …, he failed the test.',['result','reason','problem'],'as a result – w rezultacie.'],
+['a252e-0:2','My brother is taller … me.',['than','as','from'],'Porównanie: -er THAN.'],
+['a252e-0:2','She has less homework … I do.',['than','that','as'],'less… THAN – mniej niż.'],
+['a252e-1:0','This is the school … my mum works.',['where','which','who'],'where – miejsce, w którym.'],
+['a252e-1:0','I remember the park … we met.',['where','who','what'],'where – gdzie, w którym.'],
+['a252e-1:1','The film was … by a famous director.',['made','make','making'],'Strona bierna: was MADE by.'],
+['a252e-1:1','Uzupełnij: English is … (speak) all over the world. (1 wyraz)',['=spoken'],'is + III forma: speak – spoke – SPOKEN.'],
+['a252e-1:2','My sister is afraid … spiders.',['of','with','from'],'afraid OF.'],
+['a252e-1:2','Uzupełnij: He is afraid … (fly). (2 wyrazy)',['=of flying'],'afraid OF + -ing.'],
+['a252e-2:0','It’s Sunday, so I … get up early.',['don’t have to','mustn’t','haven’t'],'don’t have to – nie muszę, mustn’t – nie wolno mi.'],
+['a252e-2:0','Uzupełnij, żeby znaczyło to samo: It’s not necessary for you to pay. = You … (have) pay. (3 wyrazy)',['=don’t have to','=do not have to'],'not necessary = don’t have to.'],
+['a252e-2:1','Uzupełnij, żeby znaczyło to samo: My dog is called Rex. = My … (name) is Rex. (2 wyrazy)',['=dog’s name'],'Czyje imię? dog’S name.'],
+['a252e-2:1','What … your teacher’s name?',['is','are','does'],'What is your teacher’s name?'],
+['a252e-2:2','Uzupełnij, żeby znaczyło to samo: Ola is good at dancing. = Ola can … (well). (2 wyrazy)',['=dance well'],'can + czasownik + well.'],
+['a252e-2:2','She plays the piano very …',['well','good','nice'],'Jak gra? well (przysłówek). good – jaki.'],
+/* styczeń 2026 */
+['a261a-0','„Running is boring and climbing is too tiring. I’d choose swimming.” Her favourite sport is…',['swimming','running','climbing'],'I’d choose – wybrałabym.'],
+['a261a-1','„We met at a concert, but on our first date we saw a film.” Where was their first date?',['at the cinema','at a concert','at a restaurant'],'first date – pierwsza randka.'],
+['a261a-2','„Get me the sugar from the top shelf. It’s on special offer.” Where are they?',['in a supermarket','in a kitchen','in a car'],'on special offer – w promocji, więc sklep.'],
+['a261a-3','„Do you want me to give you a hand?” What does he want to do?',['help','ask for help','say goodbye'],'give sb a hand – pomóc.'],
+['a261a-4','„We are selling cakes to collect money for our trip.” Why are they selling cakes?',['They need money.','They won a prize.','They don’t like cakes.'],'collect money – zbierać pieniądze.'],
+['a261b-0','„I dropped my tablet and the screen broke.” What happened?',['The tablet was damaged.','The tablet was stolen by a thief.','The tablet was lost.'],'damaged – uszkodzony.'],
+['a261b-1:0','A: When did you last see your cousin? B: …',['A month ago.','For a month.','In a month.'],'When did you last…? → … ago (temu).'],
+['a261b-1:1','A: Have you packed your bag? B: …',['Not yet, I’ll do it tonight.','Yes, I’d love to go there with you.','Yes, please.'],'Have you…? → Not yet.'],
+['a261b-1:2','A: That film was so boring. B: …',['You’re right. It was a waste of time.','You’re welcome. You can come again soon.','I’d love to.'],'Zgadzasz się z opinią: You’re right.'],
+['a261b-1:3','A: Why don’t we go to the cinema? B: …',['I’d love to. When?','Because I was busy.','A year ago.'],'Why don’t we…? to propozycja, nie pytanie o powód.'],
+['a261b-2:0','„On both days of the trip you’ll have a guide.” How many days is the trip? Wpisz słownie.',['=two','=2','=two days'],'both – oba, czyli dwa.'],
+['a261b-2:1','„We’ll start in the castle and then go to the market.” What will they visit first?',['the castle','the market','the hotel'],'start in – zacząć w.'],
+['a261b-2:2','„You can have a rest in the park.” Które słowo znaczy to samo co „have a rest”?',['relax','rush','leave'],'have a rest = relax – odpocząć.'],
+['a261c-0','Jak poprosisz mamę, żeby odebrała Cię ze szkoły?',['Can you pick me up from school?','Can you take me to school tomorrow?','Can you pick up my school?'],'pick sb up FROM – odebrać z.'],
+['a261c-0','„Can you give me a lift to the airport?” O co prosi?',['o podwiezienie na lotnisko','o odebranie z lotniska','o windę na lotnisku'],'give sb a lift TO – podwieźć do.'],
+['a261c-1','Koleżanka nie może jechać z Tobą na obóz. Jak wyrazisz rozczarowanie?',['What a pity!','Well done!','That’s great!'],'What a pity! – jaka szkoda!'],
+['a261c-1','Które zdanie znaczy to samo co „What a pity!”?',['What a shame!','What a surprise!','What a good idea!'],'What a shame! = Jaka szkoda! (nie „wstyd”).'],
+['a261c-2','Kolega chce jeździć na rowerze bez kasku. Co mu poradzisz?',['You shouldn’t ride without a helmet.','You don’t ride a bike very often, do you?','I haven’t got a helmet.'],'You shouldn’t… – nie powinieneś.'],
+['a261c-2','Uzupełnij: You look ill. You … stay in bed.',['should','shouldn’t','mustn’t'],'should – powinieneś (rada).'],
+['a261c-3','Sąsiad niesie ciężką walizkę. Jak zaproponujesz pomoc?',['Let me help you with that suitcase.','Can you help me with that suitcase?','I can’t help you.'],'Let me help you… – pozwól, że pomogę.'],
+['a261c-3','A: … carry this bag for you? B: Yes, please.',['Shall I','Do I','Will you'],'Shall I…? – czy mam…? (oferta pomocy).'],
+['a261c-4:0','Uzupełnij: … (afraid) I can’t help you. I’m busy. (2 wyrazy)',['=I’m afraid','=I am afraid'],'I’m afraid… – obawiam się, że / niestety.'],
+['a261c-4:0','A: Can I speak to Tom? B: … he’s out.',['I’m afraid','I’m scared','I’m sorry for'],'I’m afraid he’s out – niestety go nie ma.'],
+['a261c-4:1','Uzupełnij: What … (you / going) to wear to the party? (3 wyrazy)',['=are you going'],'Pytanie: are + you + going to.'],
+['a261c-4:1','Uzupełnij: Where … (she / going) to live? (3 wyrazy)',['=is she going'],'she → IS she going to.'],
+['a261d-0','„I want my watch back because my grandma gave it to me.” Why is the watch important?',['It’s from his grandma.','It’s very expensive and rare.','It’s new.'],'gave it to me – dała mi go.'],
+['a261d-1','„We need people to hand out water for free.” They are looking for…',['volunteers.','customers.','runners.'],'volunteer – wolontariusz, pracuje bez pieniędzy.'],
+['a261d-2','„Do you think we could all meet up on Friday?” The writer is…',['making a suggestion.','saying sorry.','giving directions to a cinema.'],'we could meet up – propozycja spotkania.'],
+['a261d-3','„We’ve got a job for you: you will give guitar lessons.” They need…',['a teacher.','a student.','a guitar.'],'give lessons – uczyć, dawać lekcje.'],
+['a261d-4','„They were looking for the owner of the dog.” Kogo szukali?',['właściciela psa','psa','weterynarza'],'owner – właściciel (own – posiadać).'],
+['a261d-5:0','„It doesn’t matter how old you are.” Who can join?',['people of any age','only adults','only children'],'it doesn’t matter – to bez znaczenia.'],
+['a261d-5:1','„The camp is in July and August.” It is…',['only in the summer.','all year long.','in the winter.'],'all year long – przez cały rok.'],
+['a261d-5:2','Które słowo znaczy „znany, sławny”?',['well-known','unknown','well-paid'],'well-known = famous.'],
+['a261d-5:3','„She reads to preschool kids.” Komu czyta?',['przedszkolakom','uczniom liceum','nauczycielom'],'preschool – przedszkolny (pre- = przed).'],
+['a261d-6:0','„The leaves change colour in autumn.” Co robią liście?',['zmieniają kolor','spadają','rosną'],'change colour – zmieniać kolor.'],
+['a261d-6:1','„Listen to calm music while you are studying.” Kiedy?',['podczas nauki','po szkole','przed snem'],'while you are studying – podczas nauki.'],
+['a261d-6:2','„Ten ideas for saving energy.” Pomysły na…',['oszczędzanie energii','ratowanie ludzi','kupowanie energii'],'save – ratować ALBO oszczędzać; tu: oszczędzać.'],
+['a261e-0:0','Have you heard the … news? It happened an hour ago!',['latest','last','later'],'latest – najnowszy. last – ostatni.'],
+['a261e-0:0','I love this singer. Her … song is even better than the old ones.',['latest','later','late'],'latest – najnowsza.'],
+['a261e-0:1','Can you … me the time?',['tell','say','speak'],'TELL me – powiedz mi. Say nie łączy się z osobą.'],
+['a261e-0:1','She … goodbye and left.',['said','told','spoke'],'say goodbye – powiedzieć „do widzenia”.'],
+['a261e-0:2','I hate fish. I … eat it.',['never','ever','always'],'never – nigdy.'],
+['a261e-0:2','Have you … been to London?',['ever','never ever','yet'],'Have you ever…? – czy kiedykolwiek…'],
+['a261e-1:0','We travelled … Warsaw to Berlin by train.',['from','off','with'],'from … to … – z … do …'],
+['a261e-1:0','The shop is open from 9 … 5.',['to','from','at'],'from … to … – od … do …'],
+['a261e-1:1','These houses … built 200 years ago.',['were','was','did'],'Strona bierna w przeszłości: were + built.'],
+['a261e-1:1','Uzupełnij: The first cars … (use) 130 years ago. (2 wyrazy)',['=were used'],'Były używane = WERE USED.'],
+['a261e-1:2','Let’s play outside instead of … TV.',['watching','watch','to watch'],'instead OF + -ing.'],
+['a261e-1:2','Uzupełnij: He took a bus instead of … (walk). (1 wyraz)',['=walking'],'instead of + -ing.'],
+['a261e-2:0','Uzupełnij: We stayed in Rome … (przez pięć dni). (3 wyrazy)',['=for five days','=for 5 days'],'Jak długo? → FOR + czas.'],
+['a261e-2:0','I have lived here … ten years.',['for','since','during'],'for + długość, since + początek.'],
+['a261e-2:1','Uzupełnij: I think it … (będzie padać) tomorrow. (2 wyrazy)',['=will rain'],'I think / I’m sure → WILL + czasownik.'],
+['a261e-2:1','Uzupełnij: I’m sure you … (zdasz) the exam. (2 wyrazy)',['=will pass'],'I’m sure you WILL PASS. pass – zdać.'],
+['a261e-2:2','Uzupełnij: You … (nie musisz) help me. I can do it myself. (3 wyrazy)',['=don’t have to','=do not have to','=don’t need to','=do not need to'],'nie musisz = don’t have to.'],
+['a261e-2:2','You … touch it! It’s very hot!',['mustn’t','don’t have to','needn’t'],'mustn’t – nie wolno. don’t have to – nie musisz.']
+];
+E8A_TOPICS.push({id:'atw',base:'T',mark:'↻',tw:true,name:'Błędy w nowych zdaniach',pages:'',qs:TW.map(([src,q,o,e])=>{const s=src.split(':')[0].split('-'),t=E8A_TOPICS.find(x=>x.id===s[0]),k=t.qs[+s[1]].k;
+  return o[0][0]==='='?{t:'type',strict:true,exact:true,src,q,ans:o.map(x=>x.slice(1)),ph:'wpisz po angielsku',e,k}:{t:'mc',src,q,o,e,k};})});
 const E8_KMAP=t=>Object.fromEntries(t.map(x=>[x.id,x.qs.map(q=>q.k).join(' ')]));
 prep(E8P_TOPICS,E8_KMAP(E8P_TOPICS));prep(E8M_TOPICS,E8_KMAP(E8M_TOPICS));prep(E8A_TOPICS,E8_KMAP(E8A_TOPICS));
 
-/* ---------- v84 (16.12.2026): Egzamin ósmoklasisty – okres próbny (test startowy z arkusza CKE maj 2026) ----------
+/* ---------- v84 (16.12.2026): Egzamin ósmoklasisty ----------
    Trzy przedmioty e8p/e8m/e8a NIE są w HUB_IDS (nie trafiają do planu dnia ani do Archiwum) – wchodzi się przez kafelek 🎓 na ekranie głównym.
-   Wyniki sesji: klucz egzamin8-v1 = {diag:{tid:{d,pts,max,qp:{qid:pkt}}}} – pierwszy wynik zostaje na mapie. */
-const E8_KEY='egzamin8-v1',E8_DAY=new Date(2027,4,10,12);
-const E8_DIAG=['a26a','p26a','m26a','a26b','p26b','m26b','a26c','p26c','m26c','a26d','a26e','m26d','p26d','a26f'];
+   Klucz egzamin8-v1 = {diag:{tid:{d,pts,max,qp:{qid:pkt},ans:{qid:[[odpowiedź,czy dobrze],…]},last:{d,pts,qp,ans}}},mt:{…}} – pierwszy wynik zostaje na mapie, last = ostatnie podejście.
+   v94 (26.12): po sesji widać przy każdej luce odpowiedź Hani i poprawną; sesje z 4 arkuszy angielskich, zrobiona wraca najwcześniej po E8_REST dniach;
+   błędy z angielskiego wracają w nowych zdaniach (temat atw); matematyka bez testu startowego i bez mapy – „Matma z tatą” (MZ). */
+const E8_KEY='egzamin8-v1',E8_DAY=new Date(2027,4,10,12),E8_REST=28;
+/* kolejność: najpierw nowe arkusze; a26d na końcu, bo Hania zna ten tekst z treningu */
+const E8_HAN=['a26a','p26a','a26b','p26b','a26c','p26c','a26e',...['a251','a252','a261'].flatMap(s=>['a','e','b','d','c'].map(x=>s+x)),'a26d'];
+const E8_TATA=['p26d','a251f','a252f','a261f','a26f'],E8_ALL=[...E8_HAN,...E8_TATA];
+const E8_SHEETS=[['a251','Angielski · arkusz maj 2025'],['a252','Angielski · arkusz czerwiec 2025'],['a261','Angielski · arkusz styczeń 2026'],['a26','Angielski · arkusz maj 2026'],['p26','Polski · arkusz maj 2026']];
+const e8Sh=tid=>tid.slice(0,-1),e8ShName=tid=>({a251:'maj 2025',a252:'czerwiec 2025',a261:'styczeń 2026'})[e8Sh(tid)]||'maj 2026';
 const E8_SUB={p:'e8p',m:'e8m',a:'e8a'},E8_NAME={p:'Polski',m:'Matematyka',a:'Angielski'},E8_ICO={p:'📖',m:'📐',a:'🇬🇧'};
 const e8Sid=tid=>E8_SUB[tid[0]];
 const e8T=tid=>SUBJECTS[e8Sid(tid)].topics.find(t=>t.id===tid);
+/* nazwa do raportu taty – z arkuszem, gdy to nie maj 2026 (stare wpisy bez zmian) */
+const e8Nm=t=>t.name+(/^a2(5|61)/.test(t.id)?' ('+e8ShName(t.id)+')':'');
 const e8IsDad=tid=>e8T(tid).qs.every(q=>q.dad);
 function e8Load(){let s=null;try{s=JSON.parse(localStorage.getItem(E8_KEY));}catch(e){}if(!s||typeof s!=='object')s={};if(!s.diag||typeof s.diag!=='object')s.diag={};return s;}
 function e8Put(s){try{localStorage.setItem(E8_KEY,JSON.stringify(s));}catch(e){}}
-function e8Next(dad){const d=e8Load().diag;return E8_DIAG.find(t=>!d[t]&&e8IsDad(t)===!!dad)||null;}
+const e8LastD=r=>r.last?r.last.d:r.d;
+/* zrobiona sesja: od kiedy można ją powtórzyć (dzień RRRR-MM-DD) */
+function e8Back(tid){const r=e8Load().diag[tid];if(!r)return null;const[y,m,d]=e8LastD(r).split('-').map(Number);return dayKey(new Date(y,m-1,d+E8_REST,12).getTime());}
+const e8Ready=tid=>{const b=e8Back(tid);return !b||b<=dayKey(Date.now());};
+function e8Next(dad){const d=e8Load().diag,L=dad?E8_TATA:E8_HAN;return L.find(t=>!d[t])||(dad?null:L.filter(e8Ready).sort((a,b)=>e8LastD(d[a])<e8LastD(d[b])?-1:1)[0]||null);}
 function e8Days(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);return Math.max(0,Math.round((E8_DAY-a)/864e5));}
 function e8When(){const d=e8Days();return d>20?'za '+Math.round(d/7)+' tygodni':d===0?'dziś':'za '+d+' '+(d===1?'dzień':'dni');}
 function e8Go(tid){e8Stop();useSubject(e8Sid(tid));startRound('diag:'+tid,true);}
 const e8Col=p=>p>=75?'t':p>=50?'warn':'g';
 const e8Pct=(a,b)=>b?Math.round(a/b*100):0;
 /* sesja zrobiona w treningu PRZED próbą – wynik próby może być zawyżony (nie wliczamy go do mapy) */
-function e8Pre(tid){const s=e8Load(),r=s.diag[tid];if(r&&r.pre!=null)return !!r.pre;const sid=e8Sid(tid),S=SUBJECTS[sid],t=e8T(tid),L=tLoad().s.filter(x=>x.subj===sid);
+function e8Pre(tid){if(!/^.26/.test(tid)||/^a261/.test(tid))return false;const s=e8Load(),r=s.diag[tid];if(r&&r.pre!=null)return !!r.pre;const sid=e8Sid(tid),S=SUBJECTS[sid],t=e8T(tid),L=tLoad().s.filter(x=>x.subj===sid);
   const ex=L.filter(x=>x.kind==='exam'&&x.name==='Egzamin 8 · '+t.name).reduce((m,x)=>Math.min(m,x.st||Infinity),Infinity);
   const pre=L.some(x=>x.kind!=='exam'&&(x.ans||0)>0&&(x.st||0)<ex&&(x.name===t.name||(x.kind==='k'&&Object.values(S.lessons).some(l=>l.tid===tid&&l.name===x.name))));
   if(r&&isFinite(ex)){r.pre=pre?1:0;e8Put(s);}return pre;}
 function e8Map(){const d=e8Load().diag;
-  return ['p','m','a'].map(L=>{const S=SUBJECTS[E8_SUB[L]],by={},acc={};S.topics.forEach(t=>t.qs.forEach(q=>by[q.id]=q));
+  return ['p','a'].map(L=>{const S=SUBJECTS[E8_SUB[L]],by={},acc={};S.topics.forEach(t=>t.qs.forEach(q=>by[q.id]=q));
     Object.keys(S.lessons).forEach(c=>acc[c]={c,name:S.lessons[c].name,p:0,m:0});
     let P=0,M=0;S.topics.forEach(t=>{const r=d[t.id];if(!r||e8Pre(t.id))return;P+=r.pts||0;M+=r.max||0;
       Object.entries(r.qp||{}).forEach(([id,p])=>{const q=by[id];if(!q||!q.k||!acc[q.k])return;acc[q.k].p+=p;acc[q.k].m+=qMax(q);});});
     return {L,S,areas:Object.values(acc),P,M};});}
+/* ---------- błędy z angielskiego w nowych zdaniach ----------
+   Źródła = zadania (albo ich części) zrobione źle w sesjach. Każde ma jedno lub dwa zadania z tą samą umiejętnością w innym zdaniu; zrobione dobrze = załatwione,
+   z jednego źródła najwyżej jedno zadanie dziennie, zrobione źle wraca następnego dnia. */
+function twMiss(){const d=e8Load().diag,out=new Set();E8A_TOPICS.forEach(t=>{const r=d[t.id];if(!r)return;[r,r.last].forEach(x=>{if(!x)return;t.qs.forEach(q=>{const g=(x.qp||{})[q.id],a=(x.ans||{})[q.id];if(g==null||g>=qMax(q))return;
+    if(q.t==='parts')q.parts.forEach((_,i)=>{if(!a||!a[i]||!a[i][1])out.add(q.id+':'+i);});out.add(q.id);});});});return out;}
+function twAll(){const ms=twMiss(),H=loadStore(SUBJECTS.e8a.key).h;return SUBJECTS.e8a.topics.find(t=>t.tw).qs.filter(q=>ms.has(q.src)&&!(H[q.id]&&H[q.id].ok));}
+function twDue(){const td=dayKey(Date.now()),H=loadStore(SUBJECTS.e8a.key).h,qs=SUBJECTS.e8a.topics.find(t=>t.tw).qs,seen=new Set(qs.filter(q=>H[q.id]&&H[q.id].d===td).map(q=>q.src));
+  return twAll().filter(q=>!seen.has(q.src)&&seen.add(q.src));}
+function twGo(){e8Stop();useSubject('e8a');startRound('atw');}
+function twCard(){const n=twDue().length,all=twAll().length;if(!all)return null;
+  if(!n)return h('p',{class:'hint'},'🔁 Błędy w nowych zdaniach: na dziś zrobione, kolejne będą jutro.');
+  return h('button',{class:'tool e8calm',type:'button',onclick:twGo},h('span',{class:'e8i','aria-hidden':'true'},'🔁'),
+    h('span',{},h('span',{class:'label'},'Angielski · ok. 3 minuty'),h('h3',{},'Twoje błędy w nowych zdaniach'),h('span',{class:'e8d'},'Na dziś: '+Math.min(6,n)+' '+zadTxt(Math.min(6,n)))),h('span',{class:'e8go','aria-hidden':'true'},'›'));}
 /* zadania „dopasuj” jak w arkuszu: lista A–F raz u góry, przy każdej części tylko litery (kolejność z arkusza CKE) */
 [['p26c','Zadanie 11.',['Czym pasjonował się Hawking w dzieciństwie?','Jakie cechy charakteryzowały Einsteina jako naukowca?','Do czego naukowcom może być potrzebna wyobraźnia?','Co może zachęcić uczonych do podjęcia pracy naukowej?','Czy kosmologia wyjaśniła już wszystkie zagadki wszechświata?']],
  ['a26b','Zadanie 2.',['My best friend changed his plans to help me.','I went to my best friend’s concert.','I’m planning to go on holiday with my best friend.','A mistake I made started our friendship.','My best friend and I look very similar.']],
@@ -7063,6 +7514,7 @@ function e8Map(){const d=e8Load().diag;
  ['a26d','Zadanie 8.',null],['a26d','Zadanie 9.',null],
  ['a26e','Zadanie 11.',['get','playing','take','wearing','where','which']]].forEach(([tid,n,sel])=>{const t=[...E8P_TOPICS,...E8M_TOPICS,...E8A_TOPICS].find(x=>x.id===tid),q=t&&t.qs.find(x=>x.n===n);
   if(q&&q.parts.every(p=>p.o))q.sel=sel||[...q.parts[0].o].sort();});
+E8A_TOPICS.forEach(t=>t.qs.forEach(q=>{if(q.t==='parts'&&q.parts.every(p=>p.all))q.sel=q.parts[0].all;}));
 /* nagranie: na teście startowym leci raz (każdy tekst jest w nim powtórzony, jak na egzaminie), w treningu bez limitu */
 let E8A=null;
 function e8Stop(){if(E8A){try{E8A.pause();if(/^blob:/.test(E8A.src))URL.revokeObjectURL(E8A.src);}catch(e){}E8A=null;}}
@@ -7097,7 +7549,7 @@ function e8Pages(T){const pg=[];let cur=[],n=0;const multi=e8Frag(T).some(f=>f.l
       else pg.push([{i,p}]);return;}
     if(n+len>560&&cur.length){pg.push(cur);cur=[];n=0;}cur.push({i,p});n+=len;});
   if(cur.length)pg.push(cur);return pg;}
-function e8Read(q){R.cur=q;const T=E8_TXT[q.ctx],pages=e8Pages(T),en=/^[A-Z ’'?.,!0-9-]+$/.test(T.h)||/^Message|^Wednesday|^Three/.test(T.h);
+function e8Read(q){R.cur=q;const T=E8_TXT[q.ctx],pages=e8Pages(T),en=/^[A-Z ’'?.,!&–0-9-]+$/.test(T.h)||/^Message|^Wednesday|^Three/.test(T.h);
   const same=[q].concat(R.queue.filter(x=>x.ctx===q.ctx&&x.id!==q.id));
   const look=h('div',{class:'e8look'},same.map(x=>h('div',{},h('b',{},(x.n||'Pytanie')+' '),x.t==='parts'?x.parts.map(pp=>h('span',{class:'e8lk'},'• '+pp.h)):h('span',{},x.q))));
   let k=-1;const go=()=>{e8Stop();R.readCtx=R.readCtx||{};R.readCtx[q.ctx]=1;R.queue.unshift(q);nextQ();};
@@ -7127,72 +7579,248 @@ function e8Ctx(q){const T=E8_TXT[q.ctx];if(!T)return null;const F=e8Frag(T),tabs
   const d=h('details',{class:'e8ctx'},h('summary',{},'📄 '+T.h+' – dotknij, żeby zajrzeć do tekstu'),body);
   if(!R||!R.readCtx||!R.readCtx[q.ctx])d.open=true;
   return d;}
-function e8Card(){const d=e8Load().diag,n=E8_DIAG.filter(t=>d[t]).length,nx=e8Next(),nd=e8Next(true);
-  if(!nx&&!nd)return h('button',{class:'tool',type:'button',style:'border-color:var(--a);background:var(--a-soft)',onclick:e8Home},h('span',{class:'label'},'🎓 Egzamin ósmoklasisty · '+e8When()),h('h3',{},'Mapa egzaminu gotowa'),h('span',{},'Okres próbny zrobiony – zobacz, co już umiesz i co ćwiczymy.'));
-  const t=nx?e8T(nx):null;
+function e8Card(){const nx=e8Next(),t=nx?e8T(nx):null;
   return h('button',{class:'tool e8calm',type:'button',onclick:e8Home},h('span',{class:'e8i','aria-hidden':'true'},'🎓'),
-    h('span',{},h('span',{class:'label'},'Egzamin 8 · '+n+' z '+E8_DIAG.length+' sesji'),h('h3',{},t?E8_NAME[nx[0]]+' · '+t.name:'Zostały sesje z tatą 👨‍👧'),h('span',{class:'e8d'},t?t.pages||'':E8_NAME[nd[0]]+' · '+e8T(nd).name)),
+    h('span',{},h('span',{class:'label'},'Egzamin ósmoklasisty · '+e8When()),h('h3',{},t?E8_NAME[nx[0]]+' · '+t.name:'Matma z tatą 👨‍👧'),h('span',{class:'e8d'},t?t.pages||'':'4 zadania, ok. 25 min')),
     h('span',{class:'e8go','aria-hidden':'true'},'›'));}
-function e8Home(){e8Stop();SUBJ=null;const d=e8Load().diag,n=E8_DIAG.filter(t=>d[t]).length,nx=e8Next(),M=e8Map();
+function e8Home(){e8Stop();SUBJ=null;const d=e8Load().diag,n=E8_ALL.filter(t=>d[t]).length,nx=e8Next(),M=e8Map(),cur=nx?e8Sh(nx):null;
   const row=tid=>{const t=e8T(tid),r=d[tid],dad=e8IsDad(tid);
-    return h('button',{class:'e8row'+(r?' done':''),type:'button',onclick:()=>e8Go(tid)},
+    return h('button',{class:'e8row'+(r?' done':''),type:'button',onclick:()=>r?e8Review(tid):e8Go(tid)},
       h('span',{class:'e8i','aria-hidden':'true'},r?'✓':dad?'👨‍👧':'▶'),
-      h('span',{class:'e8n'},h('b',{},t.name),h('small',{},t.pages||'')),
+      h('span',{class:'e8n'},h('b',{},t.name),h('small',{},r?'zobacz swoje odpowiedzi':t.pages||'')),
       r?h('span',{class:'e8p c-'+(e8Pre(tid)?'m':e8Col(e8Pct(r.pts,r.max)))},r.pts+'/'+r.max+' pkt'+(e8Pre(tid)?' *':'')):null);};
-  const anyDone=n>0;
+  const sheet=([s,name])=>{const L=E8_ALL.filter(t=>e8Sh(t)===s),k=L.filter(t=>d[t]).length;
+    return h('details',Object.assign({class:'e8sh'},s===cur?{open:''}:{}),h('summary',{},h('b',{},E8_ICO[s[0]]+' '+name),h('small',{},k+' z '+L.length+(k===L.length?' ✓':''))),h('div',{class:'e8sec'},...L.map(row)));};
   screen(btn('back','← Wszystkie przedmioty',hub),
     h('header',{class:'hero'},h('div',{},h('h1',{},'🎓 Egzamin ósmoklasisty'),h('p',{},'10–12 maja 2027 · '+e8When()))),
-    h('section',{class:'tcard'},h('span',{class:'label'},'Okres próbny – sprawdzamy, co już umiesz'),h('b',{},n+' z '+E8_DIAG.length+' sesji'),
-      h('div',{class:'bar'},h('i',{style:`width:${e8Pct(n,E8_DIAG.length)}%;background:var(--a)`})),
-      h('small',{},'Każda sesja to kawałek prawdziwego egzaminu CKE z maja 2026, ok. 15–20 minut. Odpowiadasz jak na egzaminie – punkty i wyjaśnienia zobaczysz na końcu. Z wyników powstaje mapa: co już umiesz, a co będziemy ćwiczyć.')),
-    nx?h('button',{class:'startc',type:'button',onclick:()=>e8Go(nx)},h('span',{class:'sc-ico','aria-hidden':'true'},E8_ICO[nx[0]]),h('span',{class:'sc-k'},'Następna sesja'),
-      h('span',{class:'sc-t'},E8_NAME[nx[0]]+' · '+e8T(nx).name),h('span',{class:'sc-d'},e8T(nx).pages||''),h('span',{class:'sc-go'},'▶ Zacznij')):null,
-    ...['p','m','a'].map(L=>h('section',{class:'e8sec'},h('span',{class:'label'},E8_ICO[L]+' '+(L==='p'?'Język polski':L==='m'?'Matematyka':'Język angielski')),...E8_DIAG.filter(t=>t[0]===L).map(row))),
-    h('p',{class:'hint'},'👨‍👧 Z tatą = rozwiązujesz na kartce, a tata sprawdza i zaznacza punkty w telefonie.'),
-    E8_DIAG.some(t=>d[t]&&e8Pre(t))?h('p',{class:'hint'},'* Tę sesję robiłaś najpierw w treningu, więc wynik próby nie wchodzi do mapy (byłby zawyżony).'):null,
-    anyDone?h('section',{class:'tcard e8map'},h('span',{class:'label'},'Mapa egzaminu'),
+    nx?h('button',{class:'startc',type:'button',onclick:()=>e8Go(nx)},h('span',{class:'sc-ico','aria-hidden':'true'},E8_ICO[nx[0]]),h('span',{class:'sc-k'},d[nx]?'Powtórka po przerwie':'Następna sesja'),
+      h('span',{class:'sc-t'},E8_NAME[nx[0]]+' · '+e8T(nx).name),h('span',{class:'sc-d'},'arkusz '+e8ShName(nx)+' · '+(e8T(nx).pages||'')),h('span',{class:'sc-go'},'▶ Zacznij')):null,
+    twCard(),mzCard(),
+    h('section',{class:'e8sec'},h('span',{class:'label'},'Sesje z arkuszy CKE'),...E8_SHEETS.map(sheet)),
+    h('p',{class:'hint'},'👨‍👧 = z tatą. Zrobiona sesja z angielskiego wraca dopiero po 4 tygodniach, żeby odpowiedzi nie były z pamięci. Cały arkusz z czerwca 2026 czeka na wiosnę.'),
+    E8_ALL.some(t=>d[t]&&e8Pre(t))?h('p',{class:'hint'},'* Tę sesję robiłaś najpierw w treningu, więc jej wynik nie wchodzi do mapy.'):null,
+    n?h('section',{class:'tcard e8map'},h('span',{class:'label'},'Mapa egzaminu'),
       h('small',{},'🟢 umiesz (75% i więcej) · 🟡 prawie (50–74%) · 🔴 do ćwiczenia (poniżej 50%) · ⚪ jeszcze nie sprawdzone'),
       ...M.map(x=>h('div',{class:'e8ms'},h('div',{class:'overall-top'},h('span',{style:'font-weight:700'},E8_NAME[x.L]),h('small',{},x.M?x.P+'/'+x.M+' pkt · '+e8Pct(x.P,x.M)+'%':'jeszcze bez sesji')),
         h('div',{class:'wchips'},x.areas.map(a=>{const p=e8Pct(a.p,a.m);return h('span',{class:'wchip e8a'+(a.m?' c-'+e8Col(p):' none')},(a.m?(p>=75?'🟢 ':p>=50?'🟡 ':'🔴 '):'⚪ ')+a.name+(a.m?' '+p+'%':''));}))))):null,
-    h('section',{class:'e8sec'},h('span',{class:'label'},'Trening z wyjaśnieniami'),
-      h('small',{class:'hint'},'Trening danej sesji odblokowuje się po jej próbie – najpierw sprawdzamy, co umiesz, potem ćwiczysz z wyjaśnieniami.'),
-      ...['p','m','a'].map(L=>{const all=E8_DIAG.filter(t=>t[0]===L),ok=all.filter(t=>d[t]).length;
-        return ok?btn('e8row',E8_ICO[L]+' '+E8_NAME[L]+' – trening ('+ok+' z '+all.length+' sesji)',()=>{useSubject(E8_SUB[L]);home();}):
-          h('div',{class:'e8row e8lock'},'🔒 '+E8_NAME[L]+' – trening po pierwszej próbie');})));}
+    E8_ALL.some(t=>t[0]==='p'&&d[t])?h('section',{class:'e8sec'},h('span',{class:'label'},'Trening z wyjaśnieniami'),btn('e8row','📖 Polski – trening z sesji, które już są zrobione',()=>{useSubject('e8p');home();})):null);}
+/* ---------- co Hania odpowiedziała (v94, prośba Hani) ----------
+   a = [[odpowiedź,czy dobrze],…] zapisane przez rodzaje zadań w R.ua; brak a (sesje sprzed v94) = tylko poprawne odpowiedzi */
+function e8Lines(q,a){const L=[],add=(lab,v,ok,c,note)=>{const st=ok?'ok':v?'bad':'none';
+    L.push(h('div',{class:'e8l '+st},h('span',{class:'e8li','aria-hidden':'true'},ok?'✓':v?'✗':'–'),h('div',{},lab?h('small',{},lab):null,
+      ok?h('span',{},h('b',{},v),note?h('em',{},' (pisownia: '+note+')'):null):
+        [h('span',{class:'e8y'},v?['Twoja odpowiedź: ',h('b',{},v)]:'Nie wpisałaś'),c?h('span',{class:'e8c2'},'Poprawnie: ',h('b',{},c)):null])));};
+  const plain=(lab,c)=>L.push(h('div',{class:'e8l none'},h('span',{class:'e8li','aria-hidden':'true'},'•'),h('div',{},lab?h('small',{},lab):null,h('span',{},'Poprawnie: ',h('b',{},c)))));
+  const strict=q.strict||SUBJECTS[E8_SUB[q.tid[0]]].strict,typo=(v,ans)=>{const m=typoMatch(v,ans,strict);return m.ok&&!m.exact?m.a:null;};
+  if(q.t==='parts')q.parts.forEach((p,i)=>{const c=p.o?p.o[0]:p.ans[0];if(!a)return plain(p.h,c);const x=a[i]||['',0];add(p.h,x[0],x[1],c,x[1]&&!p.o?typo(x[0],p.ans):null);});
+  else if(q.t==='pf')q.st.forEach((s,i)=>{const c=s[1]?'Prawda':'Fałsz';if(!a)return plain((i+1)+'. '+s[0],c);const x=a[i]||['',0];add((i+1)+'. '+s[0],x[0]==='P'?'Prawda':x[0]?'Fałsz':'',x[1],c);});
+  else if(q.t==='ab'){const A=abLetters(q);q.g.forEach((g,i)=>{const c=A[i][g.c]+'. '+g.o[g.c];if(!a)return plain(g.h||'',c);const x=a[i]||['',0];add(g.h||'',x[0],x[1],c);});}
+  else if(q.t==='multi'){if(!a)q.c.forEach(i=>plain('',q.o[i]));else{const on=new Set(a.map(x=>x[0]));a.forEach(x=>L.push(h('div',{class:'e8l '+(x[1]?'ok':'bad')},h('span',{class:'e8li','aria-hidden':'true'},x[1]?'✓':'✗'),h('div',{},h('b',{},x[0]),x[1]?null:h('small',{},'zaznaczone niepotrzebnie')))));
+    q.c.filter(i=>!on.has(q.o[i])).forEach(i=>L.push(h('div',{class:'e8l none'},h('span',{class:'e8li','aria-hidden':'true'},'!'),h('div',{},h('b',{},q.o[i]),h('small',{},'pominięte – to też jest poprawne')))));}}
+  else if(q.t==='open')(a||q.pts.map(p=>[p,null])).forEach(x=>L.push(h('div',{class:'e8l '+(x[1]?'ok':'none')},h('span',{class:'e8li','aria-hidden':'true'},x[1]?'✓':x[1]===null?'•':'–'),h('div',{},x[0]))));
+  else if(q.t==='list')(a||q.pool.map(p=>[p[0],1])).forEach(x=>add('',x[0],x[1],x[1]?null:q.pool.map(p=>p[0]).join(', ')));
+  else if(q.t==='pic'){const im=n=>h('img',{class:'e8th',src:(q.o.find(o=>o[1]===n)||q.o[0])[0],alt:n}),c=q.o[0][1];if(!a)plain('',c);else add('',a[0][0],a[0][1],c);
+    const box=L[0].lastChild;if(a&&!a[0][1]){box.querySelector('.e8y').append(im(a[0][0]));box.querySelector('.e8c2').append(im(c));}else box.append(im(c));}
+  else{const c=answerText(q);if(!a)plain('',c);else add('',a[0][0],a[0][1],c,a[0][1]&&q.t==='type'?typo(a[0][0],q.ans):null);}
+  return L;}
+function e8Rows(t,qp,ans){return t.qs.map(q=>{const g=(qp||{})[q.id]||0,m=qMax(q),c=g>=m?'t':g>0?'warn':'g',a=(ans||{})[q.id];
+    const snd=q.aud?btn('wchip','🎧 Posłuchaj jeszcze raz',()=>{e8Stop();document.querySelectorAll('.e8res .e8aud').forEach(x=>x.remove());snd.after(e8Aud(q));}):null;
+    return h('div',{class:'e8r'},h('div',{class:'e8rh'},h('b',{},q.n||'Zadanie'),h('span',{class:'e8p c-'+c},g+'/'+m+' pkt')),
+      q.t==='parts'?null:h('p',{class:'e8q'},q.q),
+      h('div',{class:'e8ls'},e8Lines(q,a)),
+      q.e||q.ctx||snd?h('details',{class:'e8why'},h('summary',{},'💡 '+(q.t==='open'?'Zobacz wzór':'Dlaczego tak?')),q.e?h('p',{},q.e):null,
+        q.ctx&&E8_TXT[q.ctx]?h('details',{class:'e8ctx'},h('summary',{},'📄 '+E8_TXT[q.ctx].h),h('div',{class:'e8txt'},E8_TXT[q.ctx].p.map(p=>h('p',{},p)))):null,snd,
+        q.k&&LESSONS[q.k]?btn('wchip','📘 Lekcja: '+LESSONS[q.k].name,()=>lessonScreen(q.k,()=>e8Review(t.id))):null):null);});}
+/* zrobiona sesja: odpowiedzi i poprawne, powtórka dopiero po przerwie */
+function e8Review(tid){e8Stop();R=null;useSubject(e8Sid(tid));const t=TOPIC[tid],r=e8Load().diag[tid];if(!r)return e8Home();const L=r.last||r,x=btn('x','×',e8Home);x.setAttribute('aria-label','Wróć');
+  const eng=tid[0]==='a'&&!e8IsDad(tid),ok=!eng||e8Ready(tid),b=e8Back(tid);
+  screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},E8_NAME[tid[0]]+' · '+e8ShName(tid)),h('span',{class:'count'},L.pts+'/'+r.max)),
+    h('h2',{class:'mzh'},t.name),
+    L.ans?null:h('p',{class:'hint'},'Tę sesję robiłaś, zanim aplikacja zaczęła zapisywać Twoje odpowiedzi. Tu są poprawne.'),
+    h('div',{class:'e8res'},e8Rows(t,L.qp,L.ans)),
+    h('div',{class:'btns',style:'display:grid;gap:10px'},btn('next','← Egzamin 8',e8Home),ok?btn('ghost','Zrób jeszcze raz',()=>e8Go(tid)):h('p',{class:'hint'},'Tę sesję zrobisz ponownie od '+b.slice(8)+'.'+b.slice(5,7)+'.'+b.slice(0,4)+'. Do tego czasu ćwicz na nowych zdaniach.'))));}
+/* koniec sesji: zapis czasu i zaliczenie misji; zwraca ramkę z informacją o planie dnia */
+function e8Fin(p,n){if(!R.log||R.log.fin)return null;const b0=pdOn()?pdState():null;tTick();R.log.fin=true;R.log.n=n;if(R.log.kind==='exam')R.log.pct=p;tPut();if(!pdOn())return null;
+  const st=pdState();pdSync(st);const a=st.asg[R.log.id],win=b0&&!(b0.all||b0.man)&&(st.all||st.man);
+  return h('div',{class:'goalmini'+(a||win?' win':'')},h('b',{},win?'🏆 Plan dnia zrobiony!':a?'✅ Misja zaliczona – Egzamin 8!':'Plan dnia: '+pdCnt(st)+' z '+pdGoal(st)+' misji'),h('span',{},win?'Brawo! Wyślij tacie raport z ekranu głównego.':a?'Ta sesja liczy się jako cała misja.':'Misje na dziś były już zrobione – ta sesja to bonus.'));}
 function e8Result(){
-  const tid=R.diag,t=TOPIC[tid],P=R.pts,M=R.max,p=e8Pct(P,M),s=e8Load(),first=!s.diag[tid];
-  if(first)s.diag[tid]={d:dayKey(Date.now()),pts:P,max:M,qp:R.qp||{}};else{const r=s.diag[tid];r.again=(r.again||0)+1;r.best=Math.max(r.best||0,P);}
+  const tid=R.diag,t=TOPIC[tid],P=R.pts,M=R.max,p=e8Pct(P,M),s=e8Load(),first=!s.diag[tid],ans=R.ans||{},td=dayKey(Date.now());
+  if(first)s.diag[tid]={d:td,pts:P,max:M,qp:R.qp||{},ans};else{const r=s.diag[tid];r.again=(r.again||0)+1;r.best=Math.max(r.best||0,P);r.last={d:td,pts:P,qp:R.qp||{},ans};}
   e8Put(s);
-  let pdInfo=null;
-  if(R.log&&!R.log.fin){const b0=pdOn()?pdState():null;tTick();R.log.fin=true;R.log.n=R.total;R.log.pct=p;tPut();
-    if(pdOn()){const st=pdState();pdSync(st);const a=st.asg[R.log.id],win=b0&&!(b0.all||b0.man)&&(st.all||st.man);
-      pdInfo=h('div',{class:'goalmini'+(a||win?' win':'')},h('b',{},win?'🏆 Plan dnia zrobiony!':a?'✅ Misja zaliczona – Egzamin 8!':'Plan dnia: '+pdCnt(st)+' z '+pdGoal(st)+' misji'),h('span',{},win?'Brawo! Wyślij tacie raport z ekranu głównego.':a?'Ta sesja liczy się jako cała misja.':'Misje na dziś były już zrobione – ta sesja to bonus.'));}}
-  const stars=p>=75?3:p>=45?2:1,nx=e8Next(),done=E8_DIAG.filter(x=>s.diag[x]).length;
-  const rows=t.qs.map(q=>{const g=(R.qp||{})[q.id]||0,m=qMax(q),c=g>=m?'t':g>0?'warn':'g';
-    const head=h('span',{class:'e8rh'},h('b',{},(g>=m?'✓ ':g>0?'½ ':'✗ ')+(q.n||'Zadanie')),h('span',{class:'e8p c-'+c},g+'/'+m+' pkt'));
-    if(g>=m)return h('div',{class:'e8r'},head);
-    const a=q.t==='open'?null:answerText(q);
-    return h('details',{class:'e8r'},h('summary',{},head),h('p',{class:'e8q'},q.q),a?h('p',{class:'ans'},'Poprawnie: '+a):null,
-      q.t==='open'?h('div',{},q.pts.map(x=>h('span',{style:'display:block'},'• '+x))):null,q.e?h('p',{},q.e):null,
-      q.k&&LESSONS[q.k]?btn('wchip','📘 Lekcja: '+LESSONS[q.k].name,()=>lessonScreen(q.k,e8Home)):null);});
+  const pdInfo=e8Fin(p,R.total),stars=p>=75?3:p>=45?2:1,nx=e8Next(),tw=tid[0]==='a'?twDue().length:0;
   screen(h('div',{class:'result'},starRow(stars,'big-stars'),
-    h('h2',{},p>=75?'Świetny start!':p>=45?'Dobra robota!':'Sesja zrobiona – brawo za wytrwałość!'),
+    h('h2',{},p>=75?'Świetna robota!':p>=45?'Dobra robota!':'Sesja zrobiona – brawo za wytrwałość!'),
     h('p',{},E8_NAME[tid[0]]+' · '+t.name+': '+P+' z '+M+' pkt ('+p+'%).'),
-    first&&e8Pre(tid)?h('p',{class:'rsmall'},'Tę sesję robiłaś wcześniej w treningu, więc ten wynik nie wchodzi do mapy egzaminu.'):null,
-    h('p',{class:'rsmall'},first?'Okres próbny: '+done+' z '+E8_DIAG.length+' sesji.'+(e8Pre(tid)?'':' Wynik trafia na mapę egzaminu – to nie ocena, tylko start.'):'To było kolejne podejście – na mapie zostaje wynik z pierwszego.'),
+    first&&e8Pre(tid)?h('p',{class:'rsmall'},'Tę sesję robiłaś wcześniej w treningu, więc ten wynik nie wchodzi do mapy egzaminu.'):first?null:h('p',{class:'rsmall'},'To było kolejne podejście – na mapie zostaje wynik z pierwszego.'),
     pdInfo,
-    h('span',{class:'label'},'Zadanie po zadaniu – dotknij, żeby zobaczyć wyjaśnienie'),
-    h('div',{class:'e8res'},rows),
-    h('div',{class:'btns'},nx?btn('next','Następna sesja: '+E8_NAME[nx[0]]+' →',()=>e8Go(nx)):null,btn(nx?'ghost':'next','🎓 Egzamin 8 – mapa',e8Home),btn('ghost','Menu',hub))));
+    h('span',{class:'label'},'Twoje odpowiedzi'),
+    h('div',{class:'e8res'},e8Rows(t,R.qp,ans)),
+    h('div',{class:'btns'},tw?btn('next','🔁 Popraw błędy w nowych zdaniach ('+Math.min(6,tw)+')',twGo):nx&&!s.diag[nx]?btn('next','Następna sesja: '+E8_NAME[nx[0]]+' →',()=>e8Go(nx)):null,btn(tw||(nx&&!s.diag[nx])?'ghost':'next','🎓 Egzamin 8',e8Home),btn('ghost','Menu',hub))));
   celebrate(stars);}
 /* dla taty: linijka do raportu i sekcja w widoku taty */
-function e8Line(){const d=e8Load().diag,n=E8_DIAG.filter(t=>d[t]).length;if(!n)return '🎓 Egzamin 8 – okres próbny: jeszcze nie zaczęty (0/'+E8_DIAG.length+' sesji)';
-  return '🎓 Egzamin 8 – okres próbny: '+n+'/'+E8_DIAG.length+' sesji · '+e8Map().filter(x=>x.M).map(x=>E8_NAME[x.L].toLowerCase()+' '+x.P+'/'+x.M+' pkt ('+e8Pct(x.P,x.M)+'%)').join(', ');}
-function e8Parent(E){E=E||h;const d=e8Load().diag,n=E8_DIAG.filter(t=>d[t]).length,M=e8Map(),nd=E8_DIAG.filter(t=>e8IsDad(t)&&!d[t]);
-  return E('section',{class:'tcard'},E('span',{class:'label'},'🎓 Egzamin ósmoklasisty – okres próbny'),E('b',{},n+' / '+E8_DIAG.length+' sesji'),
+function e8Line(){const d=e8Load().diag,n=E8_ALL.filter(t=>d[t]).length,z=mzDone();if(!n&&!z)return '🎓 Egzamin 8: jeszcze bez sesji';
+  return '🎓 Egzamin 8: zrobione sesje '+n+' · '+e8Map().filter(x=>x.M).map(x=>E8_NAME[x.L].toLowerCase()+' '+e8Pct(x.P,x.M)+'%').concat('matma z tatą: '+z+' z '+MZ.length+' zestawów').join(' · ');}
+function e8Parent(E){E=E||h;const d=e8Load().diag,n=E8_ALL.filter(t=>d[t]).length,M=e8Map(),nd=e8Next(true),tw=twAll().length;
+  return E('section',{class:'tcard'},E('span',{class:'label'},'🎓 Egzamin ósmoklasisty'),E('b',{},'Zrobione sesje: '+n),
     ...M.filter(x=>x.M).map(x=>E('small',{style:'display:block'},E8_NAME[x.L]+': '+x.P+'/'+x.M+' pkt ('+e8Pct(x.P,x.M)+'%)'+((()=>{const r=x.areas.filter(a=>a.m&&e8Pct(a.p,a.m)<50).map(a=>a.name);return r.length?' · do ćwiczenia: '+r.join(', '):'';})()))),
-    nd.length?E('small',{style:'display:block'},'👨‍👧 Z Tobą: '+nd.map(t=>E8_NAME[t[0]]+' – '+e8T(t).name).join('; ')+'. Hania rozwiązuje na kartce, Ty zaznaczasz punkty w jej telefonie.'):null);}
-
+    tw?E('small',{style:'display:block'},'🔁 Błędy z angielskiego do poprawy w nowych zdaniach: '+tw):null,
+    E('small',{style:'display:block'},'👨‍👧 Matma z tatą: '+mzDone()+' z '+MZ.length+' zestawów. Otwórzcie ją w telefonie Hani: Egzamin 8 → Matma z tatą.'),
+    nd?E('small',{style:'display:block'},'✍️ Z Tobą czeka też: '+E8_NAME[nd[0]]+' – '+e8Nm(e8T(nd))+'. Hania pisze na kartce, Ty zaznaczasz punkty w jej telefonie.'):null);}
+/* ---------- MATMA Z TATĄ (v94, 26.12.2026) ----------
+   Bez diagnozy i bez mapy: krótkie zestawy z różnych arkuszy CKE, przy KAŻDYM zadaniu te same 4 kroki. Tata stopniowo oddaje stery (1. razem, 2. Hania mówi, 3.–4. zaczyna sama).
+   Gwiazdka jest za krok, nie za dobry wynik; znaleziony błąd też daje gwiazdkę. Stan: egzamin8-v1.mt = {sets:{nr:{d,st,n}},cur:{i,k,s,st,logId}}.
+   Zadanie: s=źródło, q=treść, img, h=[podpowiedź do kroku 1–4], r=rozwiązanie. Nowe zestawy TYLKO na końcu. */
+const MZ_STEPS=[['Co wiem i czego szukam?','Powiedz własnymi słowami, o czym jest zadanie. Wypisz dane i to, co trzeba znaleźć.'],
+ ['Rysunek albo zapis','Zrób rysunek, tabelkę albo równanie. Bez liczenia.'],
+ ['Obliczenia','Licz po kolei. Każde działanie w nowej linijce.'],
+ ['Sprawdzam wynik','Czy wynik ma sens? Czy odpowiada na pytanie? Jaka jednostka?']];
+const MZ_MODE=[['Razem','Rozwiązujecie razem, krok po kroku.','Tato: pytaj „co wiemy?”, „co teraz?”, zamiast podawać odpowiedź.'],
+ ['Hania mówi, tata słucha','Hania mówi na głos, co robi i dlaczego.','Tato: słuchaj i kiwaj głową. Podpowiadaj dopiero, gdy Hania poprosi.'],
+ ['Hania zaczyna sama','Dwa pierwsze kroki Hania robi sama. Potem pokazuje je tacie.','Tato: poczekaj, aż skończy krok 2. Najpierw powiedz, co jest dobrze.']];
+const MZ=[
+ [{s:'czerwiec 2025, zad. 1',q:'Robert czytał książkę od wtorku do soboty.\n• wtorek: 55 stron\n• środa: 68 stron\n• czwartek: 72 strony\n• piątek: 49 stron\nOd wtorku do soboty czytał średnio 60 stron dziennie. Ile stron przeczytał w sobotę?',
+   h:['Ile to dni od wtorku do soboty? Policz na palcach.','Średnia 60 przez 5 dni: ile to stron razem? Zapisz: razem = 5 · 60.','Dodaj strony z czterech dni i odejmij od wszystkich.','Dodaj wszystkie 5 dni i podziel przez 5. Wychodzi 60?'],r:'Razem: 5 · 60 = 300 stron.\nCztery dni: 55 + 68 + 72 + 49 = 244.\nSobota: 300 − 244 = 56 stron.'},
+  {s:'styczeń 2026, zad. 6',q:'Aleks kupił jeden komplet słuchawek, dwie jednakowe ładowarki i dwa jednakowe dyski USB. Jeden dysk był 2 razy tańszy od ładowarki, a komplet słuchawek był 4 razy droższy od jednej ładowarki. Cena ładowarki to x. Zapisz wartość całych zakupów wyrażeniem z x.',
+   h:['Wypisz trzy rzeczy i ile sztuk każdej kupił.','Przy każdej rzeczy zapisz cenę jednej sztuki: ładowarka x, dysk …, słuchawki …','Pomnóż ceny przez liczbę sztuk i dodaj.','Wstaw x = 10 zł. Czy zakupy kosztują tyle samo, gdy policzysz je zwyczajnie?'],r:'Słuchawki: 4x\nDwie ładowarki: 2x\nDwa dyski: 2 · 0,5x = x\nRazem: 4x + 2x + x = 7x.'},
+  {s:'maj 2025, zad. 14',img:'e8/z251-14.png',q:'Punkty A = (−3, −2), C = (4, 2) i D = (−1, 2) to wierzchołki równoległoboku ABCD. Współrzędna x punktu B jest dodatnia. Podaj współrzędne punktu B.',
+   h:['Które boki równoległoboku są równoległe i równe? AB i …','Zaznacz na rysunku bok DC. Bok AB ma być tak samo długi i leżeć poziomo.','Ile kratek jest od D do C? Tyle samo idź w prawo od A.','Połącz A, B, C, D po kolei. Czy to równoległobok?'],r:'DC jest poziomy i ma długość 4 − (−1) = 5.\nAB też ma długość 5: −3 + 5 = 2.\nB = (2, −2).'},
+  {s:'czerwiec 2025, zad. 17',q:'Kamil dostał 300 zł na koszulkę i torbę sportową. Na koszulkę wydał ⅕ tej kwoty. Za torbę zapłacił ⅗ kwoty, która została mu po zakupie koszulki. Ile złotych zostało mu po zakupach?',
+   h:['Ważne słowa: „kwoty, która ZOSTAŁA”. Od czego liczysz ⅗?','Narysuj prostokąt podzielony na 5 części – to 300 zł. Zamaluj koszulkę.','Najpierw ⅕ z 300. Odejmij. Potem ⅗ z tego, co zostało.','Dodaj: koszulka + torba + reszta. Wychodzi 300 zł?'],r:'Koszulka: 300 : 5 = 60 zł, zostaje 240 zł.\nTorba: 240 : 5 · 3 = 144 zł.\nZostało: 240 − 144 = 96 zł.'}],
+ [{s:'czerwiec 2025, zad. 3',q:'Martyna przez 20 minut słuchała nagrań ćwiczeń językowych. Każde nagranie trwa 250 sekund. Ile najwięcej ćwiczeń w całości mogła wysłuchać?',
+   h:['Czas jest w dwóch jednostkach. W jakich?','Zapisz oba czasy w sekundach.','20 · 60, a potem podziel przez 250.','Pomnóż wynik przez 250. Mieści się? A jedno ćwiczenie więcej?'],r:'20 min = 20 · 60 = 1200 s.\n1200 : 250 = 4 i reszta 200 s.\nW całości: 4 ćwiczenia.'},
+  {s:'styczeń 2026, zad. 4',q:'Klasy 8A, 8B i 8C zebrały łącznie 132,9 kg makulatury.\n8A i 8B razem: 90,6 kg\n8B i 8C razem: 86,8 kg\nIle kilogramów zebrała klasa 8B?',
+   h:['Mamy trzy informacje. Której klasy szukamy?','Narysuj pasek 132,9 z trzech części: A, B, C. Zaznacz, gdzie jest 90,6.','Jeśli od wszystkich odejmiesz A i B, zostanie C.','Masz A, B i C? Dodaj je. Wychodzi 132,9?'],r:'8C: 132,9 − 90,6 = 42,3 kg.\n8B: 86,8 − 42,3 = 44,5 kg.'},
+  {s:'czerwiec 2025, zad. 12',img:'e8/z252-12.png',q:'Na rysunku jest trapez prostokątny i długości trzech jego boków. Oblicz pole tego trapezu i długość jego najdłuższego boku.',
+   h:['Które boki to podstawy, a który to wysokość? Pytania są dwa.','Dorysuj wysokość z górnego prawego rogu. Powstanie trójkąt prostokątny.','Pole: (1 + 9) · 6 : 2. Bok: przyprostokątne to 6 i 9 − 1.','Najdłuższy bok musi być dłuższy niż 9 cm. Jest?'],r:'Pole: (1 + 9) · 6 : 2 = 30 cm².\nTrójkąt ma boki 6 i 9 − 1 = 8.\nc² = 36 + 64 = 100, więc c = 10 cm.'},
+  {s:'styczeń 2026, zad. 16',q:'Drużynę harcerską można podzielić na zespoły 4-osobowe. Gdyby liczyła o 3 osoby mniej, można by ją podzielić na zespoły 5-osobowe. Zespołów 5-osobowych byłoby o 2 mniej niż 4-osobowych. Ile osób jest w tej drużynie?',
+   h:['Co oznaczyć jako x? Najwygodniej liczbę zespołów 4-osobowych.','Osób jest 4x. Zespołów 5-osobowych jest x − 2, a osób w nich 5 · (x − 2).','Osób w piątkach jest o 3 mniej: 4x − 3 = 5(x − 2).','Podziel wynik na czwórki. Odejmij 3 i podziel na piątki. Różnica to 2?'],r:'x – liczba zespołów 4-osobowych.\n4x − 3 = 5(x − 2)\n4x − 3 = 5x − 10\nx = 7\nOsób: 4 · 7 = 28.'}],
+ [{s:'maj 2025, zad. 10',q:'Przygotowano 72 losy o numerach od 1 do 72. Wygrywają numery od 1 do 9 i od 46 do 72. Pozostałe są puste. Ada wyciąga jeden los jako pierwsza. Jakie jest prawdopodobieństwo, że będzie pusty?',
+   h:['Pytanie jest o los PUSTY. Podkreśl to słowo.','Narysuj oś od 1 do 72 i zamaluj losy wygrywające.','Od 46 do 72 to 72 − 45 losów. Ile jest wygrywających, a ile pustych?','Wygrywające + puste = 72?'],r:'Wygrywające: 9 + 27 = 36.\nPuste: 72 − 36 = 36.\nPrawdopodobieństwo: 36/72 = ½.'},
+  {s:'czerwiec 2025, zad. 7',q:'Jurek przejechał rowerem 12 km. To ⅔ długości zaplanowanej trasy. Ile kilometrów ma połowa zaplanowanej trasy?',
+   h:['Czy 12 km to cała trasa? O co dokładnie pytają?','Narysuj pasek z 3 części. Dwie z nich to 12 km.','Ile ma jedna część? A trzy? Potem podziel na pół.','Policz ⅔ z całej trasy. Wychodzi 12 km?'],r:'Jedna część (⅓): 12 : 2 = 6 km.\nCała trasa: 3 · 6 = 18 km.\nPołowa: 18 : 2 = 9 km.'},
+  {s:'styczeń 2026, zad. 14',q:'Adam zbudował dwa prostopadłościany o wymiarach 5, 6, 10 oraz 6, 6, 10. Ustawił jeden na drugim i powstał większy prostopadłościan. Oblicz jego pole powierzchni całkowitej.',
+   h:['Żeby powstał prostopadłościan, muszą zetknąć się jednakowe ściany. Które?','Narysuj nową bryłę. Dwa wymiary zostają: 6 i 10. Trzeci to 5 + 6.','Trzy różne ściany: 6 · 10, 6 · 11, 10 · 11. Każda jest dwa razy.','Policzyłaś wszystkie 6 ścian?'],r:'Nowa bryła: 6 × 10 × 11.\nP = 2 · (6 · 10 + 6 · 11 + 10 · 11)\nP = 2 · (60 + 66 + 110) = 2 · 236 = 472.'},
+  {s:'maj 2025, zad. 17',q:'Andrzej, Basia i Marek zbierają plakaty. Andrzej ma o 28 plakatów więcej od Basi, a Marek ma ich 3 razy mniej od Basi. Andrzej i Marek mają razem 2 razy więcej plakatów niż Basia. Ile plakatów ma każde z nich?',
+   h:['Do kogo porównujemy? Wszystko odnosi się do Basi. Kto ma najmniej?','Marek: x. Basia ma 3 razy więcej: 3x. Andrzej: 3x + 28.','Andrzej + Marek = 2 · Basia, czyli 3x + 28 + x = 6x.','Sprawdź każde zdanie z zadania na swoich liczbach.'],r:'Marek: x, Basia: 3x, Andrzej: 3x + 28.\n3x + 28 + x = 2 · 3x\n28 = 2x, x = 14\nMarek 14, Basia 42, Andrzej 70.'}],
+ [{s:'czerwiec 2025, zad. 11',q:'Kasia jest 3 razy starsza od Ani. Ola jest o 2 lata starsza od Kasi. Wiek Ani to x. Zapisz wyrażeniem łączny wiek Kasi, Ani i Oli.',
+   h:['Od kogo zacząć? Od osoby, której wiek to x.','Zrób trzy linijki: Ania: x, Kasia: …, Ola: …','Dodaj trzy linijki. Najpierw x-y, potem liczby.','Wstaw x = 5 lat i sprawdź na zwykłych liczbach.'],r:'Ania: x\nKasia: 3x\nOla: 3x + 2\nRazem: x + 3x + 3x + 2 = 7x + 2.'},
+  {s:'maj 2025, zad. 15',q:'Trzy krawędzie wychodzące z jednego wierzchołka prostopadłościanu mają długości 5, 6 i 7. Oblicz pole powierzchni całkowitej tego prostopadłościanu.',
+   h:['Pytają o pole powierzchni czy o objętość?','Narysuj prostopadłościan. Podpisz krawędzie 5, 6, 7.','Trzy różne ściany: 5 · 6, 5 · 7, 6 · 7. Każda jest dwa razy.','Ile ścian ma prostopadłościan? Czy policzyłaś wszystkie?'],r:'P = 2 · (5 · 6 + 5 · 7 + 6 · 7)\nP = 2 · (30 + 35 + 42) = 2 · 107 = 214.'},
+  {s:'czerwiec 2025, zad. 18',q:'Kuba i Paweł wyruszyli o 8:44 ze szkoły na basen tą samą trasą o długości 7,5 km. Kuba pojechał skuterem i był na miejscu o 9:06. Paweł jechał rowerem elektrycznym z prędkością 18 km/h. Który z chłopców przejechał trasę w krótszym czasie?',
+   h:['Co porównujemy: prędkość, drogę czy czas?','Tabelka: Kuba – czas od 8:44 do 9:06. Paweł – droga 7,5 km, prędkość 18 km/h, czas = ?','Paweł: t = 7,5 : 18 godziny. Zamień na minuty (razy 60).','W 10 minut Paweł przejeżdża 3 km. Czy Twój wynik do tego pasuje?'],r:'Kuba: od 8:44 do 9:06 = 22 min.\nPaweł: 7,5 : 18 · 60 = 25 min.\nKrócej jechał Kuba.'},
+  {s:'maj 2025, zad. 18',img:'e8/z251-18.png',q:'W trapezie ABCD kąt ABC ma 48°. Odcinek EC dzieli trapez na równoległobok AECD i trójkąt EBC, w którym kąt BCE ma 57°. Oblicz miary kątów DAB, BCD i CDA.',
+   h:['Szukasz trzech kątów. Zaznacz je na rysunku kolorem.','Przerysuj trapez. Wpisz 48° i 57°. Zacznij od trójkąta EBC.','Kąt BEC = 180° − 48° − 57°. W równoległoboku AECD kąt DAB jest równy kątowi BEC.','Suma czterech kątów trapezu to 360°. Zgadza się?'],r:'Kąt BEC = 180° − 48° − 57° = 75°.\nKąt DAB = 75° (AD ∥ EC).\nKąt CDA = 180° − 75° = 105°.\nKąt BCD = 180° − 48° = 132°.'}],
+ [{s:'maj 2025, zad. 1',img:'e8/z251-1.png',q:'Deskorolka kosztuje 180 zł. Diagram pokazuje, ile Aldona odłożyła w czterech miesiącach.\n1) Jaki procent ceny deskorolki odłożyła w styczniu i lutym łącznie?\n2) O ile procent więcej odłożyła w marcu niż w styczniu?',
+   h:['Odczytaj z diagramu kwoty: styczeń, luty, marzec.','Zapisz dwa ułamki. W pierwszym na dole jest 180, w drugim kwota ze stycznia.','1) (50 + 40) : 180. 2) O ile złotych więcej w marcu? Podziel przez kwotę ze stycznia.','Połowa ze 180 zł to 90 zł. Pasuje do Twojego wyniku?'],r:'1) 50 + 40 = 90 zł, 90 : 180 = 50%.\n2) 60 − 50 = 10 zł, 10 : 50 = 20%.'},
+  {s:'czerwiec 2025, zad. 13',q:'Pole powierzchni całkowitej sześcianu jest równe 150 cm². Oblicz objętość tego sześcianu.',
+   h:['Co znasz: pole czy objętość? Czego brakuje, żeby policzyć objętość?','Sześcian ma 6 jednakowych ścian. Narysuj jedną z nich i podpisz bok a.','Pole jednej ściany: 150 : 6. Ile ma krawędź a? Objętość to a · a · a.','Policz pole wszystkich ścian dla swojej krawędzi. Wychodzi 150?'],r:'Jedna ściana: 150 : 6 = 25 cm².\nKrawędź: a = 5 cm.\nV = 5 · 5 · 5 = 125 cm³.'},
+  {s:'styczeń 2026, zad. 17',img:'e8/z261-17.png',q:'Kierowca pokonał trzy odcinki drogi (I, II, III). Po każdym robił postój. Wykres pokazuje, ile kilometrów przejechał od początku podróży. Oblicz prędkość na II odcinku w km/h.',
+   h:['Gdzie na wykresie zaczyna się i kończy II odcinek? Poziome kreski to postoje.','Zapisz: początek – czas i droga, koniec – czas i droga.','Droga: 200 − 120. Czas: 180 − 105 minut. Zamień czas na godziny.','Czy wynik to normalna prędkość samochodu?'],r:'Droga: 200 − 120 = 80 km.\nCzas: 180 − 105 = 75 min = 1,25 h.\nv = 80 : 1,25 = 64 km/h.'},
+  {s:'czerwiec 2025, zad. 20',q:'Obwód trójkąta równoramiennego jest równy 36 cm. Ramię jest o 3 cm dłuższe od podstawy. Oblicz pole tego trójkąta.',
+   h:['Pytają o pole. Do pola potrzebna jest podstawa i …','Narysuj trójkąt. Podstawa: x, ramiona: x + 3. Dorysuj wysokość.','x + 2(x + 3) = 36. Potem wysokość z Pitagorasa: połowa podstawy i ramię.','Dodaj trzy boki. Wychodzi 36 cm?'],r:'x + x + 3 + x + 3 = 36, więc 3x = 30, x = 10.\nPodstawa 10, ramiona po 13.\nh² = 13² − 5² = 169 − 25 = 144, h = 12.\nP = 10 · 12 : 2 = 60 cm².'}],
+ [{s:'maj 2025, zad. 6',q:'W pudełku są tylko piłki białe, fioletowe i czarne. Białych jest 4 razy więcej niż fioletowych i o 3 mniej niż czarnych. Fioletowych jest x. Zapisz wyrażeniem liczbę wszystkich piłek.',
+   h:['Uwaga na „o 3 mniej niż czarnych”. Których jest więcej: białych czy czarnych?','Trzy linijki: fioletowe x, białe …, czarne …','Dodaj wszystkie x-y, potem liczby.','Wstaw x = 2. Czy białych jest o 3 mniej niż czarnych?'],r:'Fioletowe: x\nBiałe: 4x\nCzarne: 4x + 3\nRazem: 9x + 3.'},
+  {s:'maj 2025, zad. 13',img:'e8/z251-13.png',q:'Trapez ABCD podzielono na kwadrat AEGD, trójkąt EFG i romb FBCG. Długości boków trójkąta są na rysunku. Oblicz obwód trapezu ABCD.',
+   h:['Które odcinki tworzą obwód? Obrysuj je palcem.','Podpisz na rysunku wszystkie boki kwadratu i wszystkie boki rombu.','Kwadrat ma bok 6, romb ma bok 10. Dolna podstawa: 6 + 8 + 10.','Czy nie dodałaś odcinków ze środka (EG, GF)?'],r:'Kwadrat: bok 6. Romb: bok 10.\nAB = 6 + 8 + 10 = 24\nBC = 10, CD = 10 + 6 = 16, DA = 6\nObwód: 24 + 10 + 16 + 6 = 56.'},
+  {s:'maj 2025, zad. 19',q:'Mała tablica narysowana w skali 1:20 jest kwadratem o boku 3 cm. Duża tablica ma w rzeczywistości wymiary 240 cm i 90 cm. Ile razy pole dużej tablicy jest większe od pola małej tablicy?',
+   h:['Które wymiary są z rysunku, a które prawdziwe?','Skala 1:20 – 1 cm na rysunku to 20 cm naprawdę. Narysuj obie tablice z prawdziwymi wymiarami.','Mała ma bok 3 · 20. Policz oba pola i podziel większe przez mniejsze.','Czy obie tablice masz w tych samych jednostkach?'],r:'Mała: 3 · 20 = 60 cm, pole 60 · 60 = 3600 cm².\nDuża: 240 · 90 = 21 600 cm².\n21 600 : 3600 = 6 razy.'},
+  {s:'styczeń 2026, zad. 18',q:'Graniastosłup prawidłowy czworokątny ma objętość 567 cm³ i wysokość 7 cm. Oblicz pole powierzchni całkowitej tego graniastosłupa.',
+   h:['„Prawidłowy czworokątny” – jaka figura jest w podstawie?','Narysuj bryłę. Podstawa to kwadrat o boku a, wysokość 7.','Pole podstawy: 567 : 7. Jaki bok ma taki kwadrat? Potem 2 podstawy i 4 ściany boczne.','Policz objętość dla swojego a. Wychodzi 567?'],r:'Pole podstawy: 567 : 7 = 81 cm², więc a = 9 cm.\nDwie podstawy: 2 · 81 = 162 cm².\nCztery ściany: 4 · 9 · 7 = 252 cm².\nRazem: 414 cm².'}],
+ [{s:'styczeń 2026, zad. 8',img:'e8/z261-8.png',q:'Odcinek KM na osi liczbowej jest podzielony na 10 równych części. Utworzono sumy:\nI. K + L + M\nII. K + L\nIII. K + M\nIV. L + M\nKtóra z nich jest liczbą podzielną przez 9?',
+   h:['Znasz dwie liczby na osi: 6 i 21. Szukasz K, L i M.','Policz, ile kresek jest od 6 do 21.','15 podziel na 5 części – to jedna kreska. Teraz znajdź K, L, M i policz sumy.','K leży na lewo od 6. Czy może być ujemne?'],r:'Jedna część: (21 − 6) : 5 = 3.\nK = −3, L = 9, M = 27.\nI: 33, II: 6, III: 24, IV: 36.\nPrzez 9 dzieli się 36, czyli IV.'},
+  {s:'czerwiec 2025, zad. 16',q:'W sklepie B cena hulajnogi to 80% ceny w sklepie A. W sklepie C cena hulajnogi to 120% ceny w sklepie B. Uzasadnij, że w sklepie C hulajnoga jest tańsza niż w sklepie A.',
+   h:['120% czego? Ceny z B, nie z A!','Oznacz cenę w A jako x. Zapisz B, a potem C.','B = 0,8x. C = 1,2 · 0,8x = …x. Porównaj z x.','Sprawdź na przykładzie: A = 100 zł. Ale w uzasadnieniu zostaw x.'],r:'A: x\nB: 0,8x\nC: 1,2 · 0,8x = 0,96x\n0,96x < x, więc w sklepie C jest taniej.'},
+  {s:'maj 2025, zad. 20',img:'e8/z251-20.png',q:'Kwadrat ABCD ma bok 15 cm. Boki AB i CD podzielono na 3 równe części, a boki AD i BC na 5 równych części. Oblicz pole czworokąta AECF.',
+   h:['Szukasz pola szarej figury. Co jest dookoła niej?','Podpisz długości: jedna część na górze to 15 : 3, jedna część z boku to 15 : 5.','Od pola kwadratu odejmij dwa białe trójkąty: ADF i ABE.','Dodaj szare pole i oba trójkąty. Wychodzi 225?'],r:'Kwadrat: 15 · 15 = 225 cm².\nTrójkąt ADF: DF = 10, pole 15 · 10 : 2 = 75 cm².\nTrójkąt ABE: BE = 6, pole 15 · 6 : 2 = 45 cm².\nAECF: 225 − 75 − 45 = 105 cm².'},
+  {s:'styczeń 2026, zad. 19',img:'e8/z261-19.png',q:'W rombie ABCD bok ma 10 cm, a przekątna BD ma 12 cm. Oblicz wysokość rombu poprowadzoną z wierzchołka D na bok AB.',
+   h:['Pole rombu można policzyć na dwa sposoby. Jakie?','Dorysuj drugą przekątną. Przecinają się w połowie pod kątem prostym.','Trójkąt: 6, ?, 10. Znajdź połowę drugiej przekątnej. Pole = e · f : 2, a potem pole = bok · wysokość.','Wysokość musi być krótsza niż bok 10 cm. Jest?'],r:'Połowa BD = 6. Połowa AC: 10² − 6² = 64, czyli 8.\nAC = 16 cm.\nPole: 12 · 16 : 2 = 96 cm².\nh = 96 : 10 = 9,6 cm.'}],
+ [{s:'czerwiec 2025, zad. 6',q:'W pudełku jest 18 kart. Na każdej jest jedna figura:\n• 5 kart: trójkąt równoboczny o boku 6 cm\n• 4 karty: kwadrat o boku 7 cm\n• 9 kart: pięciokąt foremny o boku 2 cm\nLosujemy jedną kartę. Oblicz prawdopodobieństwo, że będzie na niej:\n1) kwadrat\n2) figura o obwodzie mniejszym od 18 cm',
+   h:['Pytania są dwa. Ile jest wszystkich kart?','Zrób tabelkę: figura, ile kart, obwód.','1) liczba kwadratów : 18. 2) Które figury mają obwód MNIEJSZY niż 18? Równy się nie liczy.','Prawdopodobieństwo to liczba od 0 do 1. Skróciłaś ułamki?'],r:'Obwody: trójkąt 18, kwadrat 28, pięciokąt 10 cm.\n1) 4/18 = 2/9\n2) tylko pięciokąty: 9/18 = ½.'},
+  {s:'maj 2025, zad. 16',q:'Liczbę 7/15 zapisano jako sumę trzech ułamków zwykłych. Jeden z nich to 1/5, a drugi 1/6. Uzasadnij, że trzeci ułamek można zapisać tak, że licznik jest równy 1, a mianownik jest liczbą całkowitą dodatnią.',
+   h:['Czego brakuje? 7/15 = 1/5 + 1/6 + ?','Zapisz działanie: 7/15 − 1/5 − 1/6.','Wspólny mianownik to 30. Odejmij i skróć.','Dodaj trzy ułamki. Wychodzi 7/15?'],r:'7/15 − 1/5 − 1/6 = 14/30 − 6/30 − 5/30\n= 3/30 = 1/10.\nLicznik 1, mianownik 10 – zgadza się.'},
+  {s:'maj 2025, zad. 21',img:'e8/z251-21.png',q:'W ostrosłupie prawidłowym czworokątnym wysokość ściany bocznej poprowadzona do krawędzi podstawy ma 12 cm. Pole jednej ściany bocznej jest równe 108 cm². Oblicz sumę długości wszystkich krawędzi.',
+   h:['Ile krawędzi ma ten ostrosłup? Policz: w podstawie i bocznych.','Narysuj osobno jedną ścianę boczną – trójkąt z wysokością 12.','Podstawa trójkąta: 108 · 2 : 12. Potem Pitagoras: 12 i połowa podstawy.','Krawędź boczna musi być dłuższa niż 12 cm. Jest?'],r:'Krawędź podstawy: 108 · 2 : 12 = 18 cm.\nKrawędź boczna: 9² + 12² = 81 + 144 = 225, czyli 15 cm.\nSuma: 4 · 18 + 4 · 15 = 132 cm.'},
+  {s:'styczeń 2026, zad. 20',img:'e8/z261-20.png',q:'Przekątna BD czworokąta ABCD ma długość √18. Dzieli go na dwa trójkąty prostokątne równoramienne, jak na rysunku. Oblicz obwód czworokąta ABCD.',
+   h:['W którym trójkącie BD jest najdłuższym bokiem, a w którym nie?','Narysuj oba trójkąty osobno. Podpisz równe boki.','Trójkąt ABD: a² + a² = 18. Trójkąt BCD: boki √18 i √18, szukasz BC.','Dodałaś tylko 4 boki? BD jest w środku, więc się nie liczy.'],r:'ABD: 2a² = 18, a = 3, więc AB = AD = 3.\nBCD: CD = BD = √18 = 3√2, BC² = 18 + 18 = 36, BC = 6.\nObwód: 3 + 3 + 3√2 + 6 = 12 + 3√2.'}],
+ [{s:'maj 2026, zad. 15',from:['m26c',0],h:['Ile jest kartek razem? Których kolorów szukasz?','Wszystko porównujemy do czerwonych: x. Niebieskie: 1,5x. Zielone: x − 10. Białe: 37.','Ułóż równanie: suma czterech kolorów = 160.','Dodaj cztery liczby. Wychodzi 160? Pytali o niebieskie, nie o czerwone.']},
+  {s:'maj 2026, zad. 16',from:['m26c',1],h:['Znasz drogę i czas tylko dla pierwszego odcinka. Co jest takie samo na drugim?','Narysuj trasę: Polanka – 48 km – Jodłowo – ? km – Dębina.','W 40 min jedzie 48 km. Ile w 20 min? Ile w 60 min? Porównaj z drugim odcinkiem.','Napisałaś zdanie z wnioskiem? „Uzasadnij” bez wniosku to nie wszystko.']},
+  {s:'maj 2026, zad. 17',from:['m26c',2],h:['Pytają o procent wszystkich uczestników. Czego brakuje w danych?','Przerysuj tabelkę i dopisz wiersz „razem”.','Policz chłopców. Dziewcząt jest o 8 więcej. Ile dziewcząt było w tenisie?','Procent = tenis : wszyscy. Czy na dole ułamka są wszyscy?']},
+  {s:'czerwiec 2025, zad. 21',q:'Ostrosłup prawidłowy czworokątny ma krawędź podstawy 3,5 cm. Jego wysokość jest o 8 cm mniejsza od obwodu podstawy. Oblicz objętość tego ostrosłupa.',
+   h:['Do objętości potrzebujesz pola podstawy i wysokości. Co już masz?','Podstawa to kwadrat o boku 3,5. Zapisz: obwód, wysokość, pole.','Obwód: 4 · 3,5. Wysokość: obwód − 8. Objętość: ⅓ · pole · wysokość.','Pamiętałaś o ⅓? Jednostka to cm³.'],r:'Obwód: 4 · 3,5 = 14 cm.\nWysokość: 14 − 8 = 6 cm.\nPole podstawy: 3,5 · 3,5 = 12,25 cm².\nV = ⅓ · 12,25 · 6 = 24,5 cm³.'}],
+ [{s:'maj 2026, zad. 18',from:['m26d',0],h:['Jaka figura jest podstawą ostrosłupa? Co jest jego wysokością?','Obrysuj na rysunku trójkąt ACD. Wysokość to DS, czyli połowa krawędzi.','Zapisz obie objętości z literą a. Ostrosłup: ⅓ · pole podstawy · wysokość.','Pytanie „ile razy” – podziel większą objętość przez mniejszą.']},
+  {s:'maj 2026, zad. 19',from:['m26d',1],h:['Opakowań nie da się kupić „po kawałku”. Co to zmienia?','Narysuj trapez i podpisz: 18, 12 i 9.','Pole trapezu, potem podziel przez 25. Zaokrąglij w górę.','Czy nasion wystarczy na cały ogródek? Wynik w złotych.']},
+  {s:'maj 2026, zad. 20',from:['m26d',2],h:['Które boki tworzą obwód równoległoboku? Pokaż je na rysunku 2.','Trójkąt jest prostokątny i równoramienny. Podpisz jego krótkie boki.','Ukośny bok policz z Pitagorasa: 3² + 3². Potem dodaj cztery boki.','Ukośny bok musi być dłuższy niż 3. Jest?']},
+  {s:'czerwiec 2025, zad. 19',img:'e8/z252-19.png',q:'Odcinki KM i PS są podzielone na 9 równych części. Na pierwszej osi zaznaczono 0, 5 i x, a na drugiej 0, y i 18. Oblicz iloczyn x · y.',
+   h:['Szukasz dwóch liczb: x i y. Każda jest na innej osi.','Policz, ile części jest od 0 do 5, a ile od 0 do y.','Ile ma jedna część na każdej osi? Pomnóż przez liczbę części.','x jest na końcu osi, więc musi być dużo większy niż 5. Jest?'],r:'Oś 1: 2 części to 5, więc jedna to 2,5. x = 9 · 2,5 = 22,5.\nOś 2: 9 części to 18, więc jedna to 2. y = 3 · 2 = 6.\nx · y = 22,5 · 6 = 135.'}]
+];
+MZ.forEach(S=>S.forEach(z=>{if(!z.from)return;const q=E8M_TOPICS.find(t=>t.id===z.from[0]).qs[z.from[1]];z.q=q.q.replace(/ Zapisz obliczenia\./,'');z.img=q.img;z.r=q.e;}));
+const mzS=()=>{const s=e8Load();if(!s.mt||typeof s.mt!=='object')s.mt={};if(!s.mt.sets)s.mt.sets={};return s;};
+const mzNext=()=>{const m=mzS().mt;if(m.cur&&MZ[m.cur.i])return m.cur.i;const i=MZ.findIndex((_,n)=>!m.sets[n]);if(i>=0)return i;
+  /* wszystkie zrobione – od najdawniej robionego */return Object.keys(m.sets).filter(k=>MZ[k]).sort((a,b)=>m.sets[a].d<m.sets[b].d?-1:1).map(Number)[0]||0;};
+const mzDone=()=>Object.keys(mzS().mt.sets).filter(k=>MZ[k]).length;
+const mzMode=k=>MZ_MODE[Math.min(k,2)];
+function mzCard(){const m=mzS().mt,i=mzNext(),c=m.cur;
+  return h('button',{class:'tool e8calm',type:'button',onclick:()=>mzIntro()},h('span',{class:'e8i','aria-hidden':'true'},'👨‍👧'),
+    h('span',{},h('span',{class:'label'},'Matma z tatą · '+mzDone()+' z '+MZ.length+' zestawów'),h('h3',{},c?'Dokończcie zestaw '+(i+1):'Zestaw '+(i+1)+' · 4 zadania'),h('span',{class:'e8d'},c?'Zostały '+(4-c.k)+' z 4 zadań':'ok. 25 min · kartka, długopis i tata')),
+    h('span',{class:'e8go','aria-hidden':'true'},'›'));}
+function mzIntro(){e8Stop();useSubject('e8m');R=null;const m=mzS().mt,i=mzNext(),c=m.cur;const x=btn('x','×',e8Home);x.setAttribute('aria-label','Wróć');
+  const done=Object.keys(m.sets).map(Number).filter(k=>MZ[k]).sort((a,b)=>a-b);
+  screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Matma z tatą'),h('span')),
+    h('h2',{class:'mzh'},'Zestaw '+(i+1)+(c?' – zadanie '+(c.k+1)+' z 4':'')),
+    h('p',{},'4 zadania z różnych egzaminów. Przy każdym te same 4 kroki. Gwiazdka jest za każdy krok, nie za dobry wynik.'),
+    h('ol',{class:'mzl'},MZ_STEPS.map(s=>h('li',{},s[0]))),
+    h('div',{class:'mzw'},h('b',{},'Kto prowadzi?'),...[['Zadanie 1',0],['Zadanie 2',1],['Zadania 3 i 4',2]].map(([a,k])=>h('span',{},a+': '+MZ_MODE[k][0]))),
+    btn('next',c?'Gramy dalej →':'Zaczynamy →',()=>mzStart(i)),
+    done.length?h('details',{class:'rmore'},h('summary',{},'Zrobione zestawy ('+done.length+')'),h('div',{class:'e8sec'},done.map(k=>h('button',{class:'e8row done',type:'button',onclick:()=>mzReview(k)},h('span',{class:'e8i','aria-hidden':'true'},'✓'),h('span',{class:'e8n'},h('b',{},'Zestaw '+(k+1)),h('small',{},dayLabel(m.sets[k].d))),h('span',{class:'e8p'},'⭐ '+m.sets[k].st))))):null));}
+function mzReview(i){const x=btn('x','×',mzIntro);x.setAttribute('aria-label','Wróć');
+  screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Matma z tatą · zestaw '+(i+1)),h('span')),
+    h('div',{class:'e8res'},MZ[i].map((z,n)=>h('details',{class:'e8r'},h('summary',{},h('b',{},(n+1)+'. '),z.q.split('\n')[0]),h('p',{class:'mzq'},z.q),z.img?h('img',{class:'qimg',src:z.img,alt:'Rysunek do zadania'}):null,h('div',{class:'mzr'},z.r)))),
+    btn('next','← Wróć',mzIntro)));}
+function mzStart(i){const s=mzS(),c=s.mt.cur&&s.mt.cur.i===i?s.mt.cur:{i,k:0,s:0,st:0,m:[]};useSubject('e8m');
+  R={tid:'mzt',mzt:c,exam:true,total:4,done:c.k,queue:[],seen:new Set(),missed:[]};
+  const L=c.logId&&tLoad().s.find(x=>x.id===c.logId),now=Date.now();
+  if(L&&!L.fin){if(L.d!==dayKey(now)){L.d=dayKey(now);L.st=now;}R.log=L;}
+  else{R.log={id:now,d:dayKey(now),st:now,en:now,act:0,subj:'e8m',kind:'mzt',mzt:1,name:'Matma z tatą · zestaw '+(i+1),n:4,ans:0,ok:0,fin:false};c.logId=now;}
+  R.lastT=now;R.paused=false;tPut();s.mt.cur=c;e8Put(s);if(c.s>4)return mzEnd();mzTask();}
+function mzPut(){const s=mzS();s.mt.cur=R.mzt;e8Put(s);tTick();}
+function mzLeave(){const c=R.mzt;if(c.s>4&&c.k<3){c.k++;c.s=0;}mzPut();R=null;mzIntro();}
+function mzTask(){const c=R.mzt,z=MZ[c.i][c.k],M=mzMode(c.k),x=btn('x','×',mzLeave);x.setAttribute('aria-label','Zapisz i wyjdź');
+  const bar=h('div',{class:'bar'},h('i',{style:`width:${(c.k*5+c.s)/20*100}%;background:var(--a)`}));
+  const box=h('div',{class:'mzsteps'});
+  const star=()=>{c.st++;sGood(Math.min(5,c.s+1));};
+  function draw(){bar.firstChild.style.width=(c.k*5+c.s)/20*100+'%';cnt.textContent='⭐ '+c.st;
+    box.replaceChildren(...MZ_STEPS.map((s,n)=>{
+      if(n<c.s)return h('div',{class:'mzs ok'},h('span',{class:'mzn'},'⭐'),h('b',{},s[0]));
+      if(n>c.s)return h('div',{class:'mzs off'},h('span',{class:'mzn'},String(n+1)),h('b',{},s[0]));
+      let lv=0;const hb=h('div',{class:'mzhint',role:'status',hidden:''});
+      const help=btn('ghost','Utknęłam',()=>{lv++;hb.hidden=false;if(lv===1){hb.replaceChildren(h('b',{},'💡 Podpowiedź'),h('p',{},z.h[n]));help.textContent='Dalej nie wiem';}
+        else{hb.append(h('p',{},h('b',{},'👨 Teraz zapytaj tatę. '),'Powiedz: „Rozumiem do momentu, gdy…”'));help.remove();}});
+      return h('div',{class:'mzs now'},h('span',{class:'mzn'},String(n+1)),h('div',{},h('b',{},s[0]),h('p',{},s[1]),hb,h('div',{class:'mzb'},btn('next','Zrobione ⭐',()=>{star();c.s++;mzPut();draw();}),help)));}),
+      c.s>=4?h('div',{class:'mzs now sol'},h('div',{},h('b',{},'Rozwiązanie'),h('div',{class:'mzr'},z.r),h('p',{},'Porównajcie z kartką.'),
+        h('div',{class:'mzb'},btn('next','Wynik się zgadza ⭐',()=>fin(0)),btn('ghost','Znaleźliśmy błąd ⭐',()=>fin(1))))):'');
+    if(c.s>0){const n=box.querySelector('.now');if(n){const r=n.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)n.scrollIntoView({block:r.height>innerHeight-80?'start':'end',behavior:'smooth'});}}}
+  function fin(err){star();c.m.push(err);
+    const last=c.k>=3,go=()=>{c.k++;c.s=0;R.done=c.k;if(c.k>=4)return mzEnd();mzPut();mzTask();};
+    c.s=5;bar.firstChild.style.width=(c.k*5+5)/20*100+'%';cnt.textContent='⭐ '+c.st;
+    /* zapis od razu na następne zadanie – wyjście w tym miejscu niczego nie cofa */
+    {const s=mzS();s.mt.cur=last?c:Object.assign({},c,{k:c.k+1,s:0});e8Put(s);tTick();}
+    box.replaceChildren(h('div',{class:'mzs now sol'},h('div',{},h('b',{},err?'Znaleziony błąd to dobra robota!':'Super, zgadza się!'),
+      h('p',{},err?'Pokażcie palcem linijkę, w której się zgubiło, i poprawcie ją innym kolorem.':'Powiedz tacie jednym zdaniem: jak to zrobiłaś?'),
+      h('div',{class:'mzr'},z.r),h('div',{class:'mzb'},btn('next',last?'Zobacz gwiazdki →':'Następne zadanie →',go)))));
+    box.scrollIntoView({block:'center',behavior:'smooth'});}
+  const cnt=h('span',{class:'count'},'');
+  screen(h('div',{},h('div',{class:'top'},x,bar,cnt),
+    h('div',{class:'mzw'},h('b',{},'Zadanie '+(c.k+1)+' z 4 · '+M[0]),h('span',{},M[1]),h('span',{class:'mzd'},'👨 '+M[2])),
+    h('h2',{class:'q pre mzq'},z.q),z.img?h('img',{class:'qimg',src:z.img,alt:'Rysunek do zadania'}):null,
+    box,h('p',{class:'hint'},'CKE, '+z.s)));
+  draw();}
+function mzEnd(){const c=R.mzt,s=mzS(),o=s.mt.sets[c.i]||{};s.mt.sets[c.i]={d:dayKey(Date.now()),st:c.st,n:(o.n||0)+1};delete s.mt.cur;e8Put(s);
+  const err=c.m.filter(Boolean).length,info=(R.log.ans=R.log.ok=4,e8Fin(100,4));R=null;
+  screen(h('div',{class:'result'},starRow(3,'big-stars'),h('h2',{},'Zestaw '+(c.i+1)+' zrobiony!'),h('p',{},'Zebraliście '+c.st+' z 20 gwiazdek za kroki.'),
+    err?h('p',{class:'rsmall'},'Znalezione błędy: '+err+'. Kto znajduje błędy, ten się uczy.'):null,info,
+    h('div',{class:'mzw'},h('b',{},'Na koniec, na głos'),h('span',{},'Haniu: który krok poszedł Ci dziś najlepiej?'),h('span',{},'Tato: powiedz jedną rzecz, którą Hania zrobiła sama.')),
+    h('div',{class:'btns'},btn('next','Gotowe',hub),btn('ghost','🎓 Egzamin 8',e8Home))));
+  celebrate(3);}
 /* ---------- MATEMATYKA – Przekątna kwadratu, wysokość i pole trójkąta równobocznego (17.12.2026, v86). Kartkówka pt. 18.12.2026.
    Źródło: „Matematyka z plusem 8” (GWO), rozdz. 4 s. 93–96 (zdjęcia: /mnt/project-files/matematyka/podrecznik/strony/str-093…096.jpg).
    Przedmiot kwt, klucz matematyka-kwadrat-trojkat-v1. Tematy kdk, kwh, kwp, kmx. Pole k = klucz lekcji. Nowe zadania TYLKO na końcu tematu.
@@ -7400,7 +8028,7 @@ const SUBJECTS={
 let SUBJ,TOPICS,TOPIC,ALL,BYID,LESSONS,CARDS;
 function useSubject(id){if(id==='lat')latApply();SUBJ=SUBJECTS[id];TOPICS=SUBJ.topics;TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));BYID=Object.fromEntries(TOPICS.flatMap(t=>t.qs).map(q=>[q.id,q]));
   /* v90: w Egzaminie 8 trening tylko z sesji, których próba jest już zrobiona (żeby próby były miarodajne) */
-  if(SUBJ.e8){const d=e8Load().diag;TOPICS=TOPICS.filter(t=>d[t.id]);}ALL=TOPICS.flatMap(t=>t.qs);LESSONS=SUBJ.lessons;CARDS=SUBJ.cards;store=loadStore(SUBJ.key);}
+  if(SUBJ.e8){const d=e8Load().diag;TOPICS=TOPICS.filter(t=>d[t.id]&&!t.tw);}ALL=TOPICS.flatMap(t=>t.qs);LESSONS=SUBJ.lessons;CARDS=SUBJ.cards;store=loadStore(SUBJ.key);}
 const PRAISE=['Świetnie!','Tak jest!','Brawo!','Dokładnie tak!','Super!','Idealnie!','Masz to!'];
 
 /* ---------- storage (best effort) ---------- */
@@ -7731,6 +8359,7 @@ function planBox(){const WDS=['nd','pon','wt','śr','czw','pt','sob'],P=planStat
     dn?h('small',{},'✓ Zrobione punkty planu: '+dn+' z '+P.items.length):null];}
 /* ---------- home ---------- */
 function home(){
+  if(SUBJ.id==='e8a'||SUBJ.id==='e8m')return e8Home(); /* v94: angielski i matma bez treningu na tych samych zadaniach */
   const sid=SUBJ.id,nt=SUBJ.e8?null:nextTask(sid);if(nt)useSubject(sid);
   const total=ALL.length,done=TOPICS.reduce((s,t)=>s+mastered(t.id),0),half=TOPICS.reduce((s,t)=>s+halfway(t.id),0),weak=weakList(),examN=TOPICS.length*(SUBJ.examPer||4)+2;
   const back=SUBJ.e8?btn('back','← Egzamin 8',e8Home):btn('back','← Wszystkie przedmioty',hub);
@@ -7802,7 +8431,7 @@ function tPut(){if(!R||!R.log)return;const d=tLoad();const i=d.s.findIndex(x=>x.
 function tTick(){if(!R||!R.log||R.log.fin)return;const now=Date.now();if(!R.paused)R.log.act+=Math.min(now-R.lastT,T_GAP);R.lastT=now;R.paused=false;R.log.en=now;tPut();}
 function tStart(){const now=Date.now(),t=R.tid;
   R.log={id:now,d:dayKey(now),st:now,en:now,act:0,subj:t==='mix'?'mix':SUBJ.id,kind:t==='mix'?'mix':R.exam?'exam':t==='weak'?'weak':t.startsWith('k:')?'k':'topic',
-    name:R.diag?'Egzamin 8 · '+TOPIC[R.diag].name:R.sheet?'Arkusz egzaminacyjny':R.exam?SUBJ.examName+(R.part?' · część '+R.part:''):t==='mix'?'Powtórka 5 minut':t==='weak'?'Słabe punkty':t.startsWith('k:')?LESSONS[t.slice(2)].name:TOPIC[t].name,n:R.total,ans:0,ok:0,qn:0,fin:false};
+    name:R.diag?'Egzamin 8 · '+e8Nm(TOPIC[R.diag]):R.sheet?'Arkusz egzaminacyjny':R.exam?SUBJ.examName+(R.part?' · część '+R.part:''):t==='mix'?'Powtórka 5 minut':t==='weak'?'Słabe punkty':t.startsWith('k:')?LESSONS[t.slice(2)].name:TOPIC[t].name,n:R.total,ans:0,ok:0,qn:0,fin:false};if(t==='atw')R.log.tw=1;
   R.lastT=now;R.paused=false;tPut();}
 document.addEventListener('visibilitychange',()=>{if(!R||!R.log||R.log.fin)return;if(document.hidden){tTick();R.paused=true;R.hidAt=Date.now();R.log.away=(R.log.away||0)+1;tPut();}else{if(R.hidAt){R.qHid=(R.qHid||0)+Date.now()-R.hidAt;R.hidAt=0;}R.lastT=Date.now();R.paused=false;}});
 /* focus: time per question. Over the limit = "zawieszenie" (stuck), below FAST = guess */
@@ -7969,7 +8598,7 @@ function pdMatch(m,x){if(!m.s||x.subj!==m.s)return false;if(m.t==='pick')return 
   if(m.t==='weak'){const S=SUBJECTS[m.s],L=S&&S.lessons[m.c],tp=pdTopicOf(m.s,m.c);return x.kind==='weak'||(x.kind==='k'&&!!L&&x.name===L.name)||(x.kind==='topic'&&!!tp&&x.name===tp.name);}
   return true;}
 function pdState2(k,rec,man){const m=rec.m.map(x=>Object.assign({},x,{cnt:0,res:[],fail:null,done:false})),asg={},l=pdIdx().by[k]||[],s1=m[0].s;
-  l.forEach(x=>{if(!pdRound(x))return;const p=sesPct(x),e8=/^e8/.test(x.subj||'');let i;
+  l.forEach(x=>{if(!pdRound(x))return;const p=sesPct(x),e8=/^e8/.test(x.subj||'')&&!x.tw;let i;
     if(e8){i=m.findIndex(y=>y.t==='pick'&&!y.done);if(i<0)i=m.findIndex(y=>!y.done);}
     else i=m.findIndex(y=>!y.done&&(y.t==='pick'||(y.t==='mix'?x.kind==='mix'||x.subj!==s1:x.subj===y.s)));
     if(i<0)return;const mm=m[i];mm.res.push(p);mm.cnt=e8?mm.need:Math.min(mm.need,mm.cnt+(x.kind==='exam'&&x.n>=16?2:1));if(e8){mm.e8=1;mm.s=x.subj;}
@@ -7983,7 +8612,7 @@ function pdState(k){k=k||dayKey(Date.now());const rec=pdRec(k),man=pdManual(k);
   const m=rec.m.map(x=>Object.assign({},x,{cnt:0,res:[],fail:null,done:false})),asg={};
   (pdIdx().by[k]||[]).forEach(x=>{if(!pdRound(x))return;const p=sesPct(x);
     /* v85: sesja „Egzamin 8” (każdy wynik) zalicza całą misję z wyboru – także przed misjami 1 i 2 */
-    if(/^e8/.test(x.subj||'')){const i=m.findIndex(mm=>mm.t==='pick'&&!mm.done);if(i>=0){const mm=m[i];mm.s=x.subj;mm.e8=1;mm.cnt=mm.need;mm.res.push(p);mm.done=true;asg[x.id]={i,ok:true,p,e8:1};}return;}
+    if(/^e8/.test(x.subj||'')&&!x.tw){const i=m.findIndex(mm=>mm.t==='pick'&&!mm.done);if(i>=0){const mm=m[i];mm.s=x.subj;mm.e8=1;mm.cnt=mm.need;mm.res.push(p);mm.done=true;asg[x.id]={i,ok:true,p,e8:1};}return;}
     for(let i=0;i<m.length;i++){const mm=m[i];if(mm.done||(mm.t==='pick'&&!pdOpen(m,i))||!pdMatch(mm,x))continue;
       if(p>=PD_PASS){mm.cnt++;mm.res.push(p);mm.fail=null;if(mm.cnt>=mm.need)mm.done=true;asg[x.id]={i,ok:true,p};}else{mm.fail=p;asg[x.id]={i,ok:false,p};}
       break;}});
@@ -8056,19 +8685,19 @@ function pdLines(s){return s.m.map((m,i)=>{const L=pdLabel(m);return (m.done?'�
 const RS_KEY='runda-v1';
 function rsSave(withCur){if(!R||!R.log||R.log.fin||!SUBJ||R.done>=R.total)return;
   const q=(withCur&&R.cur?[R.cur]:[]).concat(R.queue).filter(x=>x._s||BYID[x.id]).map(qk);if(!q.length)return;
-  const v={subj:SUBJ.id,tid:R.tid,mix:!!R.mix,part:R.part||0,exam:!!R.exam,sheet:!!R.sheet,q,done:R.done,total:R.total,first:R.first,mistakes:R.mistakes,pts:R.pts||0,max:R.max,qp:R.qp||null,readCtx:R.readCtx||null,
+  const v={subj:SUBJ.id,tid:R.tid,mix:!!R.mix,part:R.part||0,exam:!!R.exam,sheet:!!R.sheet,q,done:R.done,total:R.total,first:R.first,mistakes:R.mistakes,pts:R.pts||0,max:R.max,qp:R.qp||null,ans:R.ans||null,readCtx:R.readCtx||null,
     missed:R.missed.map(qk),seen:[...R.seen],newWeak:R.newWeak,cleared:R.cleared,twins:R.twins,rk:R.rk?{extra:R.rk.extra,cap:R.rk.cap,resc:R.rk.resc,bad:R.rk.bad,rep:[...R.rk.rep],hs:[...R.rk.hs],easy:[...R.rk.easy]}:null,logId:R.log.id,at:Date.now()};
   try{localStorage.setItem(RS_KEY,JSON.stringify(v));}catch(e){}}
 function rsLoad(){try{const v=JSON.parse(localStorage.getItem(RS_KEY));if(v&&v.subj&&SUBJECTS[v.subj]&&Array.isArray(v.q)&&v.q.length&&Date.now()-v.at<3*864e5&&v.total>v.done)return v;}catch(e){}return null;}
 function rsClear(){try{if(localStorage.getItem(RS_KEY)&&localStorage.getItem(RS_KEY)!=='{}')localStorage.setItem(RS_KEY,'{}');}catch(e){}}
-function rsName(v){if(v.mix)return 'Powtórka 5 minut';const S=SUBJECTS[v.subj];if(String(v.tid).startsWith('diag:')){const t=S.topics.find(x=>x.id===v.tid.slice(5));return 'Egzamin 8 · '+(t?t.name:'');}if(v.sheet)return 'Arkusz egzaminacyjny';if(v.exam)return S.examName||'Sprawdzian próbny';if(v.tid==='weak')return 'Słabe punkty';
+function rsName(v){if(v.mix)return 'Powtórka 5 minut';const S=SUBJECTS[v.subj];if(String(v.tid).startsWith('diag:')){const t=S.topics.find(x=>x.id===v.tid.slice(5));return 'Egzamin 8 · '+(t?e8Nm(t):'');}if(v.sheet)return 'Arkusz egzaminacyjny';if(v.exam)return S.examName||'Sprawdzian próbny';if(v.tid==='weak')return 'Słabe punkty';
   if(String(v.tid).startsWith('k:')){const L=S.lessons[v.tid.slice(2)];return L?L.name:'Zagadnienie';}const t=S.topics.find(x=>x.id===v.tid);return t?t.name:S.title;}
 const zadTxt=n=>n===1?'zadanie':n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?'zadania':'zadań';
 function rsResume(){const v=rsLoad();if(!v)return hub();useSubject(v.subj);
   const mq=id=>{const[s,i]=String(id).split('|');return SUBJECTS[s]?mixQ(s,i):null;};
   const qs=v.q.map(id=>v.mix?mq(id):BYID[id]).filter(Boolean);if(!qs.length){rsClear();return hub();}
   R={tid:v.tid,mix:!!v.mix,part:v.part||0,exam:v.exam,sheet:v.sheet,pts:v.pts||0,max:v.max,queue:v.mix?qs:qs.map(inst),total:v.total,done:v.done,first:v.first,mistakes:v.mistakes,streak:0,
-    missed:(v.missed||[]).map(id=>v.mix?mq(id):BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};if(String(v.tid).startsWith('diag:')){R.diag=v.tid.slice(5);R.qp=v.qp||{};}if(v.readCtx)R.readCtx=v.readCtx;rkInit(v.rk);
+    missed:(v.missed||[]).map(id=>v.mix?mq(id):BYID[id]).filter(Boolean),seen:new Set(v.seen||[]),newWeak:v.newWeak||[],cleared:v.cleared||[],twins:v.twins||0,resumed:true};if(String(v.tid).startsWith('diag:')){R.diag=v.tid.slice(5);R.qp=v.qp||{};R.ans=v.ans||{};}if(v.readCtx)R.readCtx=v.readCtx;rkInit(v.rk);
   R.total=R.done+R.queue.length;
   const L=tLoad().s.find(x=>x.id===v.logId),now=Date.now();
   if(L&&!L.fin){if(L.d!==dayKey(now)){L.d=dayKey(now);L.st=now;}L.resumed=(L.resumed||0)+1;R.log=L;R.lastT=now;R.paused=false;tPut();}
@@ -8102,9 +8731,9 @@ const WD=['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
 function dayLabel(k){const[y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);const today=dayKey(Date.now()),yest=dayKey(Date.now()-864e5);
   return (k===today?'Dziś':k===yest?'Wczoraj':WD[dt.getDay()][0].toUpperCase()+WD[dt.getDay()].slice(1))+' '+pad2(d)+'.'+pad2(m);}
 const subjName=id=>id==='mix'?'Powtórka':SUBJECTS[id]?SUBJECTS[id].subject:id;
-function sessLine(x){const res=x.kind==='read'?'czytanie lektury':x.kind==='exam'&&x.fin?`wynik ${x.pct}%`:x.fin?`${x.ok}/${x.n} bezbłędnie`:`przerwana po ${x.ans} z ${x.n}`;
+function sessLine(x){const res=x.mzt?(x.fin?'zrobiony':'niedokończony'):x.kind==='read'?'czytanie lektury':x.kind==='exam'&&x.fin?`wynik ${x.pct}%`:x.fin?`${x.ok}/${x.n} bezbłędnie`:`przerwana po ${x.ans} z ${x.n}`;
   const f=x.qn!=null?' · '+x.qn+' '+(x.qn===1?'pytanie':x.qn%10>=2&&x.qn%10<=4&&(x.qn%100<10||x.qn%100>20)?'pytania':'pytań')+(x.slow?' · zawieszenia: '+x.slow:''):'';
-  return {time:new Date(x.st).toTimeString().slice(0,5),what:x.name,sub:subjName(x.subj)+' · '+(x.kind==='exam'?'sprawdzian':'runda')+' · '+res+f,res:res+f.replace(/ · /g,', '),dur:fmtDur(x.act)};}
+  return {time:new Date(x.st).toTimeString().slice(0,5),what:x.name,sub:subjName(x.subj)+' · '+(x.mzt?'z tatą':x.kind==='exam'?'sprawdzian':'runda')+' · '+res+f,res:res+f.replace(/ · /g,', '),dur:fmtDur(x.act)};}
 function tDays(n){const all=tLoad().s.filter(x=>x.act>=5000||x.ans>0),by={};
   all.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x);});
   const days=[];for(let i=n-1;i>=0;i--){const k=dayKey(Date.now()-i*864e5);const list=(by[k]||[]).sort((a,b)=>a.st-b.st);days.push({k,list,ms:list.reduce((s,x)=>s+x.act,0)});}
@@ -9044,6 +9673,149 @@ used to|kiedyś (coś robiłem)
 at all|wcale`;
 const EN_PL={},EN_PH={};
 EN_PL_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)EN_PL[l.slice(0,i)]=l.slice(i+1);});
+/* v94: słowa z zadań „błędy w nowych zdaniach” (tych, których znaczenie jest właśnie sprawdzane, tu nie ma) */
+`advertisement|ogłoszenie, reklama
+airport|lotnisko
+album|album
+already|już
+anymore|już (nie)
+around|dookoła
+author|autor, autorka
+autumn|jesień
+balloon|balon
+became|stał się
+believe|wierzyć
+birthday|urodziny
+bread|chleb
+broken|zepsuty, złamany
+brush|pędzel, szczotka
+built|zbudowany
+business|firma, interes
+café|kawiarnia
+call|dzwonić
+calm|spokojny
+came|przyszedł
+camp|obóz
+carry|nieść
+cat|kot
+change|zmieniać
+chess|szachy
+choose|wybierać
+close|blisko; zamykać
+colour|kolor
+competition|konkurs, zawody
+conversation|rozmowa
+date|randka; data
+desk|biurko
+director|reżyser
+door|drzwi
+drink|pić; napój
+drive|prowadzić auto, wieźć
+even|nawet
+everything|wszystko
+fall|spaść, upaść
+family|rodzina
+fantastic|fantastyczny
+feed|karmić
+five|pięć
+flat|mieszkanie
+fridge|lodówka
+garden|ogród
+gold|złoto
+guide|przewodnik
+guitar|gitara
+gym|siłownia
+hall|hala, sala
+hand|ręka
+hat|kapelusz, czapka
+heard|słyszał
+house|dom
+instead|zamiast
+item|rzecz, przedmiot
+job|praca
+jump|skok
+just|tylko; właśnie
+key|klucz
+kid|dziecko
+knight|rycerz
+know|wiedzieć, znać
+lesson|lekcja
+listen|słuchać
+lock|zamykać na klucz
+lot|dużo (a lot)
+made|zrobiony
+map|mapa
+market|targ
+medal|medal
+met|spotkał, poznał
+metre|metr
+milk|mleko
+million|milion
+minute|minuta
+morning|ranek
+mother|matka
+myself|sam, sama
+name|imię, nazwa
+note|notatka
+notice|ogłoszenie
+offer|oferować; oferta
+office|biuro
+old|stary
+oven|piekarnik
+packed|spakowany
+pair|para
+parcel|paczka
+pet|zwierzę domowe
+piano|pianino
+place|miejsce
+plate|talerz
+please|proszę
+price|cena
+problem|problem
+queue|kolejka
+quick|szybki
+railway|kolej
+ready|gotowy
+remember|pamiętać
+sandwich|kanapka
+sat|siedział
+saw|widział
+say|mówić
+screen|ekran
+sea|morze
+seaside|morze, wybrzeże
+shelf|półka
+ship|statek
+should|powinien
+silver|srebro; srebrny
+singer|piosenkarz, piosenkarka
+special|specjalny
+star|gwiazda
+start|zaczynać
+sugar|cukier
+suitcase|walizka
+swim|pływać
+taught|uczył
+teacher|nauczyciel, nauczycielka
+ten|dziesięć
+thanks|dzięki
+their|ich
+tiring|męczący
+title|tytuł
+touch|dotykać
+tour|wycieczka
+treasure|skarb
+try|próbować
+twice|dwa razy
+umbrella|parasol
+visitor|gość, zwiedzający
+wash|myć
+went|poszedł, pojechał
+whole|cały
+why|dlaczego
+woman|kobieta
+word|słowo
+young|młody`.split('\n').forEach(l=>{const i=l.indexOf('|'),w=l.slice(0,i);if(!EN_PL[w])EN_PL[w]=l.slice(i+1);});
 EN_PH_RAW.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0&&l.slice(0,i).includes(' '))EN_PH[l.slice(0,i)]=l.slice(i+1);});
 (()=>{try{Object.values(A10_W).flat().forEach(w=>{const k=String(w[0]).toLowerCase().replace(/'/g,'’').trim();if(!k||/[()\/]/.test(k))return;(k.includes(' ')?EN_PH:EN_PL)[k]=EN_PL[k]||w[1];});}catch(e){}})();
 (()=>{try{Object.values(A11_W).flat().forEach(w=>{const k=String(w[0]).toLowerCase().replace(/'/g,'’').trim();if(!k||/[()\/]/.test(k))return;(k.includes(' ')?EN_PH:EN_PL)[k]=EN_PL[k]||w[1];});}catch(e){}})();
@@ -9386,6 +10158,7 @@ function startRound(tid,go){
   const part=tid==='exam'&&(go===1||go===2)?go:0;
   const diag=String(tid).startsWith('diag:'),sheet=tid==='sheet'||diag,exam=tid==='exam'||sheet;let pool;
   if(diag)pool=TOPIC[tid.slice(5)].qs.slice();
+  else if(tid==='atw'){pool=twDue().slice(0,6);if(pool.length<4){const has=new Set(pool);pool=pool.concat(twAll().filter(q=>!has.has(q))).slice(0,4);}pool=shuffle(pool);}
   else if(sheet){const qs=TOPIC[SUBJ.sheet].qs,ix=q=>qs.indexOf(q);
     pool=pickFrom(qs.filter(q=>q.t!=='open'),10).sort((a,b)=>ix(a)-ix(b)).concat(pickFrom(qs.filter(q=>q.t==='open'),2).sort((a,b)=>ix(a)-ix(b)));
   }else if(exam){
@@ -9395,13 +10168,13 @@ function startRound(tid,go){
   }else if(tid==='weak'){const w=new Set(weakList());pool=shuffle(pickFrom(ALL.filter(q=>w.has(q.k)),ROUND));}
   else if(tid.startsWith('k:')){const c=tid.slice(2);pool=shuffle(pickFrom(ALL.filter(q=>q.k===c),5));}
   else pool=shuffle(pickFrom(TOPIC[tid].qs,ROUND));
-  if(!exam&&!sheet&&tid!=='weak'){const src=tid.startsWith('k:')?ALL.filter(q=>q.k===tid.slice(2)):TOPIC[tid]?TOPIC[tid].qs:[],must=src.filter(q=>q.t==='memo'||q.say);
+  if(!exam&&!sheet&&tid!=='weak'&&tid!=='atw'){const src=tid.startsWith('k:')?ALL.filter(q=>q.k===tid.slice(2)):TOPIC[tid]?TOPIC[tid].qs:[],must=src.filter(q=>q.t==='memo'||q.say);
     if(must.length){const n=Math.max(pool.length,Math.min(src.length,tid.startsWith('k:')?5:ROUND));pool=must.concat(pool.filter(q=>!must.includes(q))).slice(0,n);}}
   if(pool.some(q=>q.t==='memo'||q.say)){const rk=q=>q.t==='memo'?0:q.say?2:1;pool.sort((a,b)=>rk(a)-rk(b));}
   if(!pool.length)return home();
   store.tick=(store.tick||0)+1;
   store.last=pool.map(q=>q.id);save();
-  R={tid,exam,sheet,pts:0,max:pool.reduce((s,q)=>s+qMax(q),0),queue:pool.map(inst),total:pool.length,done:0,first:0,mistakes:0,streak:0,missed:[],seen:new Set(),newWeak:[],cleared:[],twins:0};if(part)R.part=part;if(diag){R.diag=tid.slice(5);R.qp={};}rkInit();
+  R={tid,exam,sheet,pts:0,max:pool.reduce((s,q)=>s+qMax(q),0),queue:pool.map(inst),total:pool.length,done:0,first:0,mistakes:0,streak:0,missed:[],seen:new Set(),newWeak:[],cleared:[],twins:0};if(part)R.part=part;if(diag){R.diag=tid.slice(5);R.qp={};R.ans={};}rkInit();
   tStart();
   nextQ();
 }
@@ -9477,7 +10250,7 @@ function hintType(q,v,form){const a=q.ans[0],n=hintNum(a);
   return [form?'Jesteś blisko. Sprawdź końcówkę i każdą literę.':'Tak zaczyna się odpowiedź. Każda kropka to jedna litera.',h('span',{class:'hm'},hintMask(a))];}
 function nextQ(){
   if(!R.queue.length){if(R.log&&R.fbT){fbEnd();}return result();}
-  e8Stop();R.t2=null;R.f1=0;const q=R.queue.shift();if(q._s&&(!SUBJ||SUBJ.id!==q._s))useSubject(q._s);if(q.ctx&&E8_TXT[q.ctx]&&!(R.readCtx&&R.readCtx[q.ctx])&&!R.seen.has(q.id))return e8Read(q);R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
+  e8Stop();R.t2=null;R.f1=0;R.ua=null;const q=R.queue.shift();if(q._s&&(!SUBJ||SUBJ.id!==q._s))useSubject(q._s);if(q.ctx&&E8_TXT[q.ctx]&&!(R.readCtx&&R.readCtx[q.ctx])&&!R.seen.has(q.id))return e8Read(q);R.cur=q;if(R.log&&!R.log.fin){qShown(q);rsSave(true);}
   const retry=R.seen.has(qk(q));
   const bw=R.done/R.total*100,bw0=R.barW==null?bw:Math.min(R.barW,bw);R.barW=bw;
   const left=R.total-R.done,bar=h('div',{class:'bar'+(!R.exam&&left<=2&&R.total>3?' hot':'')},h('i',{style:`width:${bw0}%;background:${R.exam?'var(--ink)':SUBJ.color||'var(--warn)'}`}));
@@ -9534,7 +10307,7 @@ function corrText(q){
 function score1(q,errors){
   const key=qk(q),first=!R.seen.has(key),ok=errors===0;R.seen.add(key);if(!first)return false;
   if(R.log&&!(R.rk&&R.rk.easy.has(key))){R.log.ans++;if(ok)R.log.ok++;}
-  if(R.sheet){const gp=qMax(q)>1||q.t==='open'?Math.max(0,qMax(q)-errors):ok?1:0;R.pts+=gp;if(R.diag)R.qp[q.id]=gp;}
+  if(R.sheet){const gp=qMax(q)>1||q.t==='open'?Math.max(0,qMax(q)-errors):ok?1:0;R.pts+=gp;if(R.diag){R.qp[q.id]=gp;if(R.ua)R.ans[q.id]=R.ua;}}
   store.h[q.id]=hNext(store.h[q.id],ok,store.tick);
   if(q.k){const s=store.k[q.k]||(store.k[q.k]={weak:false,ok:[]});
     if(ok){if(s.weak&&store.tick!==s.bad&&!s.ok.includes(store.tick)){s.ok.push(store.tick);if(s.ok.length>=2){s.weak=false;s.ok=[];if(!R.cleared.includes(q.k))R.cleared.push(q.k);}}}
@@ -9552,7 +10325,7 @@ function feedback(view,q,errors,extra){
     if(!R.exam){R.rk.bad++;plan=rkPlan(q);twin=plan.twin||null;}}
   let part=false;
   {const n=(q.t==='list'?{length:qMax(q)}:q.t==='parts'?q.parts:null||q.st||q.g||q.pts||q.items||q.pairs||(q.t==='multi'?q.o:null)||[]).length;part=!ok&&!['mc','pic','tf','type'].includes(q.t)&&(errors===1||(n>0&&errors<=n/3));
-   if(R.exam)sSaved();else if(ok){sGood(Math.max(1,R.streak));if([3,5,8,12,16,20].includes(R.streak))setTimeout(()=>comboPop(R.streak),250);}else if(part)sPart();else sBad();}
+   if(R.exam)sSaved();else if(ok){sGood(Math.max(1,R.streak));if([3,5,8,12,16,20].includes(R.streak))setTimeout(()=>{if(R)comboPop(R.streak);},250);}else if(part)sPart();else sBad();}
   let fb;
   if(R.exam){
     fb=h('div',{class:'fb plain dock',role:'status'},h('div',{class:'fbh'},h('span',{class:'fbi','aria-hidden':'true'},'✎'),h('h3',{},'Zapisane')),h('small',{},'Wynik i wyjaśnienia zobaczysz na końcu.'),btn('next',R.queue.length?'Dalej →':'Zobacz wynik',nextQ));
@@ -9601,7 +10374,7 @@ function rMC(q,done,fixed){
       if(wrap.dataset.lock||out.has(o))return;
       const ok=isOk(o);
       if(!ok&&!fixed&&!blind()&&live().length>2&&R.t2!==q){out.add(o);b.disabled=true;b.classList.add('bad','shake','out');strike();const n=live().length;try2(q,1,`Ta odpowiedź odpada. ${n<5?'Zostały':'Zostało'} ${n}. Przeczytaj pytanie jeszcze raz i wybierz.`);return;}
-      wrap.dataset.lock='1';if(blind()){b.classList.add('sel');return blindEnd(wrap,ok?0:1,done);}
+      wrap.dataset.lock='1';if(blind()){b.classList.add('sel');R.ua=[[o.t,ok?1:0]];return blindEnd(wrap,ok?0:1,done);}
       [...wrap.children].forEach((c,k)=>{c.disabled=true;if(isOk(opts[k]))c.classList.add('ok');else if(c!==b)c.classList.add('dim');});
       if(!ok)b.classList.add('bad','shake');
       done(ok?0:1);
@@ -9621,7 +10394,7 @@ function rPic(q,done){
     const b=btn('popt',[h('img',{src:o.src,alt:'zdjęcie '+(opts.indexOf(o)+1)}),cap],()=>{
       if(wrap.dataset.lock||out.has(o))return;const ok=o.i===0;
       if(!ok&&!blind()&&live().length>2&&R.t2!==q){out.add(o);b.disabled=true;b.classList.add('bad','shake','out');strike();try2(q,1,`To nie to. ${live().length<5?'Zostały':'Zostało'} ${live().length}. Przyjrzyj się i wybierz jeszcze raz.`);return;}
-      wrap.dataset.lock='1';opts.forEach(x=>x.b.classList.remove('out'));if(blind()){b.classList.add('sel');return blindEnd(wrap,ok?0:1,done);}
+      wrap.dataset.lock='1';opts.forEach(x=>x.b.classList.remove('out'));if(blind()){b.classList.add('sel');R.ua=[[o.n,ok?1:0]];return blindEnd(wrap,ok?0:1,done);}
       opts.forEach(x=>{x.b.disabled=true;x.cap.textContent=(x.i===0?'✓ ':x===o?'✗ ':'')+x.n;x.b.classList.add(x.i===0?'ok':x===o?'bad':'dim');});
       if(!ok)b.classList.add('shake');
       done(ok?0:1);
@@ -9634,7 +10407,7 @@ function rPF(q,done){
   const rows=q.st.map((s,i)=>({s,i,v:null}));
   const check=btn('check','Sprawdź',()=>{
     if(check.disabled)return;check.disabled=true;const bad=[];
-    const nb=rows.filter(r=>r.v!==r.s[1]).length;if(blind())return blindEnd(wrap,nb,done);
+    const nb=rows.filter(r=>r.v!==r.s[1]).length;if(blind())R.ua=rows.slice().sort((a,b)=>a.i-b.i).map(r=>[r.v?'P':'F',r.v===r.s[1]?1:0]);if(blind())return blindEnd(wrap,nb,done);
     if(nb&&rows.length>1&&try2(q,nb,`Dobre oceny: ${rows.length-nb} z ${rows.length}. Przeczytaj zdania jeszcze raz i popraw.`))return;
     rows.forEach(r=>{const good=r.v===r.s[1];r.bs.forEach(b=>b.disabled=true);
       r.el.classList.add(good?'ok':'bad');
@@ -9656,7 +10429,7 @@ function rAB(q,done){
     return {bs,el:h('div',{class:'opts'},g.h?h('span',{class:'label'},g.h):null,bs)};});
   const check=btn('check','Sprawdź',()=>{
     if(check.disabled)return;check.disabled=true;let err=0;
-    const nb=q.g.filter((g,gi)=>pick[gi]!==g.c).length;if(blind())return blindEnd(check.parentNode,nb,done);
+    const nb=q.g.filter((g,gi)=>pick[gi]!==g.c).length;if(blind())R.ua=q.g.map((g,gi)=>[L[gi][pick[gi]]+'. '+g.o[pick[gi]],pick[gi]===g.c?1:0]);if(blind())return blindEnd(check.parentNode,nb,done);
     if(nb&&try2(q,nb,nb<q.g.length?'Jedna część jest dobra, a druga nie. Popraw i sprawdź.':'To jeszcze nie to. Przeczytaj pytanie jeszcze raz i popraw.'))return;
     q.g.forEach((g,gi)=>{groups[gi].bs.forEach((b,i)=>{b.disabled=true;b.classList.remove('sel');
       if(i===g.c){b.classList.add(pick[gi]===i?'ok':'miss');b.append(h('span',{class:'mtag2 t-ok'},pick[gi]===i?'✓ dobrze':'! to jest poprawna odpowiedź'));}
@@ -9674,7 +10447,7 @@ function rMulti(q,done){
   const wrap=h('div',{class:'opts'});
   const check=btn('check','Sprawdź',()=>{
     if(check.disabled)return;check.disabled=true;let err=0;
-    const nb=opts.filter(o=>o.on!==q.c.includes(o.i)).length;if(blind())return blindEnd(wrap,nb,done);
+    const nb=opts.filter(o=>o.on!==q.c.includes(o.i)).length;if(blind())R.ua=opts.filter(o=>o.on).map(o=>[o.t,q.c.includes(o.i)?1:0]);if(blind())return blindEnd(wrap,nb,done);
     if(nb){const ov=opts.filter(o=>o.on&&!q.c.includes(o.i)).length,ms=opts.filter(o=>!o.on&&q.c.includes(o.i)).length;
       if(try2(q,nb,'Zaznaczone dobrze: '+opts.filter(o=>o.on&&q.c.includes(o.i)).length+'.'+(ov?' Zaznaczone niepotrzebnie: '+ov+'.':'')+(ms?' Brakuje jeszcze: '+ms+'.':'')+' Popraw i sprawdź.'))return;}
     const extra=[],missed=[],anyErr=opts.some(o=>o.on!==q.c.includes(o.i));
@@ -9705,7 +10478,7 @@ function rType(q,done){
     let exOnly=false;if(q.exact&&ok&&!exact){ok=false;exOnly=true;} /* q.exact: tylko dokładna pisownia (np. formy V3) */
     const na=s=>s.toLowerCase().normalize('NFC').replace(/[^a-z0-9áéíóúüñ ]/g,'').replace(/\s+/g,' ').trim();
     const good=m.a||q.ans[0],accMiss=ok&&SUBJ&&SUBJ.acc&&!q.ans.some(a=>na(a)===na(inp.value));
-    if(blind())return done(ok?0:1);
+    if(blind()){R.ua=[[inp.value.trim(),ok?1:0]];return done(ok?0:1);}
     if(!ok&&try2(q,1,hintType(q,inp.value,m.form||exOnly))){inp.readOnly=false;inp.classList.add('redo');inp.focus({preventScroll:true});inp.select();return;}
     inp.classList.remove('redo');inp.classList.add(ok?'ok':'bad');
     done(ok?0:1,ok?(exact?(accMiss?`Dobrze, ale pilnuj akcentów i ñ – poprawnie: „${good}”.`:null)
@@ -9740,6 +10513,7 @@ function rList(q,done){
       err++;if(blind())return;inp.classList.add('bad');const dup=q.pool.some((vs,j)=>used.has(j)&&lsHit(v,vs));
       inp.parentNode.append(h('span',{class:'mtag2 t-bad'},dup?'✗ to już było – ta sama odpowiedź drugi raz':'✗ tego nie ma na liście z lekcji'));});
     const miss=q.pool.filter((_,j)=>!used.has(j)).map(vs=>vs[0]);
+    if(blind()){const u=new Set();R.ua=inps.map(x=>{const i=q.pool.findIndex((vs,j)=>!u.has(j)&&lsHit(x.value,vs));if(i>=0)u.add(i);return [x.value.trim(),i>=0?1:0];});}
     done(err,err?(miss.length?'Inne dobre odpowiedzi: '+miss.join('; ')+'.':null):(n>1?'Wszystkie '+n+' trafione!':null));}
   inps.forEach(inp=>{inp.addEventListener('input',upd);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=inps.find(x=>!norm(x.value));if(nx)nx.focus();else submit();}});});
   upd();setTimeout(()=>inps[0].focus({preventScroll:true}),50);
@@ -9772,6 +10546,7 @@ function rParts(q,done){
       if(x.p.o){ok=x.v==='0';x.opts.forEach(o=>{o.b.disabled=true;if(blind())return;o.b.classList.remove('sel');o.b.classList.add(o.j===0?'ok':String(o.j)===x.v?'bad':'dim');});}
       else{x.el.readOnly=true;const m=x.p.rt?{ok:x.p.ans.some(a=>mathN(a)===mathN(x.v)),exact:true}:typoMatch(x.v,x.p.ans,x.p.strict||q.strict||(SUBJ&&SUBJ.strict));ok=m.ok;if(!blind())x.el.classList.add(ok?'ok':'bad');if(ok&&!m.exact)typo.push(`${x.p.h} – „${m.a}”`);}
       if(!ok){err++;bad.push(x);}});
+    if(blind())R.ua=P.map(x=>[x.p.o?x.p.o[+x.v]:String(x.v).trim(),okP(x)?1:0]);
     const tt=typo.length?' Literówka (uznana): '+typo.join(' · ')+'.':'';
     done(err,(err?'Do poprawy: '+bad.map(x=>`${x.p.h} – ${x.p.o?x.p.o[0]:x.p.ans[0]}`).join(' · ')+'.':'Każda część polecenia zrobiona!')+tt);}
   upd();
@@ -9831,7 +10606,7 @@ function rOpen(q,done){
     reveal.remove();
     const marks=q.pts.map(p=>({p,on:false}));
     const list=h('div',{class:'opts'},marks.map(m=>{const b=btn('opt','',()=>{if(b.disabled)return;sTap();m.on=!m.on;b.classList.toggle('sel',m.on);b.querySelector(".box").textContent=m.on?'✓':'';});b.append(h('span',{class:'box'},''),m.p);m.b=b;return b;}));
-    const fin=btn('check','Gotowe',()=>{fin.disabled=true;let err=0;marks.forEach(m=>{m.b.disabled=true;m.b.classList.add(m.on?'ok':'miss');if(!m.on)err++;});
+    const fin=btn('check','Gotowe',()=>{fin.disabled=true;let err=0;if(blind())R.ua=marks.map(m=>[m.p,m.on?1:0]);marks.forEach(m=>{m.b.disabled=true;m.b.classList.add(m.on?'ok':'miss');if(!m.on)err++;});
       done(err,err?(q.say?'Wersy z linią przerywaną powtórz jeszcze raz na głos.':'Na sprawdzianie dopisz to, czego brakowało (linia przerywana).'):(q.say?'Całość bez błędu!':'Pełna odpowiedź!'));});
     wrap.append(h('p',{class:'hint'},q.dad?'Tato: zaznacz każdy punkt, który jest w rozwiązaniu Hani (1 pkt za każdy). Potem „Gotowe”.':q.say?'Zaznacz każdy wers, który powiedziałaś bez błędu. Bądź uczciwa – to trening przed recytacją.':R&&R.sheet?'Kryteria oceniania: 1 pkt za każdy punkt, który był w Twojej odpowiedzi. Bądź uczciwa!':'Zaznacz każdy punkt, który był w Twojej odpowiedzi. Bądź uczciwa – to trening przed sprawdzianem.'),list,fin);
   });
@@ -9930,7 +10705,7 @@ function result(){
     head=stars===3?'Bezbłędnie!':stars===2?'Bardzo dobrze!':'Runda zaliczona!';
     const t=TOPIC[R.tid];
     if(t){store.stars[R.tid]=Math.max(store.stars[R.tid]||0,stars);
-      line=`Opanowane w temacie: ${mastered(R.tid)} z ${t.qs.length}.`;}
+      line=R.tid==='atw'?(n=>n?'Zostało do poprawy w nowych zdaniach: '+n+(twDue().length?'.':'. Wrócą jutro.'):'Wszystkie błędy z angielskiego poprawione!')(twAll().length):`Opanowane w temacie: ${mastered(R.tid)} z ${t.qs.length}.`;}
     else line=R.mix?(R.missed.length?'To, co poszło źle, wróci jutro, potem za 4 i 10 dni.':'Stare tematy trzymają się mocno!'):`Słabe punkty do poprawy: ${weakList().length}.`;
   }
   save();
@@ -9961,7 +10736,7 @@ function result(){
     }))));
   }
   kids.push(h('div',{class:'btns'},pdBtn,
-    pdSame&&!R.exam?null:btn(pdBtn?'ghost':'next',R.sheet?'Nowy arkusz – inne zadania':R.part&&store.exP&&store.exP[R.part]?'Część '+(3-R.part)+' →':R.exam?'Jeszcze raz – nowe zadania':TOPIC[R.tid]&&!R.mix?'Jeszcze raz ten temat':R.mix?'Jeszcze jedna powtórka':'Jeszcze jedna runda',()=>R.mix?startMix():R.part&&store.exP&&store.exP[R.part]?startRound('exam',3-R.part):startRound(R.tid)),
+    R.tid==='atw'?btn(pdBtn?'ghost':'next',twDue().length?'Jeszcze jedna runda':'🎓 Egzamin 8',twDue().length?twGo:e8Home):pdSame&&!R.exam?null:btn(pdBtn?'ghost':'next',R.sheet?'Nowy arkusz – inne zadania':R.part&&store.exP&&store.exP[R.part]?'Część '+(3-R.part)+' →':R.exam?'Jeszcze raz – nowe zadania':TOPIC[R.tid]&&!R.mix?'Jeszcze raz ten temat':R.mix?'Jeszcze jedna powtórka':'Jeszcze jedna runda',()=>R.mix?startMix():R.part&&store.exP&&store.exP[R.part]?startRound('exam',3-R.part):startRound(R.tid)),
     btn('ghost',pdOn()?'Ekran główny':'Menu',()=>R.mix||pdOn()?hub():home())));
   screen(h('div',{class:'result'},kids));
   countUp();
