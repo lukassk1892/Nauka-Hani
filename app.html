@@ -7753,11 +7753,14 @@ const mzNext=()=>{const m=mzS().mt;if(m.cur&&MZ[m.cur.i])return m.cur.i;const i=
   /* wszystkie zrobione – od najdawniej robionego */return Object.keys(m.sets).filter(k=>MZ[k]).sort((a,b)=>m.sets[a].d<m.sets[b].d?-1:1).map(Number)[0]||0;};
 const mzDone=()=>Object.keys(mzS().mt.sets).filter(k=>MZ[k]).length;
 const mzMode=k=>MZ_MODE[Math.min(k,2)];
-function mzCard(){const m=mzS().mt,i=mzNext(),c=m.cur;
-  return h('button',{class:'tool e8calm',type:'button',onclick:()=>mzIntro()},h('span',{class:'e8i','aria-hidden':'true'},'👨‍👧'),
-    h('span',{},h('span',{class:'label'},'Matma z tatą · '+mzDone()+' z '+MZ.length+' zestawów'),h('h3',{},c?'Dokończcie zestaw '+(i+1):'Zestaw '+(i+1)+' · 4 zadania'),h('span',{class:'e8d'},c?'Zostały '+(4-c.k)+' z 4 zadań':'ok. 25 min · kartka, długopis i tata')),
+/* v95: we wtorki i niedziele kafelek także na ekranie głównym, dopóki dziś nie ma skończonego zestawu; × wraca tam, skąd się weszło */
+let MZ_BACK=null;
+function mzHub(){const n=new Date();if(![0,2].includes(n.getDay()))return null;const S=mzS().mt.sets,td=dayKey(n.getTime());return Object.keys(S).some(k=>S[k].d===td)?null:mzCard(true);}
+function mzCard(main){const m=mzS().mt,i=mzNext(),c=m.cur;
+  return h('button',{class:'tool e8calm',type:'button',onclick:()=>{MZ_BACK=main?hub:null;mzIntro();}},h('span',{class:'e8i','aria-hidden':'true'},'👨‍👧'),
+    h('span',{},h('span',{class:'label'},main?'Dziś matma z tatą':'Matma z tatą · '+mzDone()+' z '+MZ.length+' zestawów'),h('h3',{},c?'Dokończcie zestaw '+(i+1):'Zestaw '+(i+1)+' · 4 zadania'),h('span',{class:'e8d'},c?'Zostały '+(4-c.k)+' z 4 zadań':'ok. 25 min · kartka, długopis i tata')),
     h('span',{class:'e8go','aria-hidden':'true'},'›'));}
-function mzIntro(){e8Stop();useSubject('e8m');R=null;const m=mzS().mt,i=mzNext(),c=m.cur;const x=btn('x','×',e8Home);x.setAttribute('aria-label','Wróć');
+function mzIntro(){e8Stop();useSubject('e8m');R=null;const m=mzS().mt,i=mzNext(),c=m.cur;const x=btn('x','×',()=>(MZ_BACK||e8Home)());x.setAttribute('aria-label','Wróć');
   const done=Object.keys(m.sets).map(Number).filter(k=>MZ[k]).sort((a,b)=>a-b);
   screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Matma z tatą'),h('span')),
     h('h2',{class:'mzh'},'Zestaw '+(i+1)+(c?' – zadanie '+(c.k+1)+' z 4':'')),
@@ -10796,6 +10799,7 @@ function hub(){
     rsCard(),
     pdOn()?null:startCard(),
     goalCard(),
+    mzHub(),
     e8Card(),
     pdV2()&&(()=>{try{return pdState().m.some(m=>m.t==='mix'&&!m.done);}catch(e){return false;}})()?null:h('button',{class:'tool',type:'button',onclick:startMix},h('span',{class:'label'},'6 zadań ze starych tematów'),h('h3',{},'🔁 Powtórka 5 minut'),h('span',{},'Żeby nic nie uciekło przed egzaminem.')),
     h('div',{class:'subjs'},...hubOrder().map(card)),
