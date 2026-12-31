@@ -7664,7 +7664,7 @@ function e8Parent(E){E=E||h;const d=e8Load().diag,n=E8_ALL.filter(t=>d[t]).lengt
   return E('section',{class:'tcard'},E('span',{class:'label'},'🎓 Egzamin ósmoklasisty'),E('b',{},'Zrobione sesje: '+n),
     ...M.filter(x=>x.M).map(x=>E('small',{style:'display:block'},E8_NAME[x.L]+': '+x.P+'/'+x.M+' pkt ('+e8Pct(x.P,x.M)+'%)'+((()=>{const r=x.areas.filter(a=>a.m&&e8Pct(a.p,a.m)<50).map(a=>a.name);return r.length?' · do ćwiczenia: '+r.join(', '):'';})()))),
     tw?E('small',{style:'display:block'},'🔁 Błędy z angielskiego do poprawy w nowych zdaniach: '+tw):null,
-    E('small',{style:'display:block'},'👨‍👧 Matma z tatą: '+mzDone()+' z '+MZ.length+' zestawów. Otwórzcie ją w telefonie Hani: Egzamin 8 → Matma z tatą.'),
+    E('small',{style:'display:block'},'👨‍👧 Matma z tatą: '+mzDone()+' z '+MZ.length+' zestawów. Otwórzcie ją w telefonie Hani: przycisk „Nauka matmy z tatą” na ekranie głównym.'),
     nd?E('small',{style:'display:block'},'✍️ Z Tobą czeka też: '+E8_NAME[nd[0]]+' – '+e8Nm(e8T(nd))+'. Hania pisze na kartce, Ty zaznaczasz punkty w jej telefonie.'):null);}
 /* ---------- MATMA Z TATĄ (v94, 26.12.2026) ----------
    Bez diagnozy i bez mapy: krótkie zestawy z różnych arkuszy CKE, przy KAŻDYM zadaniu te same 4 kroki. Tata stopniowo oddaje stery (1. razem, 2. Hania mówi, 3.–4. zaczyna sama).
@@ -7759,16 +7759,16 @@ const mzNext=()=>{const m=mzS().mt;if(m.cur&&MZ[m.cur.i])return m.cur.i;const i=
   /* wszystkie zrobione – od najdawniej robionego */return Object.keys(m.sets).filter(k=>MZ[k]).sort((a,b)=>m.sets[a].d<m.sets[b].d?-1:1).map(Number)[0]||0;};
 const mzDone=()=>Object.keys(mzS().mt.sets).filter(k=>MZ[k]).length;
 const mzMode=k=>MZ_MODE[Math.min(k,2)];
-/* v95: we wtorki i niedziele kafelek także na ekranie głównym, dopóki dziś nie ma skończonego zestawu; × wraca tam, skąd się weszło */
+/* v96 (31.12.2026, prośba Łukasza): „Nauka matmy z tatą” na ekranie głównym KAŻDEGO dnia, także po zrobionym zestawie; × wraca tam, skąd się weszło */
 let MZ_BACK=null;
-function mzHub(){const n=new Date();if(![0,2].includes(n.getDay()))return null;const S=mzS().mt.sets,td=dayKey(n.getTime());return Object.keys(S).some(k=>S[k].d===td)?null:mzCard(true);}
-function mzCard(main){const m=mzS().mt,i=mzNext(),c=m.cur;
+function mzToday(){const S=mzS().mt.sets,td=dayKey(Date.now());return Object.keys(S).filter(k=>MZ[k]&&S[k].d===td).length;}
+function mzCard(main){const m=mzS().mt,i=mzNext(),c=m.cur,t=main?mzToday():0;
   return h('button',{class:'tool e8calm',type:'button',onclick:()=>{MZ_BACK=main?hub:null;mzIntro();}},h('span',{class:'e8i','aria-hidden':'true'},'👨‍👧'),
-    h('span',{},h('span',{class:'label'},main?'Dziś matma z tatą':'Matma z tatą · '+mzDone()+' z '+MZ.length+' zestawów'),h('h3',{},c?'Dokończcie zestaw '+(i+1):'Zestaw '+(i+1)+' · 4 zadania'),h('span',{class:'e8d'},c?'Zostały '+(4-c.k)+' z 4 zadań':'ok. 25 min · kartka, długopis i tata')),
+    h('span',{},h('span',{class:'label'},main?(t?'✓ Dziś zrobione. Chcecie jeszcze?':'Codziennie, kiedy macie czas'):'Nauka matmy z tatą · '+mzDone()+' z '+MZ.length+' zestawów'),h('h3',{},main?'Nauka matmy z tatą':c?'Dokończcie zestaw '+(i+1):'Zestaw '+(i+1)+' · 4 zadania'),h('span',{class:'e8d'},(main?(c?'Dokończcie zestaw ':'Zestaw ')+(i+1)+' · ':'')+(c?(c.k>=3?'zostało 1 z 4 zadań':'zostały '+(4-c.k)+' z 4 zadań'):main?'4 zadania, ok. 25 min':'ok. 25 min · kartka, długopis i tata'))),
     h('span',{class:'e8go','aria-hidden':'true'},'›'));}
 function mzIntro(){e8Stop();useSubject('e8m');R=null;const m=mzS().mt,i=mzNext(),c=m.cur;const x=btn('x','×',()=>(MZ_BACK||e8Home)());x.setAttribute('aria-label','Wróć');
   const done=Object.keys(m.sets).map(Number).filter(k=>MZ[k]).sort((a,b)=>a-b);
-  screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Matma z tatą'),h('span')),
+  screen(h('div',{},h('div',{class:'top'},x,h('span',{class:'label'},'Nauka matmy z tatą'),h('span')),
     h('h2',{class:'mzh'},'Zestaw '+(i+1)+(c?' – zadanie '+(c.k+1)+' z 4':'')),
     h('p',{},'4 zadania z różnych egzaminów. Przy każdym te same 4 kroki. Gwiazdka jest za każdy krok, nie za dobry wynik.'),
     h('ol',{class:'mzl'},MZ_STEPS.map(s=>h('li',{},s[0]))),
@@ -10804,8 +10804,8 @@ function hub(){
       h('div',{},h('h1',{},'Nauka Hani'),h('p',{},'Krótkie rundy, a potem przerwa.'))),
     rsCard(),
     pdOn()?null:startCard(),
+    mzCard(true), /* nad planem dnia, żeby był widoczny bez przewijania (v96) */
     goalCard(),
-    mzHub(),
     e8Card(),
     pdV2()&&(()=>{try{return pdState().m.some(m=>m.t==='mix'&&!m.done);}catch(e){return false;}})()?null:h('button',{class:'tool',type:'button',onclick:startMix},h('span',{class:'label'},'6 zadań ze starych tematów'),h('h3',{},'🔁 Powtórka 5 minut'),h('span',{},'Żeby nic nie uciekło przed egzaminem.')),
     h('div',{class:'subjs'},...hubOrder().map(card)),
